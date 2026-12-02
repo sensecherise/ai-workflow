@@ -6,6 +6,10 @@ prints nothing and exits 0 when clean, or prints an error and exits 2 when <repo
 A private term matches when the sha256 of a whole word, or of a run of consecutive words joined by "-", is in
 <hash file>. Words come from runs of letters and digits joined by "-", "_" or ".", split again at camelCase
 and letter-digit boundaries, and lowercased: "x-a-b-y", "A_B_DIR", "a.b" and "ABLock" all yield "a-b" or "a".
+A segment of 7 or more hex digits in which letters and digits alternate at least twice (a letter run between
+digits, or a digit run between letters: a git SHA, a UUID's long groups) is one word and is not split, so letters
+between its digits never read as a term; it is still matched whole, and as part of a run. A name glued to a
+number ("name2025", "2025name") alternates only once, so it is still split and checked.
 """
 import hashlib, re, subprocess, sys
 
@@ -21,6 +25,12 @@ MAIL = re.compile(r"[\w.+-]+@(?:gmail|googlemail|hotmail|outlook|live|msn|yahoo|
                   r"|proton|protonmail|pm|gmx|yandex|mail|zoho|tutanota)\.[a-z]{2,}\b", re.I)
 RUN = re.compile(r"[A-Za-z0-9]+(?:[-_.][A-Za-z0-9]+)*")
 PART = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+")
+HEX = re.compile(r"[0-9a-f]{7,}", re.I)
+MIXED = re.compile(r"[0-9][a-f]+[0-9]|[a-f][0-9]+[a-f]", re.I)
+
+def hex_id(seg):
+    return HEX.fullmatch(seg) and MIXED.search(seg)
+
 seen = {}
 
 def private(term):
@@ -32,7 +42,7 @@ def terms(text):
     for run in RUN.findall(text):
         words = []
         for seg in re.split(r"[-_.]", run):
-            words += [w.lower() for w in PART.findall(seg)]
+            words += [seg.lower()] if hex_id(seg) else [w.lower() for w in PART.findall(seg)]
         for seg in re.split(r"[-_.]", run.lower()):  # the segment as written too, before the camelCase split
             if private(seg):
                 yield seg
