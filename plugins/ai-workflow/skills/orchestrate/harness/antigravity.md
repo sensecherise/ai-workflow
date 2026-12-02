@@ -1,6 +1,6 @@
 # Harness file: Antigravity CLI
 
-The orchestrate skill and `briefs.md` name a step "from your harness file". On Antigravity CLI (`agy`) this file gives it. The facts behind it are in `docs/work/004-multi-harness/checks-antigravity.md` of the ai-workflow repo at commit `b73c6f4` (in git history; the open live checks are in `docs/adr/0008-subagent-per-stage-reduced-form.md`) (agy 1.0.5, from its own `plugin validate` runs, its binary and Antigravity's docs: most are not yet confirmed by a model run). Each stage runs as an Antigravity subagent.
+The orchestrate skill and `briefs.md` name a step "from your harness file". On Antigravity CLI (`agy`) this file gives it. The facts behind it are in `docs/work/004-multi-harness/checks-antigravity.md` of the ai-workflow repo in the pre-public history at commit `b73c6f4` (not in this repo; the open live checks are in `docs/adr/0008-subagent-per-stage-reduced-form.md`) (agy 1.0.5, from its own `plugin validate` runs, its binary and Antigravity's docs: most are not yet confirmed by a model run). Each stage runs as an Antigravity subagent.
 
 Antigravity runs the workflow in reduced form (ADR 0008): a stage subagent takes only `inherit`, `flash_lite`, `flash` or `pro` as its model and no effort. The agy session's own model and effort carry the default, and a stage override applies only as far as that allows.
 

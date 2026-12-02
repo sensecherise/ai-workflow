@@ -16,4 +16,4 @@ Which model and effort each stage runs on comes from one file per person and mac
 - Upgrading from 0.8.x means running the model-setting skill once before the next dispatch.
 - The live checks that confirm the guard and dispatch on the desktop and in the terminal are listed in [ADR 0008](0008-subagent-per-stage-reduced-form.md#open-live-checks).
 
-Source: docs/work/004-multi-harness/grill.md decisions 3, 4 and 5, PR https://github.com/sensecherise/ai-workflow/pull/21.
+Source: docs/work/004-multi-harness/grill.md decisions 3, 4 and 5, pre-public PR 21.

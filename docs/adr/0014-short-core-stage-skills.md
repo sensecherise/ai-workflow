@@ -7,4 +7,4 @@ The plugin's SessionStart hook loads one short file, `rules/core.md` (under 3 KB
 - A new rule needs a home decision: core only if every session in every project must follow it.
 - The core never reaches an `Agent` subagent, so a rule a subagent must follow goes into its brief or a skill it loads.
 
-Source: docs/work/001-ai-workflow/grill.md decisions 1, 8 and 12 and the rule review, PRs https://github.com/sensecherise/ai-workflow/pull/2 and https://github.com/sensecherise/ai-workflow/pull/6.
+Source: docs/work/001-ai-workflow/grill.md decisions 1, 8 and 12 and the rule review, pre-public PRs 2 and 6.

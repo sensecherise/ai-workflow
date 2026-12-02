@@ -6,4 +6,4 @@ Tidy never touches another feature's folder, with one exception: when its brief 
 
 - Two gaps from 003's re-verify were closed in plugin 0.8.1: the check now runs `git status --porcelain --untracked-files=all` to catch an untracked new file in the other folder, and allows the 1 deleted line only when HEAD's copy lacked a final newline, so a rewritten last line fails.
 
-Source: docs/work/003-dogfood-limits/grill.md decision 4, PR https://github.com/sensecherise/ai-workflow/pull/18.
+Source: docs/work/003-dogfood-limits/grill.md decision 4, pre-public PR 18.
