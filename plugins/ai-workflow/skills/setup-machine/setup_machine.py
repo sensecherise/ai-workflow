@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Prepare a Claude Code profile for ai-workflow: pstack model rule, personal CLAUDE.md, superpowers off.
 `--autoupdate-only` instead turns on auto-update for the ai-workflow marketplace in the user settings.json.
-The core rules go to rules/ai-workflow-core.md only for a skills-only install (no ai-workflow plugin enabled at user
-scope), since the plugin's own SessionStart hook loads them otherwise; `--core-rules-only` plans that file alone.
+The core rules go to rules/ai-workflow-core.md only for a skills-only install (no ai-workflow plugin enabled outside
+project or local scope), since the plugin's own SessionStart hook loads them otherwise; `--core-rules-only` plans that file alone.
 
 Every pstack role is written as the claude-code default from the ai-workflow model setting (see
 ../model-setting/model_setting.py). With no valid setting the rule is `needs-setting` and nothing is applied.
@@ -500,15 +500,16 @@ def plugin_entries(plugins: list[dict]) -> list[dict]:
 
 def core_rules_change(state: FileState, plugins: list[dict]) -> Change:
     """The core rules for a skills-only install, as rules/ai-workflow-core.md, which Claude Code loads into every
-    session. With an ai-workflow plugin enabled at user scope the hook already loads them in every session, so a file
-    of ours is removed instead and none is written. A disabled entry, or one enabled only at project or local scope,
-    loads nothing outside that project, so it counts as a skills-only install. A file of that name without our marker is someone else's and is never touched."""
+    session. With an ai-workflow plugin enabled outside project or local scope (user, or synced from the account) the
+    hook already loads them in every session, so a file of ours is removed instead and none is written. A disabled
+    entry, or one enabled only at project or local scope, loads nothing outside that project, so it counts as a
+    skills-only install. A file of that name without our marker is someone else's and is never touched."""
     ours = state.content is not None and state.content.lstrip(BOM).startswith(CORE_MARKER)
-    enabled = [str(p.get("id")) for p in plugin_entries(plugins) if p.get("enabled") and p.get("scope") == "user"]
+    enabled = [p for p in plugin_entries(plugins) if p.get("enabled") and p.get("scope") not in ("project", "local")]
     if state.problem:
         return Change(state.rel, "file", "refuse", state.problem)
     if enabled:
-        why = f"the {enabled[0]} plugin, enabled at user scope, loads the core rules through its SessionStart hook"
+        why = f"the {enabled[0].get('id')} plugin, enabled at {enabled[0].get('scope')} scope, loads the core rules through its SessionStart hook"
         if state.content is None:
             return Change(state.rel, "file", "unchanged", f"not written: {why}")
         if not ours:

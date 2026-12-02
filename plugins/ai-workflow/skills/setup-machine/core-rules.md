@@ -31,7 +31,7 @@ No other spec or plan folders.
 
 ## Sessions and models
 If your first message starts with "[ai-workflow stage:", you are a stage session: do that one
-stage and never dispatch. Before acting, run your harness CLI's `plugin list --json` and compare the installed ai-workflow version (skills-only, no ai-workflow plugin enabled at user scope: the `v…` on the first line of the loaded `rules/ai-workflow-core.md`) with the marker's
+stage and never dispatch. Before acting, run your harness CLI's `plugin list --json` and compare the installed ai-workflow version (skills-only, no ai-workflow plugin enabled outside project or local scope: the `v…` on the first line of the loaded `rules/ai-workflow-core.md`) with the marker's
 `v<version>`. If they differ, the marker has no version, or the CLI won't run, ask the
 orchestrator one question with both versions, as your brief's Asking section says. Otherwise, in a top-level session, you are the orchestrator: load the ai-workflow:orchestrate
 skill (or `orchestrate`) before acting on a feature, bug or chore, unless the user says "do it here" or the

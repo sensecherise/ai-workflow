@@ -321,7 +321,7 @@ Run from [step 4](#4-set-up-your-mac-once). It:
 - creates your personal `~/.claude/CLAUDE.md` from a template, asking you for each value. If you already have one, it proposes a slimmed copy that keeps only personal sections (greeting, accounts, time-boxed tool exceptions), drops what the core rules now cover, and lists project-specific sections for you to move into that project's `CLAUDE.md`.
 - disables the superpowers plugin if it is enabled, because its skills overlap with this workflow.
 - offers to turn on auto-update for the `ai-workflow` marketplace in `~/.claude/settings.json`, as a separate yes you can skip (see [Updating](#updating)).
-- after a skills-only install ([Any agent (npx)](#any-agent-npx)), writes the core rules to `~/.claude/rules/ai-workflow-core.md`. With the plugin enabled at user scope it writes no such file, and removes one left from an earlier skills-only setup.
+- after a skills-only install ([Any agent (npx)](#any-agent-npx)), writes the core rules to `~/.claude/rules/ai-workflow-core.md`. With the plugin enabled outside project or local scope (user or synced) it writes no such file, and removes one left from an earlier skills-only setup.
 
 It shows every change as a diff and writes nothing until you say yes. Each file it replaces is first backed up under `~/.claude/ai-workflow-backups/<UTC stamp>/` (under `$CLAUDE_CONFIG_DIR` if you set one). Running it again reports `nothing to change`. Start a new session afterwards so the rule file and your personal file load.
 
