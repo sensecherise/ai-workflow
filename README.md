@@ -214,7 +214,7 @@ Each harness reads only its own manifest. If one lags, that harness reports the 
 
 ## On Codex
 
-ai-workflow also runs on the Codex CLI (tested on 0.156.1). There the orchestrator dispatches each stage as a Codex subagent, and the stages run one at a time in a worktree the orchestrator makes under `.ai-workflow-worktrees/`. What is not yet confirmed on Codex, and what to check, is in [ADR 0008](docs/adr/0008-subagent-per-stage-reduced-form.md#open-live-checks) (the full record is [checks-codex.md](https://github.com/sensecherise/ai-workflow/blob/b73c6f4/docs/work/004-multi-harness/checks-codex.md) at `b73c6f4`).
+ai-workflow also runs on the Codex CLI (tested on 0.156.1). There the orchestrator dispatches each stage as a Codex subagent, and the stages run one at a time in a worktree the orchestrator makes under `.ai-workflow-worktrees/`. What is not yet confirmed on Codex, and what to check, is in [ADR 0008](docs/adr/0008-subagent-per-stage-reduced-form.md#open-live-checks) (the full record is `docs/work/004-multi-harness/checks-codex.md` in the pre-public history at `b73c6f4`, not in this repo).
 
 **Install.** In a terminal:
 
@@ -242,7 +242,7 @@ Then start a new Codex session. Set up each project as in step 5, and start task
 
 ## On Cursor
 
-ai-workflow also runs in Cursor (built against Cursor 3.10.17), in the editor and, once confirmed, in the `agent` CLI. There the orchestrator dispatches each stage as a Cursor subagent, and the stages run one at a time in a worktree the orchestrator makes under `.ai-workflow-worktrees/`. Most Cursor facts were read from Cursor's own code, not yet from a run: what is confirmed, and what still needs a live check, is in [ADR 0008](docs/adr/0008-subagent-per-stage-reduced-form.md#open-live-checks) (the full record is [checks-cursor.md](https://github.com/sensecherise/ai-workflow/blob/b73c6f4/docs/work/004-multi-harness/checks-cursor.md) at `b73c6f4`).
+ai-workflow also runs in Cursor (built against Cursor 3.10.17), in the editor and, once confirmed, in the `agent` CLI. There the orchestrator dispatches each stage as a Cursor subagent, and the stages run one at a time in a worktree the orchestrator makes under `.ai-workflow-worktrees/`. Most Cursor facts were read from Cursor's own code, not yet from a run: what is confirmed, and what still needs a live check, is in [ADR 0008](docs/adr/0008-subagent-per-stage-reduced-form.md#open-live-checks) (the full record is `docs/work/004-multi-harness/checks-cursor.md` in the pre-public history at `b73c6f4`, not in this repo).
 
 **Install.** Cursor has no command that installs a plugin from GitHub, so you copy it into Cursor's local plugin folder. In a terminal:
 
@@ -276,7 +276,7 @@ pstack is in Cursor's own marketplace: install it there (Cursor Settings, Plugin
 
 ## On Antigravity
 
-ai-workflow also runs on Antigravity CLI (`agy`, built against agy 1.0.5), in **reduced form**. There the orchestrator dispatches each stage as an Antigravity subagent, and code stages run one at a time in a worktree the orchestrator makes under `.ai-workflow-worktrees/`. Most Antigravity facts come from agy's own `plugin validate`, its binary and Antigravity's docs, not yet from a run: what is confirmed, and what still needs a live check, is in [ADR 0008](docs/adr/0008-subagent-per-stage-reduced-form.md#open-live-checks) (the full record is [checks-antigravity.md](https://github.com/sensecherise/ai-workflow/blob/b73c6f4/docs/work/004-multi-harness/checks-antigravity.md) at `b73c6f4`).
+ai-workflow also runs on Antigravity CLI (`agy`, built against agy 1.0.5), in **reduced form**. There the orchestrator dispatches each stage as an Antigravity subagent, and code stages run one at a time in a worktree the orchestrator makes under `.ai-workflow-worktrees/`. Most Antigravity facts come from agy's own `plugin validate`, its binary and Antigravity's docs, not yet from a run: what is confirmed, and what still needs a live check, is in [ADR 0008](docs/adr/0008-subagent-per-stage-reduced-form.md#open-live-checks) (the full record is `docs/work/004-multi-harness/checks-antigravity.md` in the pre-public history at `b73c6f4`, not in this repo).
 
 **Install.** agy 1.0.5 accepts the plugin folder (its root `plugin.json` passes `agy plugin validate`). Antigravity's docs say `agy plugin install` takes a local folder; that install has not yet been run, so it is a live check:
 

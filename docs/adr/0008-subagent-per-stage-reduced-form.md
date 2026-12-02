@@ -12,11 +12,11 @@ ai-workflow runs on Claude Code, Codex, Cursor and Antigravity CLI from one repo
 - **Worktrees.** None of the three gives a subagent its own worktree that the adapters use. So the orchestrator runs `git worktree add` under `.ai-workflow-worktrees/`, names the path in the brief, and runs code stages one at a time.
 - **Version check.** Where a subagent may not get the core rules, the orchestrator runs the ADR 0002 check before each dispatch against that harness's plugin listing.
 - **Packaging.** Each harness manifest carries the plugin version, and a slice that changes one bumps them all. Antigravity 1.0.5 reads only a root `plugins/ai-workflow/plugin.json`, so that file sits beside the other harnesses' manifest folders.
-- Most harness facts behind the adapters were read from each harness's code, binary or docs, not from a model run. The record is `docs/work/004-multi-harness/checks-{codex,cursor,antigravity}.md` at commit `b73c6f4`, for example `git show b73c6f4:docs/work/004-multi-harness/checks-cursor.md`. The `checks-<harness> row N` comments in `setup-machine/*_setup.py`, `model-setting/model_setting.py` and `tests/cursor/check.sh` cite those files.
+- Most harness facts behind the adapters were read from each harness's code, binary or docs, not from a model run. The record is `docs/work/004-multi-harness/checks-{codex,cursor,antigravity}.md` in the pre-public history at commit `b73c6f4`, which is not in this repo. The `checks-<harness> row N` comments in `setup-machine/*_setup.py`, `model-setting/model_setting.py` and `tests/cursor/check.sh` cite those files.
 
 ## Open live checks
 
-Each needs a signed-in harness, or the desktop app after updating the plugin, in a temp home and a throwaway repo, never the real config folders. The full steps and pass conditions are in `docs/work/004-multi-harness/tickets/0N-*.md` at `b73c6f4`, under "Needs live check". Record each result here when it runs, and fix the adapter if one fails. Only the Claude Code checks have run so far, results below.
+Each needs a signed-in harness, or the desktop app after updating the plugin, in a temp home and a throwaway repo, never the real config folders. The full steps and pass conditions are in `docs/work/004-multi-harness/tickets/0N-*.md` in the pre-public history at `b73c6f4`, under "Needs live check". Record each result here when it runs, and fix the adapter if one fails. Only the Claude Code checks have run so far, results below.
 
 - **Claude Code model setting** (ticket 01; the desktop app after the plugin update). Run 2026-11-27 against installed plugin 0.12.1, orchestrator session on `claude-opus-5-5` at effort `medium`:
   1. **Read-back.** With default opus medium and `verify: {effort: high}`, dispatch one verify. Confirm it runs opus at high, and record whether `get_session` or `list_sessions` reports model and effort.
@@ -60,4 +60,4 @@ Each needs a signed-in harness, or the desktop app after updating the plugin, in
 
 - `tests/stack-lock/check.sh` prints `33 FAILED` with `LANG=en_US.UTF-8` set, and `ALL PASS` without it (develop `b73c6f4`). It already failed this way before feature 004. It is not part of this decision.
 
-Source: docs/work/004-multi-harness/grill.md decisions 6, 7 and 8 (with its dated flash_lite note) and the orchestrator's "Packaging" item, PRs https://github.com/sensecherise/ai-workflow/pull/22, https://github.com/sensecherise/ai-workflow/pull/23 and https://github.com/sensecherise/ai-workflow/pull/24.
+Source: docs/work/004-multi-harness/grill.md decisions 6, 7 and 8 (with its dated flash_lite note) and the orchestrator's "Packaging" item, pre-public PRs 22, 23 and 24.

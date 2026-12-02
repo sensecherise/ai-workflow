@@ -11,4 +11,4 @@ Recorded by 003's verify at a5454f2 and confirmed at 9163445, not fixed:
 - **Ignored files.** `git reset --keep` does not guard ignored files, so the reset overwrites an ignored file at a path the start ref tracks. Needs the two refs to disagree on `.gitignore`.
 - **Cut from `origin/<base>`.** A worktree cut from `origin/<base>` while local `<base>` is behind fails the ancestor test, so the stage asks instead of resetting. Fails safe.
 
-Source: docs/work/003-dogfood-limits/grill.md decision 2, PR https://github.com/sensecherise/ai-workflow/pull/18.
+Source: docs/work/003-dogfood-limits/grill.md decision 2, pre-public PR 18.
