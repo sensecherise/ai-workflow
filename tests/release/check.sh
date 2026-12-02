@@ -172,7 +172,8 @@ if [ -z "${CI_YML-}" ]; then
   # A throwaway repo with its own term list proves each kind of hit fails, without naming a real term.
   F="$T/public tree"; mkdir -p "$F"; (cd "$F" && git init -q)
   printf '%s\n' "$(printf %s zzplanted | python3 -I -c 'import hashlib,sys;print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest())')" \
-    "$(printf %s zz-pair | python3 -I -c 'import hashlib,sys;print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest())')" > "$T/fake.sha256"
+    "$(printf %s zz-pair | python3 -I -c 'import hashlib,sys;print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest())')" \
+    "$(printf %s cafe | python3 -I -c 'import hashlib,sys;print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest())')" > "$T/fake.sha256"
   U=Us; U="${U}ers"
   planted() { # $1 name, $2 file text, $3 kind the hit must name ("" = must pass)
     printf '%s\n' "$2" > "$F/f.txt"; (cd "$F" && git add f.txt)
@@ -190,6 +191,19 @@ if [ -z "${CI_YML-}" ]; then
   planted "a hyphen-joined term with a suffix" "zz-pair-v2" private-term
   planted "a hyphen-joined term with a dot" "zz.pair.halves" private-term
   planted "a term only as part of a longer word" "zzplantedx and pair-zz and zz pair" ""
+  # "cafe" is a planted term made only of hex letters: inside a hex id it is not a term, on its own it still is.
+  planted "a hex-letter term between digits in a 7-char SHA" "folder in 1cafe23" ""
+  planted "a hex-letter term in a 40-char SHA" "commit 0123cafe456789abcdef0123456789abcdef01" ""
+  planted "a hex-letter term in a UUID's long groups" "id 1cafe2d4-5e6f-4a7b-8c9d-0e1f2cafe345" ""
+  planted "a hex-letter term in an upper-case UUID's long groups" "id 1CAFE2D4-5E6F-4A7B-8C9D-0E1F2CAFE345" ""
+  planted "a SHA between the halves of a hyphen-joined term" "zz-1cafe23-pair" ""
+  planted "a hex-letter term on its own" "see the cafe" private-term
+  planted "a hex-letter term glued to digits, under 7 chars" "1cafe2" private-term
+  planted "a hex-letter term in a hex-letter word with no digit" "CafeBead" private-term
+  planted "a hex-letter term glued to a year" "cafe2025" private-term
+  planted "a year glued to a hex-letter term" "2025cafe" private-term
+  planted "a hex-letter term in a mixed-case hex run" "CafeBeef1a2" private-term
+  planted "an upper-case SHA" "commit 0123CAFE456789ABCDEF0123456789ABCDEF01" ""
   planted "a home folder path" "/$U/someone/project" home-path
   planted "a home folder in a scratch path" "/tmp/x/-$U-someone-project/" home-path
   planted "a Windows home folder" "C:\\$U\\someone\\x" home-path

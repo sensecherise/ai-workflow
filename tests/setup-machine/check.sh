@@ -333,7 +333,7 @@ check "9l with no pstack plugin, setup-pstack is read from <config dir>/skills, 
 python3 -I "$SCRIPT" plan --core-rules-only --rule-only > "$C/out" 2>&1; rc=$?
 ok=1; [ $rc = 2 ] && grep -q -- '--core-rules-only takes none of' "$C/out" && ok=0
 check "9m --core-rules-only refuses to combine with --rule-only" $ok
-# Skills-only means no ai-workflow@* entry enabled at user scope: a disabled one, or one enabled only in a project,
+# Skills-only means no ai-workflow@* entry enabled outside project or local scope: a disabled one, or one enabled only in a project,
 # loads no core rules in other sessions, so the file is still written (and a file of ours is kept).
 new_case f9n; CORE=$CFG/rules/ai-workflow-core.md
 echo '[{"id":"ai-workflow@ai-workflow","scope":"user","enabled":false,"version":"0"}]' > "$STUB_STATE"
@@ -345,6 +345,31 @@ echo '[{"id":"ai-workflow@ai-workflow","scope":"project","enabled":true,"project
 sm plan --core-rules-only > "$C/out" 2>&1; rc=$?
 ok=1; [ $rc = 0 ] && grep -q '^\[unchanged\] rules/ai-workflow-core.md' "$C/out" && ! grep -q '^\[remove\]' "$C/out" && core_ok "$CORE" && ok=0
 check "9o enabled only at project and local scope: our file is kept, not removed" $ok
+# A plugin synced from the account (scope "synced") loads in every session, like user scope: it is not skills-only.
+new_case f9p; CORE=$CFG/rules/ai-workflow-core.md
+echo '[{"id":"ai-workflow@ai-workflow","scope":"synced","enabled":true}]' > "$STUB_STATE"
+sm plan --core-rules-only > "$C/out" 2>&1; rc=$?
+ok=1; [ $rc = 0 ] && grep -q '^\[unchanged\] rules/ai-workflow-core.md: not written: the ai-workflow@ai-workflow plugin, enabled at synced scope, loads the core rules through its SessionStart hook' "$C/out" \
+  && grep -q 'nothing to change' "$C/out" && [ ! -e "$CORE" ] && ok=0
+check "9p enabled at synced scope counts as a plugin install: no core rules file is written" $ok
+mkdir -p "$CFG/rules"; printf '%s\n' '<!-- ai-workflow:core-rules v0.0.1: old -->' '# old' > "$CORE"
+sm plan --core-rules-only > "$C/out" 2>&1; rc=$?
+ok=1; [ $rc = 0 ] && grep -q '^\[remove\] rules/ai-workflow-core.md: the ai-workflow@ai-workflow plugin, enabled at synced scope' "$C/out" && ok=0
+check "9q a file of ours left from a skills-only setup is removed once the plugin is synced" $ok
+echo '[{"id":"ai-workflow@ai-workflow","scope":"synced","enabled":false}]' > "$STUB_STATE"; rm -f "$CORE"
+sm plan --core-rules-only > "$C/out" 2>&1; rc=$?
+ok=1; [ $rc = 0 ] && grep -q '^\[create\] rules/ai-workflow-core.md' "$C/out" && ok=0
+check "9r a disabled synced entry still counts as skills-only" $ok
+# Scope is compared ignoring case, and an enabled entry with no scope counts as a plugin install, named without "None".
+echo '[{"id":"ai-workflow@ai-workflow","enabled":true}]' > "$STUB_STATE"
+sm plan --core-rules-only > "$C/out" 2>&1; rc=$?
+ok=1; [ $rc = 0 ] && grep -q '^\[unchanged\] rules/ai-workflow-core.md: not written: the ai-workflow@ai-workflow plugin, enabled (scope not reported), loads the core rules' "$C/out" \
+  && ! grep -q None "$C/out" && ok=0
+check "9s an enabled entry with no scope counts as a plugin install, and the reason never says None" $ok
+echo '[{"id":"ai-workflow@ai-workflow","scope":"Project","enabled":true,"projectPath":"/x"},{"id":"ai-workflow@ai-workflow","scope":"LOCAL","enabled":true,"projectPath":"/y"}]' > "$STUB_STATE"
+sm plan --core-rules-only > "$C/out" 2>&1; rc=$?
+ok=1; [ $rc = 0 ] && grep -q '^\[create\] rules/ai-workflow-core.md' "$C/out" && ok=0
+check "9t an upper-case Project or LOCAL scope still counts as skills-only" $ok
 
 rm -rf "$ROOT"
 echo "$fails failed"
