@@ -503,13 +503,17 @@ def core_rules_change(state: FileState, plugins: list[dict]) -> Change:
     session. With an ai-workflow plugin enabled outside project or local scope (user, or synced from the account) the
     hook already loads them in every session, so a file of ours is removed instead and none is written. A disabled
     entry, or one enabled only at project or local scope, loads nothing outside that project, so it counts as a
-    skills-only install. A file of that name without our marker is someone else's and is never touched."""
+    skills-only install. The scope is compared ignoring case, and an enabled entry that reports no scope counts as a
+    plugin install. A file of that name without our marker is someone else's and is never touched."""
     ours = state.content is not None and state.content.lstrip(BOM).startswith(CORE_MARKER)
-    enabled = [p for p in plugin_entries(plugins) if p.get("enabled") and p.get("scope") not in ("project", "local")]
+    enabled = [p for p in plugin_entries(plugins)
+               if p.get("enabled") and str(p.get("scope") or "").lower() not in ("project", "local")]
     if state.problem:
         return Change(state.rel, "file", "refuse", state.problem)
     if enabled:
-        why = f"the {enabled[0].get('id')} plugin, enabled at {enabled[0].get('scope')} scope, loads the core rules through its SessionStart hook"
+        scope = enabled[0].get("scope")
+        how = f"enabled at {scope} scope" if scope else "enabled (scope not reported)"
+        why = f"the {enabled[0].get('id')} plugin, {how}, loads the core rules through its SessionStart hook"
         if state.content is None:
             return Change(state.rel, "file", "unchanged", f"not written: {why}")
         if not ours:

@@ -6,10 +6,13 @@ prints nothing and exits 0 when clean, or prints an error and exits 2 when <repo
 A private term matches when the sha256 of a whole word, or of a run of consecutive words joined by "-", is in
 <hash file>. Words come from runs of letters and digits joined by "-", "_" or ".", split again at camelCase
 and letter-digit boundaries, and lowercased: "x-a-b-y", "A_B_DIR", "a.b" and "ABLock" all yield "a-b" or "a".
-A segment of 7 or more hex digits in which letters and digits alternate at least twice (a letter run between
-digits, or a digit run between letters: a git SHA, a UUID's long groups) is one word and is not split, so letters
-between its digits never read as a term; it is still matched whole, and as part of a run. A name glued to a
-number ("name2025", "2025name") alternates only once, so it is still split and checked.
+A segment of 7 or more hex digits, all lowercase or all uppercase, in which letters and digits alternate at least
+twice (a letter run between digits, or a digit run between letters: a git SHA, a UUID's long groups) is one word
+and is not split, so letters between its digits never read as a term; it is still matched whole, and as part of a
+run. A name glued to a number ("name2025", "2025name") alternates only once, and a mixed-case run ("DeadBeef1a2")
+is not one case, so both are still split and checked. A word made only of the letters a-f inside such a one-case,
+alternating hex run is not checked: that is accepted, because this check catches accidents, not deliberate hiding
+(spacing a term out or swapping in a lookalike letter already gets past it).
 """
 import hashlib, re, subprocess, sys
 
@@ -29,7 +32,7 @@ HEX = re.compile(r"[0-9a-f]{7,}", re.I)
 MIXED = re.compile(r"[0-9][a-f]+[0-9]|[a-f][0-9]+[a-f]", re.I)
 
 def hex_id(seg):
-    return HEX.fullmatch(seg) and MIXED.search(seg)
+    return HEX.fullmatch(seg) and (seg == seg.lower() or seg == seg.upper()) and MIXED.search(seg)
 
 seen = {}
 
