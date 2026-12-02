@@ -1,0 +1,87 @@
+# Runs every test suite in tests/ on pull requests to develop and main, and on pushes to develop.
+# One macOS job: cursor's iconv case and autoupdate's `stat -f` expect macOS tools, and no suite has been
+# proven on Linux, so all of them run where they are developed. One step per suite, so a failure names its suite;
+# each step runs even after an earlier one fails.
+# tests/release/check.sh fails when a suite on disk has no gating step here, so a new suite can't be left out or switched off.
+# tests/autoupdate/mutations.sh is left out on purpose: it is slow, so it runs locally.
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop]
+
+permissions: {}
+
+# A new push to a PR cancels that PR's older run. On develop a running run is never cancelled, but GitHub keeps
+# one pending run per group, so a newer push replaces one still queued.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  suites:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: antigravity
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: bash tests/antigravity/check.sh
+
+      - name: autoupdate
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: bash tests/autoupdate/check.sh
+
+      - name: codex
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: bash tests/codex/check.sh
+
+      - name: cursor
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: bash tests/cursor/check.sh
+
+      - name: harness
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: bash tests/harness/check.sh
+
+      - name: model-setting
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: bash tests/model-setting/check.sh
+
+      - name: release
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: sh tests/release/check.sh
+
+      - name: setup-machine
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: bash tests/setup-machine/check.sh
+
+      - name: skills
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: bash tests/skills/check.sh
+
+      # stack-lock once with no locale and once under UTF-8: it once broke under UTF-8 only.
+      - name: stack-lock (no LANG)
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: env -u LANG -u LC_ALL -u LC_CTYPE sh tests/stack-lock/check.sh
+
+      - name: stack-lock (LANG=en_US.UTF-8)
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: env -u LC_ALL -u LC_CTYPE LANG=en_US.UTF-8 sh tests/stack-lock/check.sh
+
+      - name: tidy
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: bash tests/tidy/check.sh
+
+      - name: setup-project
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: sh tests/setup-project.test.sh

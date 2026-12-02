@@ -1,0 +1,25 @@
+# The orchestrator carries the approved route through and merges on verify plus green CI
+
+The person's go-ahead on the route line covers every stage in it. When a stage reports, the orchestrator rechecks its evidence as before, then dispatches the next stage straight away without asking: implement → verify → fix round (per the severity bar, ADR 0009) → re-verify → PR → merge → tidy → tidy's PR → merge → prune. It still stops and asks when a stage asks a question, when a report needs a decision the route didn't settle or the recheck doesn't confirm it, on any HELD `tidy.sh` line, on a model or effort guard mismatch, and before anything outside the route. A release, a PR into the repo's default branch when the project's base branch is another one (develop into main), is always outside the route; when the base is the default branch, a stage PR into it is the normal merge. An interim stage note needs one line at most.
+
+The orchestrator merges a PR itself (`merge (auto)` in the route line) once verify passed the merge gate at the PR's head and every CI check on the PR is green. It waits for CI once (`gh pr checks <n> --watch`, or on Azure DevOps one wait per pending build before reading the policies again), never by polling. A PR with no checks is not green. Only the PR stage fixes red CI; any push moves the head, so the new head is re-verified. After the CI wait the orchestrator re-reads the head and merges pinned to the verified sha (`--match-head-commit`; on Azure DevOps a last `lastMergeSourceCommit` read), holding the shared stack's `ship` lock when the project has one. Before merging it checks the base branch, mergeability and that no attribution lines are present, merges with the repo's own merge style without `--admin`, `--auto` or `--delete-branch` (on Azure DevOps without `--bypass-policy`, `--auto-complete` or `--delete-source-branch`), and fast-forwards its own base checkout. An Azure DevOps approval vote is cast only on the person's yes. That merge is the go-ahead for tidy, and the merge of tidy's PR (only under `merge (auto)`, gated on the orchestrator's recheck of tidy's report plus green CI) is the go-ahead for the prune, which amends ADR 0006's trigger. The person opts out with "I'll merge" or `merge: person` in the project's `CLAUDE.md`; a route with no verify stage also shows plain `merge`. Then the orchestrator stops at each open PR, tidy's included, as before.
+
+On the Claude Code desktop, the app refuses `start_session` on a turn that a stage's message or an automated event started. When that happens, the orchestrator dispatches the same stage as an `Agent` subagent with the same brief, `model` = `agent_model`, `effort` = `effort`, `isolation: "worktree"` for stages that write and none for verify, after the same version check as the terminal fallback. Codex, Cursor and Antigravity already dispatch subagents, so they take the same auto-advance and merge rules with no fallback.
+
+We chose this because the orchestrator stopped after every stage report and waited for the person to say what's next, though the person had already approved the whole route. Every stage report arrives on a turn the stage started, so on the desktop the next stage could not start even when the orchestrator tried. The person still owns every decision the route didn't settle, and a stage report still authorises nothing: the authority is the person's go-ahead on the route.
+
+## Considered Options
+
+- Keep asking after every stage. Dropped: it is what the person reported, and the route go-ahead already covers it.
+- Merge on verify alone. Dropped: CI runs on the PR's real merge result, which verify never sees.
+- Let the PR stage merge its own PR. Dropped: the merge gate and the tidy dispatch both sit with the orchestrator, and the PR stage's follow-up line keeps "never merge".
+- Ask the person to retype a go-ahead whenever the app refuses a start. Dropped: it brings back the stall on every stage.
+
+## Consequences
+
+- `tests/harness/check.sh` A1–A15 check that the text is there: the auto-advance rule, the merge gate with CI, the opt-out, the Trust line, the refused-start fallback with its pins and version check, every harness file's merge and auto-advance lines, and each stop or ask safeguard (HELD, guard mismatch, release, no checks, banned flags, the ADO vote, attribution, the head pin, the `ship` lock). Every item has a mutation that drops its line and must fail. They check wording, not behaviour: the live run is the behaviour check.
+- The PR stage's own follow-up and the PR brief still say never merge. Only the orchestrator merges.
+- After `gh pr checks --watch` runs in the background, its exit wakes the orchestrator on an automated turn, so the tidy dispatch after a merge usually goes through the `Agent` fallback on the desktop.
+- A chore route with no verify stage keeps plain `merge`, for its own PR and tidy's: the merge gate needs a verify.
+
+Source: the person's report that the orchestrator stops after each stage report, and decisions Q1–Q4 (chore/orchestrator-auto-advance, plugin 0.12.5).

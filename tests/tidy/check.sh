@@ -1,0 +1,417 @@
+#!/bin/bash
+# Behaviour checks for tidy.sh. Every case builds a fresh repo with a local bare remote in a temp dir,
+# so no real repository is touched. Cases A1-A5 and B1-B5 are the ticket 07 verify findings (feature 001, folder in 7746c86).
+# Usage: tests/tidy/check.sh [path/to/tidy.sh]
+set -u
+HERE=$(cd "$(dirname "$0")" && pwd -P)
+T=${1:-$HERE/../../plugins/ai-workflow/skills/tidy/scripts/tidy.sh}
+ROOT=$(mktemp -d "${TMPDIR:-/tmp}/tidy-check.XXXXXX"); ROOT=$(cd "$ROOT" && pwd -P)
+export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+fails=0
+
+pass() { printf 'PASS  %s\n' "$1"; }
+fail() { printf 'FAIL  %s\n' "$1"; fails=$((fails + 1)); }
+check() { # $1 name, rest: command that must succeed
+	local name="$1"; shift
+	if "$@" >/dev/null 2>&1; then pass "$name"; else fail "$name"; fi
+}
+has() { printf '%s\n' "$OUT" | grep -qE -- "$1"; }
+lacks() { ! has "$1"; }
+tidy() { OUT=$(bash "$T" "$@" 2>&1); }
+
+# A repo whose branch `feat` (adds `a`) is merged --no-ff into develop and pushed.
+# Leaves the cwd in the repo, on branch tidy-own cut from develop. Sets W.
+mk() {
+	W=$ROOT/$1
+	mkdir -p "$W"
+	git init -q --bare -b develop "$W/remote.git"
+	git clone -q "$W/remote.git" "$W/repo" 2>/dev/null
+	cd "$W/repo" || exit 1
+	git commit -q --allow-empty -m init; git push -q origin develop
+	git switch -q -c feat; echo a > a; git add a; git commit -q -m feat; git push -q origin feat
+	git switch -q develop; git merge -q --no-ff -m merge feat; git push -q origin develop
+	git switch -q -c tidy-own
+	git remote set-head origin develop >/dev/null
+}
+remote_has() { git -C "$W/remote.git" show-ref -q --verify "refs/heads/$1"; }
+local_has() { git show-ref -q --verify "refs/heads/$1"; }
+
+echo "-- A1: fetch fails, origin/develop is stale"
+mk a1
+git -C "$W/remote.git" update-ref refs/heads/develop develop~1
+mv "$W/remote.git" "$W/remote.down"
+git worktree add -q "$W/wt" feat
+tidy branch --base develop feat
+check "A1 worktree held" has '^HELD	worktree	.*fetch failed'
+check "A1 branch held" has '^HELD	branch	feat	fetch failed'
+check "A1 nothing deleted" lacks '^DELETED'
+check "A1 worktree kept" test -d "$W/wt"
+check "A1 branch kept" local_has feat
+
+echo "-- A1b: fetch fails, remote HEAD guard"
+mk a1b
+git switch -q -c main develop; git push -q origin main
+git -C "$W/remote.git" symbolic-ref HEAD refs/heads/main
+git fetch -q; git switch -q tidy-own; git remote set-head origin -d
+mv "$W/remote.git" "$W/remote.down"
+tidy branch --base develop main
+check "A1b main held" has '^HELD	branch	main	'
+check "A1b main kept" local_has main
+
+echo "-- A1c: origin/HEAD unset, fetch works, remote HEAD resolved by ls-remote"
+mk a1c
+git switch -q -c main develop; git push -q origin main
+git -C "$W/remote.git" symbolic-ref HEAD refs/heads/main
+git switch -q tidy-own; git remote set-head origin -d
+tidy branch --base develop main
+check "A1c main refused as HEAD" has "^HELD	branch	main	refused: main is origin's HEAD branch"
+check "A1c main kept on remote" remote_has main
+
+echo "-- A2: skip-worktree hides an edit"
+mk a2
+git worktree add -q "$W/wt" feat
+git -C "$W/wt" update-index --skip-worktree a; echo edit >> "$W/wt/a"
+tidy branch --base develop feat
+check "A2 worktree held" has '^HELD	worktree	.*skip-worktree'
+check "A2 worktree kept" test -d "$W/wt"
+check "A2 remote kept" remote_has feat
+
+echo "-- A3: untracked file with status.showUntrackedFiles=no"
+mk a3
+git worktree add -q "$W/wt" feat; echo work > "$W/wt/notes.txt"
+git config status.showUntrackedFiles no
+tidy branch --base develop feat
+check "A3 worktree held" has '^HELD	worktree	.*untracked files: notes.txt'
+check "A3 file kept" test -f "$W/wt/notes.txt"
+check "A3 branch kept" local_has feat
+
+echo "-- A4: untracked nested repo"
+mk a4
+git worktree add -q "$W/wt" feat
+(cd "$W/wt" && git init -q inner && cd inner && echo p > p && git add p && git commit -qm only)
+tidy branch --base develop feat
+check "A4 worktree held" has '^HELD	worktree	'
+check "A4 nested repo kept" test -d "$W/wt/inner/.git"
+
+echo "-- A4b: nested repo inside an ignored folder"
+mk a4b
+git worktree add -q "$W/wt" feat
+echo 'vendor/' >> "$(git rev-parse --git-common-dir)/info/exclude"
+(mkdir -p "$W/wt/vendor" && cd "$W/wt/vendor" && git init -q inner && cd inner && echo p > p && git add p && git commit -qm only)
+tidy branch --base develop feat
+check "A4b worktree held" has '^HELD	worktree	.*nested git repository'
+check "A4b nested repo kept" test -d "$W/wt/vendor/inner/.git"
+
+echo "-- A5: dry run prunes nothing"
+mk a5
+git push -q origin develop:refs/heads/other; git fetch -q; git -C "$W/remote.git" branch -q -D other
+tidy branch --base develop --dry-run feat
+check "A5 would delete feat" has '^WOULD-DELETE	branch	feat'
+check "A5 origin/other kept" git show-ref -q --verify refs/remotes/origin/other
+
+echo "-- B1: assume-unchanged hides edits"
+mk b1
+mkdir -p docs/work/001-x; echo a > docs/work/001-x/a.md; echo s > scratch.txt
+git add .; git commit -qm i
+git update-index --assume-unchanged docs/work/001-x/a.md scratch.txt
+echo LOCAL >> docs/work/001-x/a.md; echo LOCAL >> scratch.txt
+tidy folder 001-x
+check "B1 folder held" has '^HELD	folder	.*assume-unchanged'
+tidy unused --delete scratch.txt
+check "B1 file held" has '^HELD	file	scratch.txt	'
+check "B1 folder kept" test -f docs/work/001-x/a.md
+check "B1 file kept" test -f scratch.txt
+
+echo "-- B2: sparse checkout"
+mk b2
+mkdir -p app lib docs/work/001-x
+echo x > app/probe-xyz.txt; echo 'load("app/probe-xyz.txt")' > lib/loader.py; echo w > docs/work/001-x/plan.md
+git add .; git commit -qm i
+git sparse-checkout set --cone app
+tidy unused --delete app/probe-xyz.txt
+check "B2 file kept by an out-of-cone reference" has '^KEPT	file	app/probe-xyz.txt	referenced at lib/loader.py'
+tidy folder 001-x
+check "B2 folder not ABSENT" lacks '^ABSENT'
+check "B2 folder still tracked" test -n "$(git ls-files docs/work/001-x)"
+
+echo "-- B3: reference only inside a binary"
+mk b3
+echo b > blob-ref.txt; printf 'x\0blob-ref.txt\0' > img.bin; git add .; git commit -qm i
+tidy unused --delete blob-ref.txt
+check "B3 file kept" has '^KEPT	file	blob-ref.txt	referenced at img.bin:binary'
+check "B3 file on disk" test -f blob-ref.txt
+
+echo "-- B4: path is now a directory"
+mk b4
+git switch -q -c f2 develop; echo l > later-gone.txt; git add .; git commit -qm f2
+git switch -q develop; git merge -q --no-ff -m m2 f2
+git rm -q later-gone.txt; mkdir later-gone.txt; echo z > later-gone.txt/z; git add .; git commit -qm dir
+git push -q origin develop; git switch -q tidy-own; git reset -q --hard develop
+tidy candidates --base develop f2
+check "B4 no tree candidate" lacks 'later-gone.txt'
+
+echo "-- B5: base gained a hotfix through the feature branch"
+mk b5
+git switch -q -c main develop; echo h > hotfix-on-main.txt; git add .; git commit -qm hot
+git switch -q -c f3; echo f > feat.txt; git add .; git commit -qm f3
+git switch -q develop; git merge -q --no-ff -m m3 f3; git push -q origin develop
+git switch -q tidy-own; git reset -q --hard develop
+tidy candidates --base develop f3
+check "B5 feature file listed" has '^CANDIDATE	file	feat.txt	'
+check "B5 hotfix file not listed" lacks 'hotfix-on-main.txt'
+
+echo "-- B5b: octopus merge"
+mk b5b
+git switch -q -c o1 develop; echo 1 > o1.txt; git add .; git commit -qm o1
+git switch -q -c o2 develop; echo 2 > o2.txt; git add .; git commit -qm o2
+git switch -q develop; git merge -q --no-ff -m oct o1 o2 >/dev/null; git push -q origin develop
+git switch -q tidy-own; git reset -q --hard develop
+tidy candidates --base develop --merge "$(git rev-parse develop)" o1
+check "B5b octopus held" has '^HELD	file	\*	octopus merge'
+check "B5b no candidates" lacks '^CANDIDATE'
+
+echo "-- Happy path: merged branch, worktree with an ignored file only"
+mk ok
+git worktree add -q "$W/wt" feat
+echo 'probe.log' >> "$(git rev-parse --git-common-dir)/info/exclude"; echo log > "$W/wt/probe.log"
+tidy branch --base develop --dry-run feat
+check "dry run would delete the worktree" has '^WOULD-DELETE	worktree	.*removes ignored probe.log'
+check "dry run kept the branch" local_has feat
+tidy branch --base develop feat
+check "worktree deleted" has '^DELETED	worktree	'
+check "branch deleted" has '^DELETED	branch	feat	MERGED'
+check "remote branch deleted" has '^DELETED	remote-branch	origin/feat	'
+check "worktree dir gone" test ! -e "$W/wt"
+check "remote feat gone" eval '! remote_has feat'
+tidy branch --base develop feat
+check "rerun is ABSENT" has '^ABSENT	branch	feat'
+tidy branch --base develop tidy-own
+check "own branch refused" has '^HELD	branch	tidy-own	refused: tidy-own is checked out'
+
+echo "-- L: a live session or a precious ignored file holds a merged, clean worktree (0.12.4)"
+mk live
+git worktree add -q "$W/wt" feat
+( cd "$W/wt" && exec sleep 60 ) & LIVE=$!
+sleep 1
+tidy branch --base develop feat
+check "L1 worktree a process works in is held" has '^HELD	worktree	.*a running process works in it'
+check "L1 its branch is held" has '^HELD	branch	feat	a worktree on it is held'
+check "L1 worktree kept" test -d "$W/wt"
+kill "$LIVE" 2>/dev/null; wait "$LIVE" 2>/dev/null
+tidy branch --base develop feat
+check "L1 once the process is gone, the worktree is deleted" has '^DELETED	worktree	'
+mk precious
+git worktree add -q "$W/wt" feat
+printf '%s\n' '.env' '.env.*' 'node_modules/' '*.log' 'bin/' 'obj/' 'playwright-report/' 'test-results/' '.angular/' \
+  '*.tsbuildinfo' '*.egg-info/' '.terraform/' '.vscode/' 'config/' >> "$(git rev-parse --git-common-dir)/info/exclude"
+echo SECRET_NAME=x > "$W/wt/.env"
+for d in node_modules/m bin/Debug obj playwright-report test-results/run-1 .angular/cache pkg.egg-info .terraform/providers/x .vscode; do
+  mkdir -p "$W/wt/$d"; echo x > "$W/wt/$d/f"
+done
+echo x > "$W/wt/node_modules/m/credentials.js"; echo x > "$W/wt/app.tsbuildinfo"; echo l > "$W/wt/run.log"
+tidy branch --base develop feat
+check "L2 an ignored .env holds the worktree" has '^HELD	worktree	.*holds ignored secret or local-config file \.env'
+check "L2 build, test, cache and dependency files are not named" \
+  lacks 'local-config file.*(node_modules|bin/|obj/|playwright-report|test-results|\.angular|tsbuildinfo|egg-info|\.terraform|\.vscode|run\.log)'
+check "L2 worktree kept" test -f "$W/wt/.env"
+rm "$W/wt/.env"; echo EXAMPLE=1 > "$W/wt/.env.example"
+mkdir -p "$W/wt/config"; echo k > "$W/wt/config/prod.pem"
+tidy branch --base develop feat
+check "L2 a secret inside an ignored folder holds" has '^HELD	worktree	.*local-config file config/prod\.pem'
+rm -r "$W/wt/config"
+tidy branch --base develop feat
+check "L2 with .env.example and build or test output only, the worktree is deleted" has '^DELETED	worktree	.*removes ignored'
+check "L2 worktree gone" test ! -e "$W/wt"
+
+echo "-- S: shared-stack leftovers of one ticket (ticket 10 hook)"
+mk stack
+LOCK=$HERE/../../plugins/ai-workflow/skills/shared-stack/stack-lock.sh
+STATE=$(git rev-parse --path-format=absolute --git-common-dir)/ai-workflow
+# A fake docker: images in $FD/images (one ref per line), containers in $FD/ps ("<id> <image ref>").
+FD=$W/fake-docker; mkdir -p "$FD/bin"
+cat > "$FD/bin/docker" <<EOF
+#!/bin/bash
+d="$FD"
+case "\$1 \$2" in
+"image ls") cat "\$d/images" ;;
+"image rm") grep -vxF -- "\$4" "\$d/images" > "\$d/images.tmp"; mv "\$d/images.tmp" "\$d/images"; echo "Untagged: \$4" ;;
+"ps -a") ref=\${5#ancestor=}; awk -v r="\$ref" '\$2 == r { print \$1 }' "\$d/ps" ;;
+*) echo "fake docker: unexpected \$*" >&2; exit 1 ;;
+esac
+EOF
+chmod +x "$FD/bin/docker"
+printf '%s\n' "api:t-10" "registry.local:5000/web:t-10" "api:t-100" "api:latest" "worker:t-10" > "$FD/images"
+printf '%s\n' "c0ffee worker:t-10" > "$FD/ps"
+export TIDY_DOCKER=$FD/bin/docker
+# lock state: t-10 holds the stack, t-10 and t-100 wait for ship
+bash "$LOCK" take stack "t-10 implement" >/dev/null
+bash "$LOCK" take ship "t-99" >/dev/null; bash "$LOCK" take ship "t-10 verify" >/dev/null; bash "$LOCK" take ship "t-100" >/dev/null
+# t-10 verify's wait loop stopped long ago: its entry is past the TTL (a live one is case F7 below)
+awk -F'\t' 'BEGIN{OFS="\t"} $2=="t-10 verify"{$1=1000} {print}' "$STATE/ship.queue" > "$STATE/q.tmp" && mv "$STATE/q.tmp" "$STATE/ship.queue"
+mkdir -p "$STATE/overrides"
+echo 'services: {}' > "$STATE/overrides/compose.t-10.yml"; echo 'services: {}' > "$STATE/overrides/compose.t-100.yml"
+printf '%s\n' "# Coordination" "- t-10 · ../wt-10 · claims: src/a.ts · holds: stack" "- t-100 · ../wt-100 · claims: src/b.ts" \
+	"t-10 verify · ../wt-10v · claims: e2e · holds: none" "t-100 · ../wt-100b · claims: src/c.ts" \
+	"2026-11-17 10:00 · stack-lock · stack held > 45 min by t-10 implement (taken 2026-11-17 09:00:00)" > "$STATE/coord.md"
+tidy stack 10
+check "S held while t-10 holds a lock" has '^HELD	stack	t-10	lock in use: stack \(held by .t-10 implement.\)'
+check "S nothing deleted while held" lacks '^DELETED'
+check "S override kept while held" test -f "$STATE/overrides/compose.t-10.yml"
+bash "$LOCK" release stack "t-10 implement" >/dev/null
+tidy stack --dry-run 10
+check "S dry run: queue entry" has '^WOULD-DELETE	queue	ship: t-10 verify	'
+check "S dry run: claim" has '^WOULD-DELETE	claim	- t-10 · \.\./wt-10 '
+check "S dry run: override" has '^WOULD-DELETE	override	.*/overrides/compose\.t-10\.yml	'
+check "S dry run: image" has '^WOULD-DELETE	image	api:t-10	'
+check "S dry run: registry image" has '^WOULD-DELETE	image	registry\.local:5000/web:t-10	'
+check "S dry run: image in use held" has '^HELD	image	worker:t-10	used by container c0ffee'
+check "S dry run deleted nothing" lacks '^DELETED'
+check "S dry run kept the override" test -f "$STATE/overrides/compose.t-10.yml"
+check "S dry run kept the claim" grep -q '^- t-10 · ' "$STATE/coord.md"
+tidy stack 10
+printf '%s\n' "$OUT"
+check "S queue entry deleted" has '^DELETED	queue	ship: t-10 verify	'
+check "S claim deleted" has '^DELETED	claim	- t-10 · '
+check "S claim without a list marker deleted" has '^DELETED	claim	t-10 verify · '
+check "S override deleted" has '^DELETED	override	'
+check "S image deleted" has '^DELETED	image	api:t-10	'
+check "S in-use image held" has '^HELD	image	worker:t-10	'
+check "S t-100 untouched (prefix is not a match)" lacks 't-100'
+check "S ship queue keeps only t-100" test "$(cut -f2 "$STATE/ship.queue" | tr '\n' '|')" = "t-100|"
+check "S ship still held by t-99" test "$(cat "$STATE/ship.lock/tag")" = "t-99"
+check "S other claims and overdue log kept" test "$(grep -c 't-100\|held > 45 min' "$STATE/coord.md")" = 3
+check "S t-10 claims gone" eval '! grep -q "^\(- \)\{0,1\}t-10[ ·]" "$STATE/coord.md"'
+check "S other override kept" test -f "$STATE/overrides/compose.t-100.yml"
+check "S images left" test "$(tr '\n' '|' < "$FD/images")" = "api:t-100|api:latest|worker:t-10|"
+: > "$FD/ps"
+tidy stack 10
+check "S rerun deletes the freed image" has '^DELETED	image	worker:t-10	'
+tidy stack 10
+check "S second rerun is ABSENT" has '^ABSENT	stack	t-10	'
+check "S git status clean" test -z "$(git status --porcelain)"
+TIDY_DOCKER=$W/no-such-docker tidy stack 10
+check "S no docker: images held" has '^HELD	image	\*:t-10	.*not on PATH'
+tidy stack '../x'
+check "S bad ticket refused" has 'ticket must be'
+
+echo "-- S2: dirty handover note (stack-lock.sh dirty)"
+bash "$LOCK" dirty stack "t-10 implement" >/dev/null; bash "$LOCK" dirty ship "t-100" >/dev/null
+tidy stack --dry-run 10
+check "S2 dry run: own note would go" has '^WOULD-DELETE	dirty	stack	handover note of t-10: stack dirty: t-10 implement images '
+check "S2 dry run: other ticket's note held" has '^HELD	dirty	ship	note names another ticket \(t-100\)'
+check "S2 dry run kept the note" test -f "$STATE/stack.dirty"
+tidy stack 10
+printf '%s\n' "$OUT"
+check "S2 own note deleted" has '^DELETED	dirty	stack	handover note of t-10: '
+check "S2 own note file gone" test ! -e "$STATE/stack.dirty"
+check "S2 other ticket's note held" has '^HELD	dirty	ship	note names another ticket \(t-100\)'
+check "S2 other ticket's note kept" grep -q '^ship dirty: t-100 images ' "$STATE/ship.dirty"
+tidy stack 10
+check "S2 rerun is ABSENT for t-10" has '^ABSENT	stack	t-10	'
+echo 'something else' > "$STATE/stack.dirty"
+tidy stack 10
+check "S2 note not in the stack-lock form held" has '^HELD	dirty	stack	handover note not in the stack-lock.sh form'
+check "S2 that note kept" test -f "$STATE/stack.dirty"
+unset TIDY_DOCKER
+
+echo "-- S3: fix round 1 (verify findings)"
+mk stack3
+STATE=$(git rev-parse --path-format=absolute --git-common-dir)/ai-workflow; mkdir -p "$STATE"
+FD=$W/fake-docker; mkdir -p "$FD/bin"; : > "$FD/images"; : > "$FD/ps"
+cat > "$FD/bin/docker" <<EOF
+#!/bin/bash
+d="$FD"
+[ "\$1 \$2" = "image ls" ] && [ -f "\$d/take-on-ls" ] && STACK_LOCK_DIR="$STATE" bash "$LOCK" take stack "t-10 verify" >/dev/null
+case "\$1 \$2" in
+"image ls") cat "\$d/images" ;;
+"image rm") grep -vxF -- "\$4" "\$d/images" > "\$d/images.tmp"; mv "\$d/images.tmp" "\$d/images"; echo "Untagged: \$4" ;;
+"ps -a") ref=\${5#ancestor=}; awk -v r="\$ref" '\$2 == r { print \$1 }' "\$d/ps" ;;
+*) echo "fake docker: unexpected \$*" >&2; exit 1 ;;
+esac
+EOF
+chmod +x "$FD/bin/docker"; export TIDY_DOCKER=$FD/bin/docker
+C=$STATE/coord.md
+echo "# F1 tidy never rewrites the coordination file outside its mutex"
+printf '%s\n' "# Coordination" "- t-10 · ../wt10 · claims: a · holds: none" "- t-11 · ../wt11 · claims: b · holds: none" > "$C"
+mkdir "$STATE/_coord.qm"
+( bash "$T" stack 10 > "$W/f1.out" 2>&1 ) & tp=$!
+sleep 1.5
+check "F1 tidy waits while another writer holds the mutex" grep -q '^- t-10 · ' "$C"
+printf '%s\n' "2026-11-17 10:00 · stack-lock · stack held > 45 min by t-11 (taken 2026-11-17 09:00:00)" >> "$C"
+rmdir "$STATE/_coord.qm"; wait "$tp"
+check "F1 claim removed once the mutex is free" eval '! grep -q "^- t-10 · " "$C"'
+check "F1 the line appended meanwhile is kept" grep -q 'held > 45 min by t-11' "$C"
+check "F1 tidy reports the removed claim" grep -q '^DELETED	claim	- t-10 · ' "$W/f1.out"
+echo "# F2 an unattributed lock holds everything"
+mkdir "$STATE/stack.lock"
+mkdir -p "$STATE/overrides"; echo x > "$STATE/overrides/compose.t-10.yml"; echo api:t-10 > "$FD/images"
+printf '%s\n' "- t-10 · ../wt · claims: a · holds: stack" >> "$C"
+tidy stack 10
+check "F2 HELD stack for a lock with no holder tag" has '^HELD	stack	t-10	lock in use: stack \(unattributed'
+check "F2 nothing deleted" lacks '^DELETED'
+check "F2 override kept" test -f "$STATE/overrides/compose.t-10.yml"
+echo "" > "$STATE/stack.lock/tag"
+tidy stack 10
+check "F2 an empty tag file holds too" has '^HELD	stack	t-10	lock in use: stack \(unattributed'
+bash "$LOCK" release stack --force-unattributed >/dev/null 2>&1 || rm -rf "$STATE/stack.lock"
+echo "# F6 tidy cleans the note only under its own tag"
+bash "$LOCK" dirty stack "t-10" >/dev/null
+printf '#!/bin/sh\n[ "$1" = clean ] && bash %s dirty stack "t-11" >/dev/null\nexec bash %s "$@"\n' "$LOCK" "$LOCK" > "$W/lockwrap.sh"; chmod +x "$W/lockwrap.sh"
+OUT=$(TIDY_STACK_LOCK=$W/lockwrap.sh bash "$T" stack 10 2>&1)
+check "F6 a note rewritten by t-11 just before clean is held" has '^HELD	dirty	stack	'
+check "F6 t-11's note kept" grep -q '^stack dirty: t-11 images ' "$STATE/stack.dirty"
+rm -f "$STATE/stack.dirty"
+echo "# F7 a live queue entry is held; a stale one goes"
+bash "$LOCK" take stack "t-99" >/dev/null; bash "$LOCK" take stack "t-10 verify" >/dev/null; bash "$LOCK" take stack "t-11" >/dev/null
+tidy stack 10
+check "F7 live waiter held" has '^HELD	queue	stack: t-10 verify	live waiter'
+check "F7 live entry kept" test "$(cut -f2 "$STATE/stack.queue" | tr '\n' '|')" = "t-10 verify|t-11|"
+awk -F'\t' 'BEGIN{OFS="\t"} $2=="t-10 verify"{$1=1000} {print}' "$STATE/stack.queue" > "$STATE/q.tmp" && mv "$STATE/q.tmp" "$STATE/stack.queue"
+tidy stack --dry-run 10
+check "F7 dry run: stale entry would go" has '^WOULD-DELETE	queue	stack: t-10 verify	stale entry'
+check "F7 dry run kept it" grep -q 't-10 verify' "$STATE/stack.queue"
+tidy stack 10
+check "F7 stale entry deleted" has '^DELETED	queue	stack: t-10 verify	stale entry'
+check "F7 t-11 still waits" test "$(cut -f2 "$STATE/stack.queue" | tr '\n' '|')" = "t-11|"
+bash "$LOCK" leave stack "t-11" >/dev/null; bash "$LOCK" release stack "t-99" >/dev/null
+echo "# symlinked overrides dir"
+rm -rf "$STATE/overrides"; mkdir "$W/elsewhere"; echo keep > "$W/elsewhere/compose.t-10.yml"; ln -s "$W/elsewhere" "$STATE/overrides"
+tidy stack 10
+check "symlinked overrides dir held" has '^HELD	override	.*overrides	overrides dir is a symlink'
+check "file behind the symlink kept" test -f "$W/elsewhere/compose.t-10.yml"
+rm "$STATE/overrides"
+echo "# a lock taken while tidy runs holds the deletions after it"
+echo api:t-10 > "$FD/images"; touch "$FD/take-on-ls"
+tidy stack 10
+check "image held when t-10 verify takes the lock mid-run" has '^HELD	image	api:t-10	lock in use: stack \(held by .t-10 verify.\)'
+check "image kept" grep -qx 'api:t-10' "$FD/images"
+rm -f "$FD/take-on-ls"; bash "$LOCK" release stack "t-10 verify" >/dev/null
+unset TIDY_DOCKER
+
+echo "-- S4: fix round 2 (re-verify findings)"
+mk stack4
+STATE=$(git rev-parse --path-format=absolute --git-common-dir)/ai-workflow; mkdir -p "$STATE"; C=$STATE/coord.md
+export TIDY_DOCKER=$W/no-images-docker
+printf '#!/bin/sh\ncase "$1 $2" in "image ls") ;; *) exit 1 ;; esac\n' > "$TIDY_DOCKER"; chmod +x "$TIDY_DOCKER"
+echo "# R1 a lock taken as unclaim is called holds the claims"
+printf '%s\n' "# Coordination" "- t-10 · ../old · claims: x · holds: none" > "$C"
+printf '#!/bin/sh\n[ "$1" = unclaim ] && bash %s take stack "t-10 verify" >/dev/null\nexec bash %s "$@"\n' "$LOCK" "$LOCK" > "$W/lockwrap.sh"; chmod +x "$W/lockwrap.sh"
+OUT=$(TIDY_STACK_LOCK=$W/lockwrap.sh bash "$T" stack 10 2>&1)
+check "R1 claim held when t-10 verify takes the lock at the unclaim call" has '^HELD	claim	.*lock in use'
+check "R1 nothing reported deleted" lacks '^DELETED	claim'
+check "R1 claim kept" grep -q '^- t-10 · ../old' "$C"
+bash "$LOCK" release stack "t-10 verify" >/dev/null
+echo "# R2 a failed rewrite is HELD with the error, not DELETED"
+mkdir "$C.unclaim.tmp"
+tidy stack 10
+check "R2 claim HELD with the unclaim error" has '^HELD	claim	.*stack-lock.sh unclaim failed'
+check "R2 nothing reported deleted" lacks '^DELETED	claim'
+check "R2 claim kept" grep -q '^- t-10 · ../old' "$C"
+rmdir "$C.unclaim.tmp"
+tidy stack 10
+check "R2 removed once the rewrite can succeed" has '^DELETED	claim	- t-10 · ../old'
+unset TIDY_DOCKER
+
+rm -rf "$ROOT"
+if [ "$fails" = 0 ]; then echo "all checks passed"; else echo "$fails check(s) failed"; exit 1; fi

@@ -1,0 +1,24 @@
+# ai-workflow:workspace begin
+# Workspace repo: tracks only the map, contracts and docs. Every sub-repo keeps its own git
+# and is ignored here, with everything else at the root. New sub-repos are ignored automatically.
+# To track another top-level item, add a "!/<name>" line below this block.
+/*
+!/.gitignore
+!/.claude/
+!/AGENTS.md
+!/CLAUDE.md
+!/GLOSSARY-MAP.md
+!/README.md
+!/contracts/
+!/docs/
+# Never track secrets, even inside the folders allowed above.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Per-person Claude Code settings stay local.
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
+# ai-workflow:workspace end

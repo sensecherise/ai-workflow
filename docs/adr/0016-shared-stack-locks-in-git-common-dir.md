@@ -1,0 +1,5 @@
+# One shared stack per project, locked through files in the git common directory
+
+Parallel worktrees of one project share one running stack (database, containers, gateways) and never start a second copy. A session runs everything it can outside the stack first, then takes a first-come-first-served stack lock for one short hold; merging or deploying takes a separate ship lock. Lock dirs, queues, handover notes, compose overrides and the coordination file live in `$(git rev-parse --git-common-dir)/ai-workflow/`, which every worktree of the repo sees and git never tracks. Images built from a worktree are tagged with the ticket, and only the base branch builds `:latest`. We chose this over a stack per worktree, which most development machines can't run and which hides migration clashes, and over a lock file in the repo or in a home-folder location, which would either get committed or tie the workflow to one person's machine layout. The 45-minute overdue note and the 300-second queue TTL come from the setup this was generalized from.
+
+Source: docs/work/001-ai-workflow/grill.md decision 20, PR https://github.com/sensecherise/ai-workflow/pull/13.

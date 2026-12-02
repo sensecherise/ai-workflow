@@ -1,0 +1,23 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "ai-workflow",
+  "description": "One AI workflow for every project: an orchestrator session that routes each task and dispatches every stage to a fresh session.",
+  "owner": {
+    "name": "sensecherise",
+    "url": "https://github.com/sensecherise"
+  },
+  "allowCrossMarketplaceDependenciesOn": [
+    "claude-plugins-official",
+    "cursor-plugins",
+    "diagram-design"
+  ],
+  "plugins": [
+    {
+      "name": "ai-workflow",
+      "description": "Core rules in every session, plus an orchestrator that dispatches spec, implement, verify, PR and tidy stages.",
+      "source": "./plugins/ai-workflow",
+      "license": "MIT",
+      "category": "productivity"
+    }
+  ]
+}

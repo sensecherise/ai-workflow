@@ -1,0 +1,16 @@
+# OS
+.DS_Store
+
+# Secrets: keep .env.example, never the real values
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Scratch work from skills (mattpocock to-tickets local tracker, etc.)
+.scratch/
+
+# Python bytecode
+__pycache__/
+*.pyc

@@ -1,0 +1,72 @@
+[ai-workflow stage: <stage> · docs/work/<NNN-slug> · v<version>]
+You are a stage session. Do this one stage only and never dispatch other sessions.
+
+Load the playbook
+Load <model-invocable skills> with the Skill tool. Never load a skill whose frontmatter sets
+`disable-model-invocation`, and never read its files by path: this brief gives the steps.
+A slash command written here would not expand.
+In your report, list the playbook steps you followed and any you skipped, with the reason.
+
+Task
+<ticket path, bug report, or one-paragraph task>
+
+Start ref
+Start at `refs/heads/<start branch>` (commit `<start sha>`). The base branch is `<base>`.
+- Run `git log --oneline -1` before any work.
+- If HEAD is already at `refs/heads/<start branch>`, go on.
+- Otherwise check that this worktree is fresh. All four must hold:
+  - It is a linked worktree: the two lines of
+    `git rev-parse --path-format=absolute --git-dir --git-common-dir` differ.
+  - Its branch is not the base: `git branch --show-current` is not `<base>`.
+  - It has no commits of its own: `git merge-base --is-ancestor HEAD refs/heads/<base>` succeeds.
+  - It is clean: `git status --porcelain --untracked-files=all` prints nothing.
+- If it is fresh, run `git reset --keep refs/heads/<start branch>` and say in your report that you
+  reset, from which commit to which. If the reset refuses, do not force it.
+- If it is not fresh, or the reset refused, do not reset. Ask the orchestrator (see Asking) and
+  wait.
+
+Read first
+- docs/work/INDEX.md
+- <feature folder files: grill.md, spec.md, the ticket>
+- <other files the stage needs>
+- Depends on unmerged work: <full ref, such as refs/heads/<branch>, and what it adds>. It is not
+  in your checkout until it merges. Do not merge it yourself.
+
+Done means
+- <checkable criterion, each with the real evidence that proves it>
+- Anything that cannot be checked headless is marked "needs live check" with the exact steps.
+
+Rules
+- Work on this worktree's branch. Never commit on the repo's default branch or the base branch
+  `<base>`.
+- Plain commit messages: no Co-Authored-By, Claude-Session or "Generated with" lines.
+- Git hooks run as configured. Fix what they report; never use --no-verify.
+- Do not push or open a PR.
+- Check the OWASP Top 10 on every change to code, config or infrastructure.
+- Never let a secret value into output, code, logs or commits. Refer to it by name and length.
+- Pin every subagent you start to model `<model>`, effort `<effort>`.
+- Run headless tests only in temp folders, never against another real project.
+- Never read a working directory outside this repo, even one the user settings attach. In a
+  headless `claude -p` run, block each attached directory with a deny rule
+  (`--settings '{"permissions":{"deny":["Read(//<dir>/**)"]}}'`) and check the log for reads there.
+
+Asking
+Never ask the person directly: no AskUserQuestion, approval prompts or wrap-up questions. Send
+each question to the orchestrator with SendMessage (to: the `local_…` id of the session that
+started you, or "main" if you are a subagent), with the options, your recommendation first, and
+the paths of any files that show the choice. Then end your turn idle and wait for the relayed
+answer.
+
+Notes
+If this session has a shared notes folder, leave hand-over notes there, named
+`<stage>-ticket<NN>-<short sha>.md`.
+
+Report
+- Branch and commit hashes.
+- Start ref: whether you reset to it, and from which commit.
+- Files changed.
+- Evidence for each "Done means" item.
+- What still needs a live check, with the exact steps.
+- Not verified: what you could not check, and why.
+- Docs that disagree: each conflict you found between docs, code and tools, with file and line.
+- The playbook steps you followed.

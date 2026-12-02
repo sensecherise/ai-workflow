@@ -1,0 +1,12 @@
+| Parameter | Value |
+|---|---|
+| `initiation` | `"user_asked"`, only after the person's go-ahead on the route. |
+| `context` | `"fresh"` |
+| `prompt` | the brief |
+| `background` | 80 characters or more: the goal, the decisions so far, how this stage fits the route |
+| `model` | `model` from `resolve` for this stage |
+| `effort` | `effort` from `resolve` for this stage |
+| `use_worktree` | `true` for every stage that writes. `false` for verify: it is read-only and shares your checkout. |
+| `source_branch` | implement, spec + tickets, repro + fix, tidy: the base branch. PR: the branch of the last code stage (the fix-round branch when a fresh fix-round session ran). Verify: omit, and name that same branch in its brief. |
+| `branch_name` | `<NNN>-<stage>` or `<NNN>-t<ticket>` |
+| `title`, `name` | a title under 60 characters, and a short `name` such as `001-t05-implement` |

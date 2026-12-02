@@ -1,0 +1,12 @@
+## PR
+
+- Load the playbook: load `ai-workflow:pr-flow` and follow it. It owns commit shape and the title, the body (Matt `pr`: Summary · Evidence · Merge Danger), the no-attribution rule, the host commands for GitHub and Azure DevOps, and the PR linking. Load `ai-workflow:ui-check` when the change touches UI, so its screenshots go into the Evidence section. Only when the project's `CLAUDE.md` has a `- **Shared stack:**` line, load `ai-workflow:shared-stack` before any run against the shared stack, with the tag `t-<NN>`; its `ship` lock covers any merge or deploy step.
+- Task: open the PR for `<branch>` (ticket `<ticket path>`) against `<base>`. Commits it carries: `<sha> <subject>`, one per line.
+  - Only when verify left lows that no fix round will take: "Known lows from verify: `<finding> · <reason for low>`, one per line. List each under Merge Danger as a known follow-up." Otherwise delete this line.
+- Start ref: the last code stage's branch (the fix-round branch when a fresh fix-round session ran).
+- Rules, added. These lines replace the base line "Do not push or open a PR.":
+  - Push this branch and open one PR per repo, as `pr-flow` says.
+  - After opening, watch CI: on a failure, read the failing job's log, fix the cause on this branch and push again. Answer each review comment with a fix or a reply. Never weaken, skip or delete a check to make it pass, never force-push, and never merge. Or hand both to the desktop Auto-fix.
+  - Never merge. Ask the orchestrator before any merge step.
+- Done means: the PR is open on the right base with a body per `pr-flow`, any known lows under Merge Danger, and CI is green, or handed to Auto-fix. Report the PR link.
+

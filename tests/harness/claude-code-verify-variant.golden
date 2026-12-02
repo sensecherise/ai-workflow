@@ -1,0 +1,19 @@
+## Verify
+
+- Load the playbook: no outside skill. Review like this:
+  1. Start 2 or 3 independent reviewers as subagents, each on model `<model>` at effort `<effort>`, the verify stage's resolved values. Give each its own `git archive` temp copy of the branch and a different focus: correctness against the ticket; security (the OWASP Top 10, secrets, input checked at the boundary); fit to the spec and the cases it names.
+  2. A reviewer's finding is a candidate. It survives only when you rerun it yourself (a command, a test, a probe) and the run proves it.
+  3. Grade each survivor by the levels under Done means. Report; never fix.
+  4. If you cannot start subagents, review all three focuses yourself and say so in the report.
+  Also run the project's verify skill named in its `CLAUDE.md`, and load `ai-workflow:ui-check` when the change touches UI. Only when the project's `CLAUDE.md` has a `- **Shared stack:**` line, load `ai-workflow:shared-stack` before any run against the shared stack, with the tag `t-<NN> verify`.
+- Task: review `<base>...<branch>` against the ticket and the spec. Commits under review: `<sha> <subject>`, one per line. Judge proportionately: report real defects, not stylistic nits.
+  - Only when verify runs strict: "Strict verify (<reason>): every finding blocks merge, lows included." Otherwise delete this line.
+  - Only for the re-verify after the lows round, never under strict: "Re-verify after the lows round. Check only that these fixes landed and nothing regressed: `<sha> <subject>`, one per line. Do not review the rest of the change again. A new low does not block." Otherwise delete this line.
+- Start ref: this paragraph replaces the base Start ref section. You share the orchestrator's checkout, so never reset, check out or switch its branch. Your review branch is `refs/heads/<branch>` (commit `<start sha>`). Run `git rev-parse refs/heads/<branch>`, and if it differs from that commit, ask the orchestrator as Asking says.
+- Rules, added. This paragraph replaces the first base Rules line: read-only. You share the orchestrator's checkout. Never edit it, switch its branch, commit, or add a git worktree. Read the change with `git diff <base>...<branch>`. To run the branch's code, export it to a temp folder (`git archive <branch> | tar -x -C <tmp>`) and run there. Give each reviewer its own `git archive` temp copy, not a git worktree. The only file you write in a durable place is your findings note in the shared notes folder.
+- Done means: a verdict line, `Clean` (no findings), `Clean with lows` (only lows) or `Not clean` (at least one high or medium finding). Then the findings, highest level first, each with its level and a one-line reason for that level:
+  - high: a security hole, data loss, a secret leak, or the change does not do what the ticket asks.
+  - medium: a real defect a user is likely to hit, or a safeguard the change promises that is missing or untested.
+  - low: an edge case unlikely in practice, a misleading message, a missing test for harmless behaviour, docs wording.
+  Rerun each finding yourself before you list it, and give the command and its output.
+

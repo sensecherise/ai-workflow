@@ -1,0 +1,24 @@
+{
+  "name": "ai-workflow",
+  "version": "0.12.6",
+  "license": "MIT",
+  "description": "Core rules in every session, plus an orchestrator that dispatches spec, implement, verify, PR and tidy stages.",
+  "author": {
+    "name": "sensecherise",
+    "url": "https://github.com/sensecherise"
+  },
+  "repository": "https://github.com/sensecherise/ai-workflow",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "ai-workflow",
+    "shortDescription": "One orchestrator that grills, then dispatches every stage to a fresh subagent.",
+    "longDescription": "Core rules in every session, plus an orchestrator that routes each feature, bug or chore, grills the person, and dispatches spec, implement, verify, PR and tidy stages, each to a fresh subagent on the model and effort the person's model setting names.",
+    "developerName": "sensecherise",
+    "category": "Productivity",
+    "capabilities": ["Interactive", "Write"],
+    "defaultPrompt": [
+      "Set up ai-workflow on this machine.",
+      "Orchestrate this feature."
+    ]
+  }
+}

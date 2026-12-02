@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ai-workflow repo layouts</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0;padding:0}body{background:#f5f5f5;padding:2rem}svg{display:block;width:100%;max-width:1200px;margin:0 auto}</style>
+</head><body><svg viewBox="0 0 1200 472" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="layouts-title layouts-desc">
+<title id="layouts-title">Repo layouts after setup-project</title>
+<desc id="layouts-desc">Three file trees. A single repo gets an ai-workflow block in CLAUDE.md and docs/work/INDEX.md with one folder per live feature, plus docs/agents/issue-tracker.md, Matt&#x27;s glossary and ADRs when first needed and an optional verify skill written by setup-project. A monorepo adds GLOSSARY-MAP.md with one line per package and keeps one work index for all packages. A folder of several git repos becomes its own small workspace repo with a whitelist .gitignore, CLAUDE.md with a repo map, GLOSSARY-MAP.md, contracts/ and docs/work/, while each sub-repo keeps its own git and is ignored.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+<marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+<linearGradient id="mix" x1="0" x2="1" y1="0" y2="0"><stop offset="0.5" stop-color="#5e7a9b" stop-opacity="0.32"/><stop offset="0.5" stop-color="#7c8f6f" stop-opacity="0.32"/></linearGradient>
+</defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<text x="40" y="40" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600" letter-spacing="0.14em">WHAT /AI-WORKFLOW:SETUP-PROJECT LEAVES IN EACH LAYOUT</text>
+<line x1="40" y1="52" x2="1160" y2="52" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+<text x="40" y="76" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600" letter-spacing="0.14em">SINGLE REPO</text>
+<text x="40" y="92" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start">one git, one app</text>
+<line x1="68" y1="128" x2="68" y2="372" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="68" y1="148" x2="76" y2="148" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="68" y1="176" x2="76" y2="176" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="68" y1="204" x2="76" y2="204" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="68" y1="344" x2="76" y2="344" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="68" y1="372" x2="76" y2="372" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="84" y1="212" x2="84" y2="316" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="84" y1="232" x2="92" y2="232" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="84" y1="260" x2="92" y2="260" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="84" y1="288" x2="92" y2="288" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="84" y1="316" x2="92" y2="316" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="40" y="112" width="12" height="12" rx="2" fill="rgba(79,93,117,0.10)" stroke="#7a8399" stroke-width="0.8"/>
+<text x="64" y="124" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600">my-app/</text>
+<rect x="40" y="140" width="12" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+<text x="80" y="152" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start">CLAUDE.md</text>
+<text x="392" y="152" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">ai-workflow block</text>
+<rect x="40" y="168" width="12" height="12" rx="2" fill="rgba(94,122,155,0.32)" stroke="#5e7a9b" stroke-width="0.8"/>
+<text x="80" y="180" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start">GLOSSARY.md</text>
+<text x="392" y="180" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">when first needed</text>
+<rect x="40" y="196" width="12" height="12" rx="2" fill="rgba(79,93,117,0.10)" stroke="#7a8399" stroke-width="0.8"/>
+<text x="80" y="208" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600">docs/</text>
+<rect x="40" y="224" width="12" height="12" rx="2" fill="rgba(94,122,155,0.32)" stroke="#5e7a9b" stroke-width="0.8"/>
+<text x="96" y="236" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600">adr/</text>
+<text x="392" y="236" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">when first needed</text>
+<rect x="40" y="252" width="12" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+<text x="96" y="264" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600">agents/</text>
+<text x="392" y="264" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">issue tracker</text>
+<rect x="40" y="280" width="12" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+<text x="96" y="292" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start">work/INDEX.md</text>
+<text x="392" y="292" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">agents read first</text>
+<rect x="40" y="308" width="12" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+<text x="96" y="320" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600">work/001-csv-export/</text>
+<text x="392" y="320" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">gone at tidy</text>
+<rect x="40" y="336" width="12" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+<text x="80" y="348" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600">.claude/skills/verify-…/</text>
+<text x="392" y="348" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">optional</text>
+<rect x="40" y="364" width="12" height="12" rx="2" fill="rgba(79,93,117,0.10)" stroke="#7a8399" stroke-width="0.8"/>
+<text x="80" y="376" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600">src/</text>
+<text x="424" y="76" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600" letter-spacing="0.14em">MONOREPO</text>
+<text x="424" y="92" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start">one git, many packages</text>
+<line x1="452" y1="128" x2="452" y2="316" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="452" y1="148" x2="460" y2="148" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="452" y1="176" x2="460" y2="176" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="452" y1="204" x2="460" y2="204" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="452" y1="316" x2="460" y2="316" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="468" y1="212" x2="468" y2="288" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="468" y1="232" x2="476" y2="232" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="468" y1="260" x2="476" y2="260" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="468" y1="288" x2="476" y2="288" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="468" y1="324" x2="468" y2="372" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="468" y1="344" x2="476" y2="344" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="468" y1="372" x2="476" y2="372" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="424" y="112" width="12" height="12" rx="2" fill="rgba(79,93,117,0.10)" stroke="#7a8399" stroke-width="0.8"/>
+<text x="448" y="124" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600">platform/</text>
+<rect x="424" y="140" width="12" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+<text x="464" y="152" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start">CLAUDE.md</text>
+<text x="776" y="152" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">ai-workflow block</text>
+<rect x="424" y="168" width="12" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+<text x="464" y="180" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start">GLOSSARY-MAP.md</text>
+<text x="776" y="180" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">a line per package</text>
+<rect x="424" y="196" width="12" height="12" rx="2" fill="rgba(79,93,117,0.10)" stroke="#7a8399" stroke-width="0.8"/>
+<text x="464" y="208" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600">docs/</text>
+<rect x="424" y="224" width="12" height="12" rx="2" fill="rgba(94,122,155,0.32)" stroke="#5e7a9b" stroke-width="0.8"/>
+<text x="480" y="236" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600">adr/</text>
+<text x="776" y="236" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">when first needed</text>
+<rect x="424" y="252" width="12" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+<text x="480" y="264" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600">agents/</text>
+<text x="776" y="264" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">issue tracker</text>
+<rect x="424" y="280" width="12" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+<text x="480" y="292" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start">work/INDEX.md</text>
+<text x="776" y="292" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">one for all packages</text>
+<rect x="424" y="308" width="12" height="12" rx="2" fill="rgba(79,93,117,0.10)" stroke="#7a8399" stroke-width="0.8"/>
+<text x="464" y="320" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600">packages/</text>
+<rect x="424" y="336" width="12" height="12" rx="2" fill="rgba(94,122,155,0.32)" stroke="#5e7a9b" stroke-width="0.8"/>
+<text x="480" y="348" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start">api/GLOSSARY.md</text>
+<text x="776" y="348" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">when first needed</text>
+<rect x="424" y="364" width="12" height="12" rx="2" fill="rgba(94,122,155,0.32)" stroke="#5e7a9b" stroke-width="0.8"/>
+<text x="480" y="376" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start">web/GLOSSARY.md</text>
+<text x="776" y="376" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">when first needed</text>
+<text x="808" y="76" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600" letter-spacing="0.14em">WORKSPACE</text>
+<text x="808" y="92" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start">a folder of git repos</text>
+<line x1="836" y1="128" x2="836" y2="344" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="836" y1="148" x2="844" y2="148" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="836" y1="176" x2="844" y2="176" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="836" y1="204" x2="844" y2="204" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="836" y1="232" x2="844" y2="232" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="836" y1="260" x2="844" y2="260" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="836" y1="288" x2="844" y2="288" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="836" y1="316" x2="844" y2="316" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="836" y1="344" x2="844" y2="344" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="808" y="112" width="12" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+<text x="832" y="124" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600">workspace/</text>
+<text x="1160" y="124" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">becomes its own git</text>
+<rect x="808" y="140" width="12" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+<text x="848" y="152" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start">.gitignore</text>
+<text x="1160" y="152" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">whitelist</text>
+<rect x="808" y="168" width="12" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+<text x="848" y="180" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start">CLAUDE.md</text>
+<text x="1160" y="180" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">block + repo map</text>
+<rect x="808" y="196" width="12" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+<text x="848" y="208" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start">GLOSSARY-MAP.md</text>
+<text x="1160" y="208" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">a line per repo</text>
+<rect x="808" y="224" width="12" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+<text x="848" y="236" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start">contracts/README.md</text>
+<text x="1160" y="236" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">cross-repo log</text>
+<rect x="808" y="252" width="12" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+<text x="848" y="264" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600">docs/agents/</text>
+<text x="1160" y="264" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">issue tracker</text>
+<rect x="808" y="280" width="12" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="0.8"/>
+<text x="848" y="292" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start">docs/work/INDEX.md</text>
+<text x="1160" y="292" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">work across repos</text>
+<rect x="808" y="308" width="12" height="12" rx="2" fill="rgba(79,93,117,0.10)" stroke="#7a8399" stroke-width="0.8"/>
+<text x="848" y="320" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600">service-a/</text>
+<text x="1160" y="320" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">own git, ignored</text>
+<rect x="808" y="336" width="12" height="12" rx="2" fill="rgba(79,93,117,0.10)" stroke="#7a8399" stroke-width="0.8"/>
+<text x="848" y="348" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600">service-b/</text>
+<text x="1160" y="348" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end">own git, ignored</text>
+<line x1="408" y1="64" x2="408" y2="408" stroke="rgba(45,49,66,0.10)" stroke-width="1"/>
+<line x1="792" y1="64" x2="792" y2="408" stroke="rgba(45,49,66,0.10)" stroke-width="1"/>
+<line x1="40" y1="432" x2="1160" y2="432" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="40" y="448" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start" letter-spacing="0.14em">LEGEND</text>
+<rect x="120" y="440" width="16" height="12" rx="2" fill="#fff" stroke="#2d3142"/>
+<text x="144" y="449" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start">ai-workflow setup-project</text>
+<rect x="304" y="440" width="16" height="12" rx="2" fill="rgba(94,122,155,0.32)" stroke="#5e7a9b"/>
+<text x="328" y="449" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start">mattpocock-skills</text>
+<rect x="440" y="440" width="16" height="12" rx="2" fill="rgba(79,93,117,0.10)" stroke="#7a8399"/>
+<text x="464" y="449" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start">your code</text>
+</svg></body></html>

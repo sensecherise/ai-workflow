@@ -1,0 +1,15 @@
+# Names that must never appear in a tracked file of this repo: client, project, employer and
+# person names from before the repo went public. Only their sha256 is kept, so this list does not
+# republish them in plain text. The digests are unsalted, and a short term falls to brute force in
+# seconds: this stops a grep or a casual read, not a determined reader. Git history is not covered.
+# One lowercase hex digest per line; a term is one word, or words joined by single hyphens.
+# Add a term:  printf %s '<term in lowercase>' | python3 -I -c 'import hashlib,sys;print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest())'
+# Checked by section 8 of tests/release/check.sh through tests/release/public-tree.py.
+cb177d0da0eb279209578b8a6f082493da285b3ce29970c83af2f8a4c983590d
+7c5ae97715ca8ce0ca660468d1a5676ef3f38a806e06ce52183955b734623b77
+91a1b0072223656931965eb4e1e4729bc7b7a1ac91ef14731ab2e488b2715e7e
+2f7875656a69466cfdff4d57082ce7bbb1ef49284e5b5d26de2d0e0662e0ba31
+b00f0b44e6f9dbf78d3db3d5b1c0b95fef2fb47e8edd7eb13b20d401d6fc51c5
+32ba45dd41b16848237c33aa811650be435e3c76dc9f47ffc13c3038478f9577
+c280a1e0c8b6aa09d1d59f4e47f3d5828077906dd83952d682db53f1bf843cc3
+a157acaeead52e421d3c60b23f204c7aeb3da82a45840d333cedc07ad058a76f

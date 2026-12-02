@@ -1,0 +1,15 @@
+{
+  "name": "ai-workflow",
+  "displayName": "ai-workflow",
+  "version": "0.12.6",
+  "license": "MIT",
+  "description": "Core rules in every session, plus an orchestrator that dispatches spec, implement, verify, PR and tidy stages.",
+  "author": {
+    "name": "sensecherise"
+  },
+  "homepage": "https://github.com/sensecherise/ai-workflow",
+  "repository": "https://github.com/sensecherise/ai-workflow",
+  "skills": "./skills/",
+  "rules": [],
+  "hooks": "./hooks/hooks-cursor.json"
+}

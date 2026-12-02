@@ -1,0 +1,16 @@
+# Harness file: Claude Code
+## Harness id and plugin listing
+## Version check
+## Not top-level
+## Asking the person
+## Loading skills
+## Model setting
+## Dispatch
+## Relaying and follow-ups
+## Brief text
+### Load the playbook
+### Headless rule
+### Asking
+### Verify asking
+### PR follow-up
+### PR CI

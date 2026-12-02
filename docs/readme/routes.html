@@ -1,0 +1,168 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ai-workflow routes</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0;padding:0}body{background:#f5f5f5;padding:2rem}svg{display:block;width:100%;max-width:1292px;margin:0 auto}</style>
+</head><body><svg viewBox="0 0 1292 456" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="routes-title routes-desc">
+<title id="routes-title">ai-workflow routes and the skill behind each stage</title>
+<desc id="routes-desc">Grid of three routes against seven stages. Feature runs grill (Matt&#x27;s grilling), spec and tickets (steps in the brief), implement (steps in the brief), verify (two or three independent reviewers), open PR (pr-flow with Matt&#x27;s pr body, CI green), merge by the orchestrator once verify and CI pass, and tidy. Bug skips grill and spec and starts at repro and fix, failing test first. Chore skips grill, spec and verify, so its merge is yours. The orchestrator runs grill and merge; stage sessions run the rest.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+<marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+<linearGradient id="mix" x1="0" x2="1" y1="0" y2="0"><stop offset="0.5" stop-color="#5e7a9b" stop-opacity="0.32"/><stop offset="0.5" stop-color="#7c8f6f" stop-opacity="0.32"/></linearGradient>
+</defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<text x="250" y="52" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" font-weight="600" letter-spacing="0.14em">GRILL</text>
+<text x="250" y="68" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">orchestrator</text>
+<text x="406" y="52" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" font-weight="600" letter-spacing="0.14em">SPEC + TICKETS</text>
+<text x="406" y="68" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">stage session</text>
+<text x="562" y="52" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" font-weight="600" letter-spacing="0.14em">IMPLEMENT</text>
+<text x="562" y="68" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">stage session · worktree</text>
+<text x="718" y="52" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" font-weight="600" letter-spacing="0.14em">VERIFY</text>
+<text x="718" y="68" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">stage session</text>
+<text x="874" y="52" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" font-weight="600" letter-spacing="0.14em">OPEN PR</text>
+<text x="874" y="68" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">stage session</text>
+<text x="1030" y="52" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" font-weight="600" letter-spacing="0.14em">MERGE</text>
+<text x="1030" y="68" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">orchestrator</text>
+<text x="1186" y="52" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" font-weight="600" letter-spacing="0.14em">TIDY</text>
+<text x="1186" y="68" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">stage session</text>
+<text x="40" y="52" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600" letter-spacing="0.14em">STAGE</text>
+<text x="40" y="68" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start">run by</text>
+<line x1="40" y1="96" x2="1252" y2="96" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+<text x="40" y="140" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600" letter-spacing="0.14em">FEATURE</text>
+<text x="40" y="154" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start">new behaviour</text>
+<line x1="316" y1="144" x2="340" y2="144" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="472" y1="144" x2="496" y2="144" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="628" y1="144" x2="652" y2="144" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="784" y1="144" x2="808" y2="144" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="940" y1="144" x2="964" y2="144" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="1096" y1="144" x2="1120" y2="144" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="184" y="112" width="132" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="184" y="112" width="132" height="64" rx="6" fill="rgba(94,122,155,0.32)" stroke="#5e7a9b" stroke-width="1"/>
+<rect x="192" y="120" width="32" height="12" rx="2" fill="transparent" stroke="#5e7a9b" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="208" y="129" fill="#5e7a9b" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">MATT</text>
+<text x="250" y="152" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">Grill</text>
+<text x="250" y="168" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">grilling</text>
+<rect x="340" y="112" width="132" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="340" y="112" width="132" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="348" y="120" width="76" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="386" y="129" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AI-WORKFLOW</text>
+<text x="406" y="152" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">Spec + tickets</text>
+<text x="406" y="168" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">steps in brief</text>
+<rect x="496" y="112" width="132" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="496" y="112" width="132" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="504" y="120" width="76" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="542" y="129" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AI-WORKFLOW</text>
+<text x="562" y="152" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">Implement</text>
+<text x="562" y="168" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">steps in brief</text>
+<rect x="652" y="112" width="132" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="652" y="112" width="132" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="660" y="120" width="76" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="698" y="129" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AI-WORKFLOW</text>
+<text x="718" y="152" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">Verify</text>
+<text x="718" y="168" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">2–3 reviewers</text>
+<rect x="808" y="112" width="132" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="808" y="112" width="132" height="64" rx="6" fill="url(#mix)" stroke="#2d3142" stroke-width="1"/>
+<rect x="816" y="120" width="104" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="868" y="129" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">MATT+AI-WORKFLOW</text>
+<text x="874" y="152" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">Open PR</text>
+<text x="874" y="168" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">pr-flow · CI green</text>
+<rect x="964" y="112" width="132" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="964" y="112" width="132" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="972" y="120" width="76" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="1010" y="129" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AI-WORKFLOW</text>
+<text x="1030" y="152" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">Merge</text>
+<text x="1030" y="168" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">after verify + CI</text>
+<rect x="1120" y="112" width="132" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="1120" y="112" width="132" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="1128" y="120" width="76" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="1166" y="129" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AI-WORKFLOW</text>
+<text x="1186" y="152" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">Tidy</text>
+<text x="1186" y="168" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">/ai-workflow:tidy</text>
+<line x1="40" y1="184" x2="1252" y2="184" stroke="rgba(45,49,66,0.1)" stroke-width="1"/>
+<text x="40" y="228" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600" letter-spacing="0.14em">BUG</text>
+<text x="40" y="242" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start">something broken</text>
+<line x1="628" y1="232" x2="652" y2="232" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="784" y1="232" x2="808" y2="232" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="940" y1="232" x2="964" y2="232" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="1096" y1="232" x2="1120" y2="232" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="496" y="200" width="132" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="496" y="200" width="132" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="504" y="208" width="76" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="542" y="217" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AI-WORKFLOW</text>
+<text x="562" y="240" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">Repro + fix</text>
+<text x="562" y="256" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">failing test first</text>
+<rect x="652" y="200" width="132" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="652" y="200" width="132" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="660" y="208" width="76" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="698" y="217" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AI-WORKFLOW</text>
+<text x="718" y="240" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">Verify</text>
+<text x="718" y="256" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">2–3 reviewers</text>
+<rect x="808" y="200" width="132" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="808" y="200" width="132" height="64" rx="6" fill="url(#mix)" stroke="#2d3142" stroke-width="1"/>
+<rect x="816" y="208" width="104" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="868" y="217" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">MATT+AI-WORKFLOW</text>
+<text x="874" y="240" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">Open PR</text>
+<text x="874" y="256" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">pr-flow · CI green</text>
+<rect x="964" y="200" width="132" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="964" y="200" width="132" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="972" y="208" width="76" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="1010" y="217" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AI-WORKFLOW</text>
+<text x="1030" y="240" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">Merge</text>
+<text x="1030" y="256" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">after verify + CI</text>
+<rect x="1120" y="200" width="132" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="1120" y="200" width="132" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="1128" y="208" width="76" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="1166" y="217" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AI-WORKFLOW</text>
+<text x="1186" y="240" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">Tidy</text>
+<text x="1186" y="256" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">/ai-workflow:tidy</text>
+<line x1="40" y1="272" x2="1252" y2="272" stroke="rgba(45,49,66,0.1)" stroke-width="1"/>
+<text x="40" y="316" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600" letter-spacing="0.14em">CHORE</text>
+<text x="40" y="330" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start">deps · config · docs</text>
+<line x1="628" y1="320" x2="808" y2="320" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="940" y1="320" x2="964" y2="320" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="1096" y1="320" x2="1120" y2="320" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="496" y="288" width="132" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="496" y="288" width="132" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="504" y="296" width="76" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="542" y="305" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AI-WORKFLOW</text>
+<text x="562" y="328" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">Implement</text>
+<text x="562" y="344" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">steps in brief</text>
+<rect x="808" y="288" width="132" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="808" y="288" width="132" height="64" rx="6" fill="url(#mix)" stroke="#2d3142" stroke-width="1"/>
+<rect x="816" y="296" width="104" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="868" y="305" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">MATT+AI-WORKFLOW</text>
+<text x="874" y="328" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">Open PR</text>
+<text x="874" y="344" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">pr-flow · CI green</text>
+<rect x="964" y="288" width="132" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="964" y="288" width="132" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#7a8399" stroke-width="1"/>
+<rect x="972" y="296" width="28" height="12" rx="2" fill="transparent" stroke="#7a8399" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="986" y="305" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">YOU</text>
+<text x="1030" y="328" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">Merge</text>
+<text x="1030" y="344" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">yours: no verify</text>
+<rect x="1120" y="288" width="132" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="1120" y="288" width="132" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="1128" y="296" width="76" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="1166" y="305" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AI-WORKFLOW</text>
+<text x="1186" y="328" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">Tidy</text>
+<text x="1186" y="344" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">/ai-workflow:tidy</text>
+<line x1="40" y1="360" x2="1252" y2="360" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+<text x="40" y="388" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start" font-weight="600" letter-spacing="0.14em">WRITES</text>
+<text x="250" y="388" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">grill.md · ADR drafts</text>
+<text x="406" y="388" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">spec.md · tickets/</text>
+<text x="562" y="388" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">commits on a branch</text>
+<text x="718" y="388" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">review findings</text>
+<text x="874" y="388" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">PR body · CI green</text>
+<text x="1030" y="388" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">base branch</text>
+<text x="1186" y="388" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">ADR · glossary · INDEX</text>
+<line x1="40" y1="416" x2="1252" y2="416" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="40" y="432" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start" letter-spacing="0.14em">LEGEND</text>
+<rect x="120" y="424" width="16" height="12" rx="2" fill="rgba(94,122,155,0.32)" stroke="#5e7a9b"/>
+<text x="144" y="433" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start">mattpocock-skills</text>
+<rect x="256" y="424" width="16" height="12" rx="2" fill="url(#mix)" stroke="#2d3142"/>
+<text x="280" y="433" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start">ai-workflow + Matt</text>
+<rect x="396" y="424" width="16" height="12" rx="2" fill="#fff" stroke="#2d3142"/>
+<text x="420" y="433" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start">ai-workflow</text>
+<rect x="496" y="424" width="16" height="12" rx="2" fill="rgba(79,93,117,0.10)" stroke="#7a8399"/>
+<text x="520" y="433" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start">you</text>
+</svg></body></html>
