@@ -1,6 +1,6 @@
 # Harness file: Cursor
 
-The orchestrate skill and `briefs.md` name a step "from your harness file". On Cursor, in the editor and in the `agent` CLI, this file gives it. The facts behind it are in `docs/work/004-multi-harness/checks-cursor.md` of the ai-workflow repo at commit `b73c6f4` (in git history; the open live checks are in `docs/adr/0008-subagent-per-stage-reduced-form.md`) (Cursor 3.10.17, read from its own code: most are not yet confirmed by a run). Each stage runs as a Cursor subagent, started with the Task tool.
+The orchestrate skill and `briefs.md` name a step "from your harness file". On Cursor, in the editor and in the `agent` CLI, this file gives it. The facts behind it are in `docs/work/004-multi-harness/checks-cursor.md` of the ai-workflow repo in the pre-public history at commit `b73c6f4` (not in this repo; the open live checks are in `docs/adr/0008-subagent-per-stage-reduced-form.md`) (Cursor 3.10.17, read from its own code: most are not yet confirmed by a run). Each stage runs as a Cursor subagent, started with the Task tool.
 
 ## Harness id and plugin listing
 

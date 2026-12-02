@@ -8,6 +8,6 @@ A stage session cannot delete the worktree it runs in, and tidy cannot delete it
 - Tidy briefs no longer carry "the previous tidy run's branch".
 - Known limit: on a squash merge where the PR stage added a commit on top of tidy, the tidy branch stays HELD even with `--pr-head`, because only the PR head equals that sha. Fails safe: the person decides.
 
-Source: docs/work/003-dogfood-limits/grill.md decision 5, PR https://github.com/sensecherise/ai-workflow/pull/18.
+Source: docs/work/003-dogfood-limits/grill.md decision 5, pre-public PR 18.
 
 Amended by ADR 0011: the prune now follows the orchestrator's own merge of tidy's PR, or the person saying it is merged when they merge.

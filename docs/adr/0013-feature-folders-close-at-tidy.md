@@ -7,4 +7,4 @@ Every piece of work gets one folder, `docs/work/<NNN-slug>/` (`grill.md`, `spec.
 - A decision that tidy did not promote is gone from the tree. Tidy must read `grill.md` and the spec's decisions before deleting.
 - An INDEX line is the only pointer to a closed feature. Its "folder in <sha>" lets anyone read the folder from history.
 
-Source: docs/work/001-ai-workflow/grill.md decisions 6 and 7, PR https://github.com/sensecherise/ai-workflow/pull/1 and PR https://github.com/sensecherise/ai-workflow/pull/12.
+Source: docs/work/001-ai-workflow/grill.md decisions 6 and 7, pre-public PRs 1 and 12.

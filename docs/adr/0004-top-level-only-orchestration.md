@@ -8,4 +8,4 @@ Only a session the person started themselves orchestrates. A session with a stag
 - That carve-out lives only in the orchestrate skill's Guard, not in the core rules, because the core rules never reach an `Agent` subagent.
 - The core rules read "Otherwise, in a top-level session, you are the orchestrator".
 
-Source: docs/work/003-dogfood-limits/grill.md decision 3, PR https://github.com/sensecherise/ai-workflow/pull/18.
+Source: docs/work/003-dogfood-limits/grill.md decision 3, pre-public PR 18.
