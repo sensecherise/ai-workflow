@@ -1,6 +1,6 @@
 {
   "name": "ai-workflow",
-  "version": "0.12.6",
+  "version": "0.12.7",
   "license": "MIT",
   "description": "Core rules in every session, plus an orchestrator that dispatches spec, implement, verify, PR and tidy stages.",
   "author": {
