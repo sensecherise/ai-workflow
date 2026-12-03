@@ -49,7 +49,7 @@ The short rule file (`rules/core.md`, about 2 KB) that loads into every session:
 _Avoid_: global rules.
 
 **Skills-only install**
-ai-workflow's skills installed without the plugin, by `npx skills add`, which copies only each skill's own folder. On Claude Code it means `claude plugin list --json` has no `ai-workflow@*` entry enabled at user scope. Every skill reads only its own folder or a sibling ai-workflow skill; on Claude Code, `setup-machine` writes the core rules that the plugin's hook would load (ADR 0012).
+ai-workflow's skills installed without the plugin, by `npx skills add`, which copies only each skill's own folder. On Claude Code it means `claude plugin list --json` has no `ai-workflow@*` entry enabled outside project or local scope (an entry at user or synced scope loads in every session). Every skill reads only its own folder or a sibling ai-workflow skill; on Claude Code, `setup-machine` writes the core rules that the plugin's hook would load (ADR 0012).
 _Avoid_: npx install, lite install.
 
 **Stage skill**
