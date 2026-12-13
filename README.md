@@ -465,7 +465,7 @@ The stages also use these skills, or steps written into the stage brief. You don
 |---|---|
 | Grill | `mattpocock-skills:grilling` (+ `domain-modeling` for terms), against your glossary and ADRs |
 | Spec + tickets | steps in the brief: spec from `grill.md`, then one ticket per verifiable slice |
-| Implement, bug repro + fix | steps in the brief: data shape first, smallest change, each behaviour test written first and shown failing then passing (docs-only, config-only, visual UI, spike and pure-refactor changes are exempt, and the report names the exemption), proof on the real artifact; a bug is reproduced and gets a failing test first |
+| Implement, bug repro + fix | steps in the brief: data shape first, smallest change, each behaviour test written first and shown failing before the change and passing after, proof on the real artifact; exempt, with the exemption named per box: docs-only or config-only changes that change no behaviour, a change only to how a screen looks (layout, styling, copy), where ui-check's screenshots at every check width are the proof and any behaviour the same box adds still needs its test, a spike the ticket calls one, and a pure refactor whose existing tests cover the moved code; verify grades a behaviour box with neither as medium; a bug is reproduced and gets a failing test first |
 | Verify | 2–3 independent reviewers per the brief (correctness, security, spec fit), each finding rerun before it counts, + the project's verify skill (+ `ui-check` for UI) |
 | PR | `ai-workflow:pr-flow`: `mattpocock-skills:pr` for the body, commit and title rules inline |
 
