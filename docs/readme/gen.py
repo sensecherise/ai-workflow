@@ -66,12 +66,12 @@ MERGE = ("Merge", "after verify + CI", "step", "AI-WORKFLOW")
 ROUTES = [
     ("FEATURE", "new behaviour", [("Grill", "grilling", "matt", "MATT"),
                                   ("Spec + tickets", "steps in brief", "step", "AI-WORKFLOW"),
-                                  ("Implement", "steps in brief", "step", "AI-WORKFLOW"),
+                                  ("Implement", "test first", "step", "AI-WORKFLOW"),
                                   ("Verify", "2–3 reviewers", "step", "AI-WORKFLOW"), PR,
                                   MERGE, TIDY]),
     ("BUG", "something broken", [None, None, ("Repro + fix", "failing test first", "step", "AI-WORKFLOW"),
                                  ("Verify", "2–3 reviewers", "step", "AI-WORKFLOW"), PR, MERGE, TIDY]),
-    ("CHORE", "deps · config · docs", [None, None, ("Implement", "steps in brief", "step", "AI-WORKFLOW"),
+    ("CHORE", "deps · config · docs", [None, None, ("Implement", "test first or exempt", "step", "AI-WORKFLOW"),
                                        None, PR, ("Merge", "yours: no verify", "input", "YOU"), TIDY]),
 ]
 
@@ -108,7 +108,7 @@ def routes():
     b.append(legend(H - 32, W, [("matt", "mattpocock-skills"), ("mixed", "ai-workflow + Matt"),
                                 ("step", "ai-workflow"), ("input", "you")]))
     return svg("routes", W, H, "ai-workflow routes and the skill behind each stage",
-               "Grid of three routes against seven stages. Feature runs grill (Matt's grilling), spec and tickets (steps in the brief), implement (steps in the brief), verify (two or three independent reviewers), open PR (pr-flow with Matt's pr body, CI green), merge by the orchestrator once verify and CI pass, and tidy. Bug skips grill and spec and starts at repro and fix, failing test first. Chore skips grill, spec and verify, so its merge is yours. The orchestrator runs grill and merge; stage sessions run the rest.",
+               "Grid of three routes against seven stages. Feature runs grill (Matt's grilling), spec and tickets (steps in the brief), implement (steps in the brief, each behaviour test written first and shown failing), verify (two or three independent reviewers), open PR (pr-flow with Matt's pr body, CI green), merge by the orchestrator once verify and CI pass, and tidy. Bug skips grill and spec and starts at repro and fix, failing test first. Chore skips grill, spec and verify, so its merge is yours; its implement is test first too, unless the change is docs-only or config-only and changes no behaviour. The orchestrator runs grill and merge; stage sessions run the rest.",
                "\n".join(b))
 
 
