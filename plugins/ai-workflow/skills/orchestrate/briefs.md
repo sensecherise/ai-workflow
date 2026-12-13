@@ -86,21 +86,21 @@ Report
 
 - Load the playbook: no outside skill. Work in this order, for a feature or a refactor alike:
   1. Name the data shape first: the types, records, files or messages the ticket changes, and where each is read and written.
-  2. Make the smallest change that meets every box in the ticket. No refactor or cleanup the ticket did not ask for; a refactor keeps behaviour the same.
-  3. Test first. Before you write code, turn each ticket box that changes behaviour into a test of that behaviour through the public surface (the command, endpoint, page or exported function), not implementation details. Run it on the start ref and show it failing. Then write the code and show the same test passing. Skip this only under one of these exemptions, and name the exemption you used in your report:
-     - a docs-only or config-only change: there is no behaviour to test.
-     - a visual UI change: `ai-workflow:ui-check`'s screenshots at three widths are the proof.
-     - a throwaway prototype or spike.
-     - a pure refactor: the proof is the existing tests passing before and after.
+  2. Test first. Turn each ticket box that changes behaviour into a test of that behaviour through the public surface (the command, endpoint, page or exported function), not implementation details. Before you change code for that box, run it and show it failing on the behaviour it asserts (not on a missing import or route). Skip this only under one of these exemptions, and for each box you skip, name its exemption in your report:
+     - a docs-only or config-only change that changes no behaviour.
+     - a change only to how a screen looks (layout, styling, copy): `ai-workflow:ui-check`'s screenshots at every check width are the proof. Any behaviour the same box adds still needs its test.
+     - a throwaway prototype or spike, only when the ticket or task calls it a throwaway prototype or spike.
+     - a pure refactor: the proof is the existing tests passing before and after, and those tests cover the code you moved. If none do, add one and show it passing before and after.
+  3. Make the smallest change that meets every box in the ticket. No refactor or cleanup the ticket did not ask for; a refactor keeps behaviour the same. Then run each step-2 test again and show the same test passing.
   4. Prove it on the real artifact: run the real command, request, page or build, not only the unit tests, and keep the output as evidence.
-  5. One commit per logical step, each one building and passing the checks.
+  5. One commit per logical step, each one building and passing the checks. Commit each test with its code.
 - Task: the ticket path.
 - Start ref: the base branch `<base>`.
 - Rules, added:
   - Search the project's shared component library before you add a UI element or helper.
   - Load `ai-workflow:ui-check` when the change touches UI, `ai-workflow:contracts` when a contract moves, and `ai-workflow:diagrams` before drawing anything.
   - Only when the project's `CLAUDE.md` has a `- **Shared stack:**` line, load `ai-workflow:shared-stack` before any run against the shared stack, with the tag `t-<NN>`. Otherwise delete this line.
-- Done means: every box in the ticket, each with its evidence. A box that changes behaviour carries its test run failing on the start ref and the same test passing, or the exemption it falls under.
+- Done means: every box in the ticket, each with its evidence. A box that changes behaviour carries its test run failing before the change and passing after, or the exemption it falls under.
 
 ## Bug repro + fix
 
@@ -121,10 +121,12 @@ Report
   2. A reviewer's finding is a candidate. It survives only when you rerun it yourself (a command, a test, a probe) and the run proves it.
   3. Grade each survivor by the levels under Done means. Report; never fix.
   4. If you cannot start subagents, review all three focuses yourself and say so in the report.
+  5. Check test-first from the implement report: a ticket box that changes behaviour with neither a test run failing before the change and passing after nor a named exemption that fits it is a medium finding.
   Also run the project's verify skill named in its `CLAUDE.md`, and load `ai-workflow:ui-check` when the change touches UI. Only when the project's `CLAUDE.md` has a `- **Shared stack:**` line, load `ai-workflow:shared-stack` before any run against the shared stack, with the tag `t-<NN> verify`.
 - Task: review `<base>...<branch>` against the ticket and the spec. Commits under review: `<sha> <subject>`, one per line. Judge proportionately: report real defects, not stylistic nits.
   - Only when verify runs strict: "Strict verify (<reason>): every finding blocks merge, lows included." Otherwise delete this line.
   - Only for the re-verify after the lows round, never under strict: "Re-verify after the lows round. Check only that these fixes landed and nothing regressed: `<sha> <subject>`, one per line. Do not review the rest of the change again. A new low does not block." Otherwise delete this line.
+- Read first, added: the implement report, `<implement report>`: the path of the implement stage's hand-over note, or of its report saved to a file.
 - Start ref: this paragraph replaces the base Start ref section. You share the orchestrator's checkout, so never reset, check out or switch its branch. Your review branch is `refs/heads/<branch>` (commit `<start sha>`). Run `git rev-parse refs/heads/<branch>`, and if it differs from that commit, ask the orchestrator as Asking says.
 - Rules, added. This paragraph replaces the first base Rules line: read-only. You share the orchestrator's checkout. Never edit it, switch its branch, commit, or add a git worktree. Read the change with `git diff <base>...<branch>`. To run the branch's code, export it to a temp folder (`git archive <branch> | tar -x -C <tmp>`) and run there. Give each reviewer its own `git archive` temp copy, not a git worktree. The only file you write in a durable place is your findings note in the shared notes folder.
 - Asking: this block replaces the base Asking section, because verify never commits:
@@ -181,20 +183,26 @@ brief gives the steps.
 No outside skill. Work in this order, for a feature or a refactor alike:
 1. Name the data shape first: the types, records, files or messages the ticket changes, and
    where each is read and written.
-2. Make the smallest change that meets every box in the ticket. No refactor or cleanup the
-   ticket did not ask for; a refactor keeps behaviour the same.
-3. Test first. Before you write code, turn each ticket box that changes behaviour into a test
-   of that behaviour through the public surface (the command, endpoint, page or exported
-   function), not implementation details. Run it on the start ref and show it failing. Then
-   write the code and show the same test passing. Skip this only under one of these
-   exemptions, and name the exemption you used in your report:
-   - a docs-only or config-only change: there is no behaviour to test.
-   - a visual UI change: `ai-workflow:ui-check`'s screenshots at three widths are the proof.
-   - a throwaway prototype or spike.
-   - a pure refactor: the proof is the existing tests passing before and after.
+2. Test first. Turn each ticket box that changes behaviour into a test of that behaviour
+   through the public surface (the command, endpoint, page or exported function), not
+   implementation details. Before you change code for that box, run it and show it failing on
+   the behaviour it asserts (not on a missing import or route). Skip this only under one of
+   these exemptions, and for each box you skip, name its exemption in your report:
+   - a docs-only or config-only change that changes no behaviour.
+   - a change only to how a screen looks (layout, styling, copy): `ai-workflow:ui-check`'s
+     screenshots at every check width are the proof. Any behaviour the same box adds still
+     needs its test.
+   - a throwaway prototype or spike, only when the ticket or task calls it a throwaway
+     prototype or spike.
+   - a pure refactor: the proof is the existing tests passing before and after, and those
+     tests cover the code you moved. If none do, add one and show it passing before and after.
+3. Make the smallest change that meets every box in the ticket. No refactor or cleanup the
+   ticket did not ask for; a refactor keeps behaviour the same. Then run each step-2 test
+   again and show the same test passing.
 4. Prove it on the real artifact: run the real command, request, page or build, not only the
    unit tests, and keep the output as evidence.
-5. One commit per logical step, each one building and passing the checks.
+5. One commit per logical step, each one building and passing the checks. Commit each test
+   with its code.
 In your report, list the playbook steps you followed and any you skipped, with the reason.
 
 Task
@@ -221,9 +229,9 @@ Read first
 
 Done means
 - Every box in ticket 02, each with the test or command output that proves it. A box that
-  changes behaviour carries its test run failing on the start ref and the same test passing,
-  or the exemption it falls under (the button's look is a visual UI change, proven by
-  ui-check's screenshots).
+  changes behaviour carries its test run failing before the change and passing after, or the
+  exemption it falls under. The Export CSV button's look is a change only to how a screen
+  looks, proven by ui-check's screenshots; the download it starts still needs its test.
 - The download from the report page needs a live check: open the monthly report, click
   Export CSV, open the file and compare its rows with the table.
 

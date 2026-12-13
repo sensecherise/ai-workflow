@@ -72,7 +72,7 @@ done
 
 # The Verify variant swaps the base Asking for the harness's verify block, since verify never commits.
 # On Claude Code that block equals Asking, and the rest of the variant is its golden (0.9.0 plus 0.12.3's severity
-# bar and 0.12.4's inline review steps) with two declared rewordings.
+# bar, 0.12.4's inline review steps and 0.12.8's test-first check) with two declared rewordings.
 block() { # $1 harness file, $2 block heading: prints that "### " block's text
   python3 -I - "$1" "$2" <<'EOF2'
 import re, sys
@@ -96,7 +96,7 @@ for line in sys.stdin:
 ' "$TMP/cc.asking" > "$TMP/cc.verify.want"
 diff "$TMP/cc.verify.want" "$TMP/claude-code.verify" > "$TMP/cc.verify.diff"; d=$?
 ok=1; [ $d = 0 ] && ok=0
-check "B7 Claude Code Verify variant equals its golden (0.9.0 plus 0.12.3 severity bar and 0.12.4 review steps) plus its Asking block, minus 'with the Skill tool', 'and wait' now 'as Asking says'" $ok
+check "B7 Claude Code Verify variant equals its golden (0.9.0 plus 0.12.3 severity bar, 0.12.4 review steps and 0.12.8 test-first check) plus its Asking block, minus 'with the Skill tool', 'and wait' now 'as Asking says'" $ok
 [ $ok = 0 ] || cat "$TMP/cc.verify.diff"
 CXH=$ORCH/harness/codex.md
 cxv=$(block "$CXH" "Verify asking")
@@ -165,27 +165,45 @@ done
 ok=1; [ -z "$missing" ] && ok=0
 check "B14 orchestrate's Severity bar keeps the gate, the lows-round record, the relayed-round rule and strict${missing:+ (missing:$missing)}" $ok
 
-# Implement is test-first in a light form (0.12.8, ADR 0017): steps in the brief, four named exemptions, and Done means
-# asks for the failing-then-passing run. It names no tdd skill. The worked example carries the same step and Done means.
+# Implement is test-first in a light form (0.12.8, ADR 0017): steps in the brief, the test step before the change step,
+# four named exemptions, and Done means asks for the failing-then-passing run. The worked example carries the same list,
+# and no line of briefs.md names a tdd skill. Verify reads the implement report and grades a box with neither as medium.
 fill "$CCH" Implement > "$TMP/cc.impl" 2> "$TMP/cc.impl.err"; rc=$?
 sed -n '/^## Example: implement brief/,$p' "$ORCH/briefs.md" | tr '\n' ' ' | tr -s ' ' > "$TMP/cc.example"
 tr '\n' ' ' < "$TMP/cc.impl" | tr -s ' ' > "$TMP/cc.impl.flat"
 missing=""
-for want in 'Before you write code, turn each ticket box that changes behaviour into a test' 'not implementation details' \
-            'Run it on the start ref and show it failing.' 'show the same test passing' \
-            'name the exemption you used in your report' 'a docs-only or config-only change' 'a visual UI change' \
-            'a throwaway prototype or spike' 'a pure refactor' \
-            'failing on the start ref and the same test passing, or the exemption it falls under'; do
+IMPL_WANT=(
+  '2. Test first. Turn each ticket box that changes behaviour into a test of that behaviour through the public surface'
+  'not implementation details'
+  'Before you change code for that box, run it and show it failing on the behaviour it asserts (not on a missing import or route).'
+  '3. Make the smallest change that meets every box in the ticket.'
+  'show the same test passing'
+  'for each box you skip, name its exemption in your report'
+  'a docs-only or config-only change that changes no behaviour'
+  'a change only to how a screen looks (layout, styling, copy)'
+  'screenshots at every check width are the proof. Any behaviour the same box adds still needs its test.'
+  'only when the ticket or task calls it a throwaway prototype or spike'
+  'a pure refactor: the proof is the existing tests passing before and after'
+  'those tests cover the code you moved. If none do, add one and show it passing before and after.'
+  'Commit each test with its code.'
+  'failing before the change and passing after, or the exemption it falls under'
+)
+for want in "${IMPL_WANT[@]}"; do
   grep -qF -- "$want" "$TMP/cc.impl.flat" || missing="$missing [$want]"
-done
-for want in 'Before you write code, turn each ticket box that changes behaviour into a test' \
-            'Run it on the start ref and show it failing.' 'or the exemption it falls under'; do
   grep -qF -- "$want" "$TMP/cc.example" || missing="$missing [example: $want]"
 done
-grep -qiwE 'tdd' "$TMP/cc.impl" "$TMP/cc.example" && missing="$missing [names tdd]"
+grep -qiwE 'tdd' "$ORCH/briefs.md" && missing="$missing [briefs.md names tdd]"
 ok=1; [ $rc = 0 ] && [ -z "$missing" ] && ok=0
-check "B15 the Implement brief and its example are test-first with four named exemptions and failing-then-passing evidence${missing:+ (missing:$missing)}" $ok
+check "B15 the Implement brief and its example are test-first (test step before the change step) with four named exemptions and failing-then-passing evidence, and briefs.md names no tdd${missing:+ (missing:$missing)}" $ok
 [ $ok = 0 ] || cat "$TMP/cc.impl.err"
+tr '\n' ' ' < "$TMP/claude-code.verify" | tr -s ' ' > "$TMP/cc.verify.flat"
+missing=""
+for want in 'Read first, added: the implement report' \
+            'a ticket box that changes behaviour with neither a test run failing before the change and passing after nor a named exemption that fits it is a medium finding'; do
+  grep -qF -- "$want" "$TMP/cc.verify.flat" || missing="$missing [$want]"
+done
+ok=1; [ -z "$missing" ] && ok=0
+check "B16 the Verify brief reads the implement report and grades a behaviour box with no failing-then-passing run and no fitting exemption as medium${missing:+ (missing:$missing)}" $ok
 
 # Every section heading and the dispatch parameter table of harness/claude-code.md stay as 0.9.0's steps had them.
 grep -E '^#{1,3} ' "$CCH" | diff "$HERE/claude-code-headings.golden" - > "$TMP/h.diff"; d=$?
