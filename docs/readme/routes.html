@@ -4,7 +4,7 @@
 <style>*{box-sizing:border-box;margin:0;padding:0}body{background:#f5f5f5;padding:2rem}svg{display:block;width:100%;max-width:1292px;margin:0 auto}</style>
 </head><body><svg viewBox="0 0 1292 456" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="routes-title routes-desc">
 <title id="routes-title">ai-workflow routes and the skill behind each stage</title>
-<desc id="routes-desc">Grid of three routes against seven stages. Feature runs grill (Matt&#x27;s grilling), spec and tickets (steps in the brief), implement (steps in the brief), verify (two or three independent reviewers), open PR (pr-flow with Matt&#x27;s pr body, CI green), merge by the orchestrator once verify and CI pass, and tidy. Bug skips grill and spec and starts at repro and fix, failing test first. Chore skips grill, spec and verify, so its merge is yours. The orchestrator runs grill and merge; stage sessions run the rest.</desc>
+<desc id="routes-desc">Grid of three routes against seven stages. Feature runs grill (Matt&#x27;s grilling), spec and tickets (steps in the brief), implement (steps in the brief, each behaviour test written first and shown failing), verify (two or three independent reviewers), open PR (pr-flow with Matt&#x27;s pr body, CI green), merge by the orchestrator once verify and CI pass, and tidy. Bug skips grill and spec and starts at repro and fix, failing test first. Chore skips grill, spec and verify, so its merge is yours; its implement is test first too, unless the change is docs-only or config-only and changes no behaviour. The orchestrator runs grill and merge; stage sessions run the rest.</desc>
 <defs>
 <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
 <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
@@ -54,7 +54,7 @@
 <rect x="504" y="120" width="76" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
 <text x="542" y="129" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AI-WORKFLOW</text>
 <text x="562" y="152" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">Implement</text>
-<text x="562" y="168" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">steps in brief</text>
+<text x="562" y="168" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">test first</text>
 <rect x="652" y="112" width="132" height="64" rx="6" fill="#f5f5f5"/>
 <rect x="652" y="112" width="132" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
 <rect x="660" y="120" width="76" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
@@ -127,7 +127,7 @@
 <rect x="504" y="296" width="76" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
 <text x="542" y="305" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AI-WORKFLOW</text>
 <text x="562" y="328" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle" font-weight="600">Implement</text>
-<text x="562" y="344" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">steps in brief</text>
+<text x="562" y="344" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">test first or exempt</text>
 <rect x="808" y="288" width="132" height="64" rx="6" fill="#f5f5f5"/>
 <rect x="808" y="288" width="132" height="64" rx="6" fill="url(#mix)" stroke="#2d3142" stroke-width="1"/>
 <rect x="816" y="296" width="104" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
