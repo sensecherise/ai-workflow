@@ -165,6 +165,28 @@ done
 ok=1; [ -z "$missing" ] && ok=0
 check "B14 orchestrate's Severity bar keeps the gate, the lows-round record, the relayed-round rule and strict${missing:+ (missing:$missing)}" $ok
 
+# Implement is test-first in a light form (0.12.8, ADR 0017): steps in the brief, four named exemptions, and Done means
+# asks for the failing-then-passing run. It names no tdd skill. The worked example carries the same step and Done means.
+fill "$CCH" Implement > "$TMP/cc.impl" 2> "$TMP/cc.impl.err"; rc=$?
+sed -n '/^## Example: implement brief/,$p' "$ORCH/briefs.md" | tr '\n' ' ' | tr -s ' ' > "$TMP/cc.example"
+tr '\n' ' ' < "$TMP/cc.impl" | tr -s ' ' > "$TMP/cc.impl.flat"
+missing=""
+for want in 'Before you write code, turn each ticket box that changes behaviour into a test' 'not implementation details' \
+            'Run it on the start ref and show it failing.' 'show the same test passing' \
+            'name the exemption you used in your report' 'a docs-only or config-only change' 'a visual UI change' \
+            'a throwaway prototype or spike' 'a pure refactor' \
+            'failing on the start ref and the same test passing, or the exemption it falls under'; do
+  grep -qF -- "$want" "$TMP/cc.impl.flat" || missing="$missing [$want]"
+done
+for want in 'Before you write code, turn each ticket box that changes behaviour into a test' \
+            'Run it on the start ref and show it failing.' 'or the exemption it falls under'; do
+  grep -qF -- "$want" "$TMP/cc.example" || missing="$missing [example: $want]"
+done
+grep -qiwE 'tdd' "$TMP/cc.impl" "$TMP/cc.example" && missing="$missing [names tdd]"
+ok=1; [ $rc = 0 ] && [ -z "$missing" ] && ok=0
+check "B15 the Implement brief and its example are test-first with four named exemptions and failing-then-passing evidence${missing:+ (missing:$missing)}" $ok
+[ $ok = 0 ] || cat "$TMP/cc.impl.err"
+
 # Every section heading and the dispatch parameter table of harness/claude-code.md stay as 0.9.0's steps had them.
 grep -E '^#{1,3} ' "$CCH" | diff "$HERE/claude-code-headings.golden" - > "$TMP/h.diff"; d=$?
 ok=1; [ $d = 0 ] && ok=0

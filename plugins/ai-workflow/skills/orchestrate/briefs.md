@@ -87,7 +87,11 @@ Report
 - Load the playbook: no outside skill. Work in this order, for a feature or a refactor alike:
   1. Name the data shape first: the types, records, files or messages the ticket changes, and where each is read and written.
   2. Make the smallest change that meets every box in the ticket. No refactor or cleanup the ticket did not ask for; a refactor keeps behaviour the same.
-  3. Test behaviour through the public surface (the command, endpoint, page or exported function), not implementation details.
+  3. Test first. Before you write code, turn each ticket box that changes behaviour into a test of that behaviour through the public surface (the command, endpoint, page or exported function), not implementation details. Run it on the start ref and show it failing. Then write the code and show the same test passing. Skip this only under one of these exemptions, and name the exemption you used in your report:
+     - a docs-only or config-only change: there is no behaviour to test.
+     - a visual UI change: `ai-workflow:ui-check`'s screenshots at three widths are the proof.
+     - a throwaway prototype or spike.
+     - a pure refactor: the proof is the existing tests passing before and after.
   4. Prove it on the real artifact: run the real command, request, page or build, not only the unit tests, and keep the output as evidence.
   5. One commit per logical step, each one building and passing the checks.
 - Task: the ticket path.
@@ -96,7 +100,7 @@ Report
   - Search the project's shared component library before you add a UI element or helper.
   - Load `ai-workflow:ui-check` when the change touches UI, `ai-workflow:contracts` when a contract moves, and `ai-workflow:diagrams` before drawing anything.
   - Only when the project's `CLAUDE.md` has a `- **Shared stack:**` line, load `ai-workflow:shared-stack` before any run against the shared stack, with the tag `t-<NN>`. Otherwise delete this line.
-- Done means: every box in the ticket, each with its evidence.
+- Done means: every box in the ticket, each with its evidence. A box that changes behaviour carries its test run failing on the start ref and the same test passing, or the exemption it falls under.
 
 ## Bug repro + fix
 
@@ -179,8 +183,15 @@ No outside skill. Work in this order, for a feature or a refactor alike:
    where each is read and written.
 2. Make the smallest change that meets every box in the ticket. No refactor or cleanup the
    ticket did not ask for; a refactor keeps behaviour the same.
-3. Test behaviour through the public surface (the command, endpoint, page or exported
-   function), not implementation details.
+3. Test first. Before you write code, turn each ticket box that changes behaviour into a test
+   of that behaviour through the public surface (the command, endpoint, page or exported
+   function), not implementation details. Run it on the start ref and show it failing. Then
+   write the code and show the same test passing. Skip this only under one of these
+   exemptions, and name the exemption you used in your report:
+   - a docs-only or config-only change: there is no behaviour to test.
+   - a visual UI change: `ai-workflow:ui-check`'s screenshots at three widths are the proof.
+   - a throwaway prototype or spike.
+   - a pure refactor: the proof is the existing tests passing before and after.
 4. Prove it on the real artifact: run the real command, request, page or build, not only the
    unit tests, and keep the output as evidence.
 5. One commit per logical step, each one building and passing the checks.
@@ -209,7 +220,10 @@ Read first
 - docs/work/014-csv-export/grill.md, spec.md, tickets/02-export-endpoint.md
 
 Done means
-- Every box in ticket 02, each with the test or command output that proves it.
+- Every box in ticket 02, each with the test or command output that proves it. A box that
+  changes behaviour carries its test run failing on the start ref and the same test passing,
+  or the exemption it falls under (the button's look is a visual UI change, proven by
+  ui-check's screenshots).
 - The download from the report page needs a live check: open the monthly report, click
   Export CSV, open the file and compare its rows with the table.
 
