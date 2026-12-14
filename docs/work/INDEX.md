@@ -10,4 +10,4 @@ The repo went public on 2026-12-03 as a fresh history. "pre-public PR N" and the
 | 002 | Narrow the tackling-hard-tasks "multi-step" trigger (ticket 09 dogfood) | closed 2026-11-20 · folder in 6798633 | pre-public PR 15 |
 | 003 | Fix the plugin-side known limits from the 001 dogfood run | closed 2026-11-24 · folder in 681f9fd | pre-public PR 18 |
 | 004 | Run the workflow on other harnesses, with a per-machine model and effort setting | closed 2026-11-26 · folder in b73c6f4 | pre-public PR 21, pre-public PR 22, pre-public PR 23, pre-public PR 24 |
-| 005 | --pr-head accepts an ancestor of the PR head (ADR 0006 known limit) | grill | docs/work/005-pr-head-ancestor/ |
+| 005 | --pr-head accepts an ancestor of the PR head (ADR 0006 known limit) | spec | docs/work/005-pr-head-ancestor/ |
