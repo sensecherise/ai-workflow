@@ -54,7 +54,7 @@ It prints `model=`, `effort=` and `agent_model=`. On Codex `agent_model` is the 
 
 Guard. `spawn_agent` takes `model` and `reasoning_effort` only with `fork_turns` set to `"none"` (or a number); a full-history fork inherits yours. With `fork_turns: "none"` the subagent runs on the model and effort it was given (checked on Codex 0.177.4, ADR 0008). So:
 
-- Before the first dispatch of a feature, tell the person once which model and effort each stage will ask for. `list_agents` reports only each agent's `agent_name` and `agent_status`, not its model or effort, so you can't read them back after a dispatch. Always pass `fork_turns: "none"` with both values, or the stage silently runs on yours.
+- Before the first `spawn_agent` of a route, run `resolve` for every stage on the route line and send the person one message that names each stage with its model and effort, such as `implement gpt-6-luna/low · verify gpt-5.6-luna/medium`. Send it once for the route, not per stage before each dispatch. `list_agents` reports only each agent's `agent_name` and `agent_status`, not its model or effort, so you can't read them back after a dispatch. Always pass `fork_turns: "none"` with both values, or the stage silently runs on yours.
 - Codex does not check an effort before the request. An effort the model does not offer fails at the API, so the model check below matters.
 
 Pre-dispatch check. Before the first dispatch, run:

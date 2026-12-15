@@ -421,6 +421,14 @@ ok=1; ! printf '%s' "$listing" | grep -q 'It gives no folder' && printf '%s' "$l
   && printf '%s' "$listing" | grep -qi 'never' && ok=0
 check "T8 the plugin listing line names source.path and says never to run the plugin from it" $ok
 
+# On Codex 0.177.4 the orchestrator named each stage's model only just before that stage's spawn_agent, though the guard
+# said "tell the person once" (006 evidence/C8.md, runs 3 and 4). The guard must say: before the first spawn_agent, resolve
+# every stage on the route and send one message naming each stage's model and effort.
+notice=$(grep '^- Before the first' "$HF")
+ok=1; printf '%s' "$notice" | grep -q 'first `spawn_agent`' && printf '%s' "$notice" | grep -q 'every stage on the route' \
+  && printf '%s' "$notice" | grep -q 'one message' && printf '%s' "$notice" | grep -qi 'not .*per stage\|not stage by stage' && ok=0
+check "T9 the model notice is one message before the first spawn_agent, naming every stage on the route" $ok
+
 rm -rf "$ROOT"
 echo "$passes passed, $fails failed"
 [ $fails = 0 ]
