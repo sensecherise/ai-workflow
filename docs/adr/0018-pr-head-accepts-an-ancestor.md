@@ -1,0 +1,20 @@
+# `tidy.sh --pr-head` proves a tip that is an ancestor of the PR head
+
+With `--pr-head P`, `tidy.sh branch` counts a tip T as merged when `git merge-base --is-ancestor T P` succeeds, which also covers T == P. The proof that T is an ancestor of `<remote>/<base>` still comes first and is unchanged. The rule covers every target `merge_proof` checks: each worktree on the branch, the local branch and the remote branch. A tip equal to P keeps the proof `MERGED-BY-PR: <T> equals --pr-head`; a strict ancestor gets `MERGED-BY-PR: <T> is an ancestor of --pr-head <P>`. P is trusted input: the orchestrator and the tidy stage pass it only when the host says the PR is MERGED and gave P as its head (`gh pr view … headRefOid`, `az repos pr show … lastMergeSourceCommit`). So `tidy.sh` makes no check that P is on the remote. It still accepts P only as a full lowercase sha.
+
+We chose this because a squash merge leaves no ancestor link to `<remote>/<base>`, so `--pr-head` was the only proof that could apply, and it needed T to equal P. When the PR stage commits on top of tidy, tidy's tip sits one commit below P, so the tidy branch stayed HELD on all three targets after every such merge. ADR 0006 recorded that as a known limit. Every commit below the PR head went into the squash, so an ancestor of P is as merged as P itself.
+
+## Considered Options
+
+- Keep the rule that the tip must equal P. Dropped: it holds the tidy branch after every squash merge where the PR stage added a commit, which is the case the known limit described.
+- Ancestor of P, and P must also be reachable from a remote ref. Dropped: P comes from the host's own MERGED answer, so a remote check adds a network dependency and a new way to hold, with no safety the host's answer does not already give.
+- When P is not in the local repo, fetch it by sha before the proof. Dropped: holding with a reason that names the missing commit fails safe and keeps `tidy.sh` to its one `git fetch --quiet <remote>`; the person fetches P and runs again.
+
+## Consequences
+
+- ADR 0006's known limit is retired. Its bullet stays as the record, with an `Amended by ADR 0018` line.
+- The orchestrate skill's prune step 5 no longer tells the person to expect the tidy branch to stay HELD.
+- `tests/tidy/check.sh` builds a squash-merge fixture and checks the ancestor proof on all three targets, the T == P guard, a tip with a commit P lacks (HELD), a remote-only branch, and that the base proof still comes first.
+- Until ticket 02 of feature 005 lands, a `--pr-head` commit missing from the local repo makes the ancestor test fail, so the target is HELD as not merged. Ticket 02 names that reason: `--pr-head <P> is not in the local repo`, on each target the base proof does not cover.
+
+Source: docs/work/005-pr-head-ancestor/grill.md decisions 1–3.

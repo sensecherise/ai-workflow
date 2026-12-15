@@ -11,3 +11,5 @@ A stage session cannot delete the worktree it runs in, and tidy cannot delete it
 Source: docs/work/003-dogfood-limits/grill.md decision 5, pre-public PR 18.
 
 Amended by ADR 0011: the prune now follows the orchestrator's own merge of tidy's PR, or the person saying it is merged when they merge.
+
+Amended by ADR 0018: `--pr-head` now proves a tip that is an ancestor of the PR head, so the known limit above is retired; a tidy branch below a PR stage commit is pruned after a squash merge.
