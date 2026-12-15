@@ -78,8 +78,16 @@ Stamp the marker's `v<version>` with the `version` of `ai-workflow@ai-workflow` 
 Working folder. Every agent shares your working folder, so a code stage cannot get its own worktree from Codex. Make it yourself:
 
 1. Add `/.ai-workflow-worktrees/` to `.git/info/exclude` once, so the folders stay out of `git status`.
-2. `git worktree add -b <NNN>-<stage or t<ticket>> "<repo root>/.ai-workflow-worktrees/<same name>" <start branch>`. The folder sits under your workspace root, where the sandbox lets the subagent write.
+2. `git worktree add -b <NNN>-<stage or t<ticket>> "<repo root>/.ai-workflow-worktrees/<same name>" <start branch>`. The folder sits under your workspace root, so the subagent can write its files there. Its commits write to the repo's `.git`, which Codex's `workspace-write` sandbox keeps read-only (Codex 0.177.4, ADR 0008). The guard below covers that.
 3. In the brief's Start ref section, add a line: "Your working folder is `<absolute path>`. Run every command there (`cd <path> && …` or `git -C <path> …`) and edit only files under it."
+
+Guard. If step 1 or 2 is refused, the sandbox is keeping `.git` read-only, so no stage could commit. A shell command then says `Operation not permitted`, and `apply_patch` says the patch is rejected as `writing outside of the project`. Dispatch nothing. Tell the person to quit and restart Codex in the project with:
+
+```
+codex --add-dir "$(git rev-parse --path-format=absolute --git-common-dir)"
+```
+
+Also say that this makes all of `.git` writable to the session, hooks and config included. Codex keeps `.git` read-only to stop exactly that.
 
 Run implement, fix-round and repro + fix stages one at a time, since nothing stops two subagents writing the same file. Verify stays read-only in your own checkout, as its brief says. Tidy and the PR stage get their own folder like any code stage.
 

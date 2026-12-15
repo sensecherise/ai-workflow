@@ -378,6 +378,15 @@ check "T2 the Asking and Verify asking blocks say the question is the final answ
 ok=1; block "Headless rule" | tr '\n' ' ' | grep -q 'marker.*`codex plugin list --json`' && ok=0
 check "T3 the Headless rule block, in every brief, names codex plugin list --json for the marker check" $ok
 
+# Codex's workspace-write sandbox keeps every .git read-only: git worktree add and git commit fail with "Operation not
+# permitted", and apply_patch on .git/info/exclude is "rejected: writing outside of the project" (006 evidence/C4.md). Dispatch must name the --add-dir launch flag, guard on that error, and no longer
+# claim the sandbox lets a subagent write there.
+dispatch=$(awk '/^## Dispatch$/ {f = 1; next} f && /^## / {exit} f' "$HF")
+ok=1; printf '%s' "$dispatch" | grep -qF -- '--add-dir "$(git rev-parse --path-format=absolute --git-common-dir)"' \
+  && printf '%s' "$dispatch" | grep -q 'Operation not permitted' && printf '%s' "$dispatch" | grep -q 'writing outside of the project' && printf '%s' "$dispatch" | grep -qi 'dispatch nothing' \
+  && ! printf '%s' "$dispatch" | grep -q 'where the sandbox lets the subagent write' && ok=0
+check "T4 Dispatch names the --add-dir git-common-dir launch, guards on both refusals, and drops the sandbox-write claim" $ok
+
 rm -rf "$ROOT"
 echo "$passes passed, $fails failed"
 [ $fails = 0 ]

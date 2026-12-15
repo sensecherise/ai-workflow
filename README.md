@@ -232,6 +232,14 @@ Codex plugins can't install their own dependencies. Setup installs them in the n
 
 Then start a new Codex session. Set up each project as in step 5, and start tasks as in step 6.
 
+**Start Codex with `.git` writable.** Codex's `workspace-write` sandbox keeps `.git` read-only, so under it no stage can make a worktree or commit (checked on Codex 0.177.4). Start Codex in the project with:
+
+```sh
+codex --add-dir "$(git rev-parse --path-format=absolute --git-common-dir)"
+```
+
+This makes all of `.git` writable to the session, hooks and config included, which is what Codex's read-only `.git` is there to stop. If you start Codex without it, the orchestrator dispatches nothing and tells you this command.
+
 **Update.** `codex plugin marketplace upgrade ai-workflow`, then `codex plugin add ai-workflow@ai-workflow`, then run `ai-workflow:setup-machine` again so the rules block in `AGENTS.md` matches the new version. Until you do, the orchestrator refuses to dispatch and says so.
 
 **Differences from Claude Code.**
@@ -239,6 +247,7 @@ Then start a new Codex session. Set up each project as in step 5, and start task
 - A stage can't message the orchestrator and wait. When it needs an answer, it commits its work, writes a note in the feature folder and ends with the question. The orchestrator asks you and continues the stage.
 - Each stage runs on the model and effort it was given (checked on Codex 0.177.4). Codex can't report them back, so the orchestrator tells you once per feature what each stage asked for.
 - There is no pstack role file on Codex. Each brief names the model and effort for the subagents a stage starts.
+- A stage's commits need `.git` writable: see "Start Codex with `.git` writable" above.
 
 ## On Cursor
 
