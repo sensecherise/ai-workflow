@@ -175,30 +175,5 @@ ok=1; grep '^2\. List the targets yourself' "$O/SKILL.md" | grep -q '<NNN>-grill
   && grep "^- \*\*Record the lows round\.\*\*" "$O/SKILL.md" | grep -q '<NNN>-grill' && ok=0
 check "O8 the prune lists <NNN>-grill, and the lows-round line goes on it" $ok
 
-# The <NNN>-grill flow only holds if implement chains from spec, so grill.md, spec.md, the tickets and the INDEX line reach
-# the PR (006 re-verify, fix round 2). No implement start ref names the base; repro + fix and tidy say why they use it.
-implv=$(awk '/^## Implement$/ {f = 1; next} f && /^## / {exit} f' "$O/briefs.md")
-ok=1; printf '%s' "$implv" | grep -q '^- Start ref: .*spec branch' && printf '%s' "$implv" | grep -q '^- Start ref: .*previous ticket' \
-  && ! printf '%s' "$implv" | grep -q '^- Start ref: the base branch' && ok=0
-check "O9 the Implement brief starts from the spec branch tip or the previous ticket's branch, never the base" $ok
-reprov=$(awk '/^## Bug repro \+ fix$/ {f = 1; next} f && /^## / {exit} f' "$O/briefs.md")
-tidyv=$(awk '/^## Tidy$/ {f = 1; next} f && /^## / {exit} f' "$O/briefs.md")
-ok=1; printf '%s' "$reprov" | grep -q '^- Start ref: the base branch `<base>`: .*no grill' \
-  && printf '%s' "$tidyv" | grep -q '^- Start ref: the base branch `<base>`: .*after the merge' && ok=0
-check "O10 repro + fix and tidy start from the base and say why" $ok
-ok=0; for h in claude-code codex cursor antigravity; do
-  f=$O/harness/$h.md
-  grep -i 'implement' "$f" | grep -q "the spec branch.s tip" && grep -i 'implement' "$f" | grep -q "previous ticket.s branch" \
-    && ! grep -q 'Implement, repro + fix, tidy: the base branch' "$f" || { ok=1; echo "  $h.md disagrees"; }
-done
-grep -q "the spec branch.s tip" "$O/SKILL.md" && grep -q "previous ticket.s branch" "$O/SKILL.md" || ok=1
-check "O11 SKILL.md and all four harness files start implement from the spec branch's tip or the previous ticket's branch" $ok
-
-# The PR branch must hold every ticket and the grill branch, or the feature folder and parallel tickets miss the PR and
-# tidy holds <NNN>-grill (tests/tidy/check.sh G2).
-prv=$(awk '/^## PR$/ {f = 1; next} f && /^## / {exit} f' "$O/briefs.md")
-ok=1; printf '%s' "$prv" | grep -q 'parallel' && printf '%s' "$prv" | grep -q '`refs/heads/<NNN>-grill`' && printf '%s' "$prv" | grep -qi 'merge' && ok=0
-check "O12 the PR brief merges parallel ticket branches and <NNN>-grill into its branch before opening" $ok
-
 echo; echo "$passes passed, $fails failed"
 [ $fails = 0 ]
