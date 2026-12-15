@@ -52,9 +52,9 @@ python3 -I "<ai-workflow plugin folder>/skills/model-setting/model_setting.py" r
 
 It prints `model=`, `effort=` and `agent_model=`. On Codex `agent_model` is the model itself.
 
-Guard. `spawn_agent` takes `model` and `reasoning_effort` only with `fork_turns` set to `"none"` (or a number); a full-history fork inherits yours. Whether the subagent then runs on them is not confirmed yet (an open live check in ADR 0008). So:
+Guard. `spawn_agent` takes `model` and `reasoning_effort` only with `fork_turns` set to `"none"` (or a number); a full-history fork inherits yours. With `fork_turns: "none"` the subagent runs on the model and effort it was given (checked on Codex 0.177.4, ADR 0008). So:
 
-- Before the first dispatch of a feature, tell the person once which model and effort each stage will ask for, and that Codex has not yet been shown to honour a subagent's own model and effort. If `list_agents` reports a subagent's model and effort, compare them after each dispatch. On a mismatch, stop it with `interrupt_agent`, tell the person what you asked for and what started, and dispatch nothing more until they answer.
+- Before the first dispatch of a feature, tell the person once which model and effort each stage will ask for. `list_agents` reports only each agent's `agent_name` and `agent_status`, not its model or effort, so you can't read them back after a dispatch. Always pass `fork_turns: "none"` with both values, or the stage silently runs on yours.
 - Codex does not check an effort before the request. An effort the model does not offer fails at the API, so the model check below matters.
 
 Pre-dispatch check. Before the first dispatch, run:

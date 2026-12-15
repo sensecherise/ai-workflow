@@ -237,7 +237,7 @@ Then start a new Codex session. Set up each project as in step 5, and start task
 **Differences from Claude Code.**
 
 - A stage can't message the orchestrator and wait. When it needs an answer, it commits its work, writes a note in the feature folder and ends with the question. The orchestrator asks you and continues the stage.
-- Codex has not yet been shown to run a subagent on the model and effort it was given. The orchestrator tells you once per feature what each stage asked for.
+- Each stage runs on the model and effort it was given (checked on Codex 0.177.4). Codex can't report them back, so the orchestrator tells you once per feature what each stage asked for.
 - There is no pstack role file on Codex. Each brief names the model and effort for the subagents a stage starts.
 
 ## On Cursor
