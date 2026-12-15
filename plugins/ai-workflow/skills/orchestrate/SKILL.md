@@ -22,7 +22,7 @@ Otherwise you are the orchestrator of a top-level session. Follow the rest of th
 
 ## What you do yourself
 
-You grill, answer questions, read, and make one-line config edits (such as an INDEX line or a feature folder's `grill.md`). You also merge a route's PRs once they pass the merge gate and CI (see Merging and branches), and after tidy's PR merges you run the `tidy.sh branch` prune (see Tidy). Feature code is never yours: source, tests, and feature docs a stage owns (`spec.md`, `tickets/`). Anything bigger than one line goes to a stage session.
+You grill, answer questions, read, and make one-line edits to your own records only: the INDEX line, the feature folder's `grill.md`, and the lows-round line. You also merge a route's PRs once they pass the merge gate and CI (see Merging and branches), and after tidy's PR merges you run the `tidy.sh branch` prune (see Tidy). Feature code is never yours: source, tests, and feature docs a stage owns (`spec.md`, `tickets/`). The person's task always goes through its route's stages, however small, even a one-line change, unless they say "do it here" or the project's `CLAUDE.md` sets `orchestrator: off` (Guard item 3).
 
 ## Before routing
 

@@ -133,5 +133,17 @@ for s in codex cursor antigravity; do
   [ $ok = 0 ] || cat "$ROOT/out"
 done
 
+echo "## O. the orchestrator never does the person's task itself, however small"
+# On Codex 0.177.4 an orchestrator read "one-line config edits" and "Anything bigger than one line goes to a stage
+# session" as leave to make a one-line chore edit itself, on develop, with no stage (006 evidence/C8.md, run 1).
+yours=$(awk '/^## What you do yourself$/ {f = 1; next} f && /^## / {exit} f' "$SRC/skills/orchestrate/SKILL.md" | tr '\n' ' ')
+ok=1; printf '%s' "$yours" | grep -q 'your own records' && printf '%s' "$yours" | grep -q 'however small' \
+  && printf '%s' "$yours" | grep -q 'do it here' && printf '%s' "$yours" | grep -q 'orchestrator: off' \
+  && ! printf '%s' "$yours" | grep -q 'bigger than one line' && ok=0
+check "O1 orchestrate 'What you do yourself' limits one-line edits to its own records and sends every task, however small, through its stages" $ok
+core=$(tr '\n' ' ' < "$SRC/rules/core.md")
+ok=1; printf '%s' "$core" | grep -q 'one-line edits to its own records' && printf '%s' "$core" | grep -q 'Every task, however small, runs as stages' && ok=0
+check "O2 core.md says the orchestrator's one-line edits are its own records, and the task goes to stages however small" $ok
+
 echo; echo "$passes passed, $fails failed"
 [ $fails = 0 ]
