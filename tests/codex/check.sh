@@ -369,7 +369,10 @@ check "T1 every task_name harness/codex.md prescribes or shows uses only a-z, 0-
 # ref sent its question with send_message mid-turn instead: wait_agent returned, the parent paraphrased it without the
 # options, and the subagent's turn was aborted (006 evidence/C7.md). Both asking blocks must rule send_message out.
 block() { awk -v h="### $1" '$0 == h {f = 1; next} f && /^```text$/ {g = 1; next} g && /^```$/ {exit} g' "$HF"; }
-ok=1; for b in "Asking" "Verify asking"; do block "$b" | tr '\n' ' ' | grep -q 'not .*`send_message`' || { ok=1; break; }; ok=0; done
+# A reversal ("Send it as a `send_message`") must fail too: the block names send_message once, in the ruling-out phrase.
+ok=1; for b in "Asking" "Verify asking"; do t=$(block "$b" | tr '\n' ' ' | tr -s ' ')
+  printf '%s' "$t" | grep -q 'Put it there, not in a `send_message`: a message ends the orchestrator.s wait' \
+    && [ "$(printf '%s' "$t" | grep -o 'send_message' | wc -l | tr -d ' ')" = 1 ] || { ok=1; break; }; ok=0; done
 check "T2 the Asking and Verify asking blocks say the question is the final answer, not a send_message" $ok
 
 # A stage checks its marker with "your harness CLI's plugin list" (core.md). On Codex 0.177.4 a stage subagent ran
@@ -417,8 +420,8 @@ check "T7 the spawn_agent message row says the brief is briefs.md word for word,
 # On Codex 0.177.4 `codex plugin list --json` gives a local plugin's source.path, the marketplace checkout, and an
 # orchestrator ran model_setting.py and codex_setup.py from there instead of the installed copy (006 evidence/C8.md).
 listing=$(grep '^- Plugin listing:' "$HF")
-ok=1; ! printf '%s' "$listing" | grep -q 'It gives no folder' && printf '%s' "$listing" | grep -q 'source' \
-  && printf '%s' "$listing" | grep -qi 'never' && ok=0
+ok=1; ! printf '%s' "$listing" | grep -q 'It gives no folder' && printf '%s' "$listing" | grep -q '`source.path`' \
+  && printf '%s' "$listing" | grep -q 'never run the plugin.s scripts or read its skills from there, only from `<plugin folder>`' && ok=0
 check "T8 the plugin listing line names source.path and says never to run the plugin from it" $ok
 
 # On Codex 0.177.4 the orchestrator named each stage's model only just before that stage's spawn_agent, though the guard
