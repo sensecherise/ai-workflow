@@ -7,7 +7,7 @@ We chose this because a squash merge leaves no ancestor link to `<remote>/<base>
 ## Considered Options
 
 - Keep the rule that the tip must equal P. Dropped: it holds the tidy branch after every squash merge where the PR stage added a commit, which is the case the known limit described.
-- Ancestor of P, and P must also be reachable from a remote ref. Dropped: P comes from the host's own MERGED answer, so a remote check adds a network dependency and a new way to hold, with no safety the host's answer does not already give.
+- Ancestor of P, and P must also be reachable from a remote ref. Dropped: P comes from the host's own MERGED answer, so it is trusted input, and a remote check would only add another way to hold, with no safety the host's answer does not already give.
 - When P is not in the local repo, fetch it by sha before the proof. Dropped: holding with a reason that names the missing commit fails safe and keeps `tidy.sh` to its one `git fetch --quiet <remote>`; the person fetches P and runs again.
 
 ## Consequences
