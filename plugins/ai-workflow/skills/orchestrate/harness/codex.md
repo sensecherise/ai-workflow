@@ -16,7 +16,7 @@ Run `codex plugin list --json` and compare the `version` of `ai-workflow@ai-work
 
 ## Not top-level
 
-Codex tells a subagent its task name, such as `/root/004-t02`. A session whose task name is not `/root`, with no stage marker, never orchestrates: do only the piece your starter delegated, and stop reading the orchestrate skill.
+Codex tells a subagent its task name, such as `/root/004_t02`. A session whose task name is not `/root`, with no stage marker, never orchestrates: do only the piece your starter delegated, and stop reading the orchestrate skill.
 
 ## Asking the person
 
@@ -87,7 +87,7 @@ Start the stage with `spawn_agent`:
 
 | Field | Value |
 |---|---|
-| `task_name` | `<NNN>-<stage>` or `<NNN>-t<ticket>` |
+| `task_name` | `<NNN>_<stage>` or `<NNN>_t<ticket>`. Codex refuses any character but lowercase letters, digits and underscores. The branch and its folder keep their hyphens |
 | `message` | the brief |
 | `fork_turns` | `"none"` |
 | `model` | `model` from `resolve` for this stage |

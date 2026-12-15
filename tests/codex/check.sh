@@ -355,6 +355,16 @@ ok=1; [ $rc = 1 ] && no_traceback "$C/out" && grep -q '^codex_setup: `codex plug
   && ! adds > /dev/null && ok=0
 check "E4 a marketplace list of an unknown shape exits 1 instead of guessing" $ok
 
+# T. harness/codex.md names subagents the way spawn_agent accepts. Codex 0.177.4 refuses a task_name with anything but
+# lowercase letters, digits and underscores ("agent_name must use only lowercase letters, digits, and underscores").
+HF=$SRC/skills/orchestrate/harness/codex.md
+fill() { sed -e 's/<NNN>/006/g' -e 's/<stage>/verify/g' -e 's/<ticket>/02/g'; }
+names=$( { grep '^| `task_name` |' "$HF" | cut -d'|' -f3 | grep -o '`[^`]*`' | tr -d '`'
+           grep -o '`/root/[^`]*`' "$HF" | tr -d '`' | sed 's|^/root/||'; } | fill)
+ok=1; [ -n "$names" ] && [ "$(printf '%s\n' "$names" | wc -l | tr -d ' ')" -ge 3 ] \
+  && ! printf '%s\n' "$names" | grep -qv '^[a-z0-9_][a-z0-9_]*$' && ok=0
+check "T1 every task_name harness/codex.md prescribes or shows uses only a-z, 0-9 and _ ($(printf '%s' "$names" | tr '\n' ' '))" $ok
+
 rm -rf "$ROOT"
 echo "$passes passed, $fails failed"
 [ $fails = 0 ]
