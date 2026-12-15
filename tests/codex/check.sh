@@ -372,6 +372,12 @@ block() { awk -v h="### $1" '$0 == h {f = 1; next} f && /^```text$/ {g = 1; next
 ok=1; for b in "Asking" "Verify asking"; do block "$b" | tr '\n' ' ' | grep -q 'not .*`send_message`' || { ok=1; break; }; ok=0; done
 check "T2 the Asking and Verify asking blocks say the question is the final answer, not a send_message" $ok
 
+# A stage checks its marker with "your harness CLI's plugin list" (core.md). On Codex 0.177.4 a stage subagent ran
+# `claude plugin list --json` and read the person's real Claude Code list (006 evidence/C4.md). The Headless rule block,
+# which every brief carries, must name `codex plugin list --json` for that check.
+ok=1; block "Headless rule" | tr '\n' ' ' | grep -q 'marker.*`codex plugin list --json`' && ok=0
+check "T3 the Headless rule block, in every brief, names codex plugin list --json for the marker check" $ok
+
 rm -rf "$ROOT"
 echo "$passes passed, $fails failed"
 [ $fails = 0 ]

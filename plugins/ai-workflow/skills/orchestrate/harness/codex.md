@@ -128,6 +128,8 @@ Read each file it names the same way. Never follow a skill whose frontmatter set
 ```text
 - Never read a working directory outside this repo. Run any headless `codex exec` with a temp
   `CODEX_HOME` and `-C <tmp>`, never against your own profile.
+- Your harness CLI is `codex`. Check the stage marker's version with `codex plugin list --json`,
+  never another harness's CLI.
 ```
 
 ### Asking
