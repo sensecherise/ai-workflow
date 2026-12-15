@@ -235,10 +235,12 @@ Then start a new Codex session. Set up each project as in step 5, and start task
 **Start Codex with `.git` writable.** Codex's `workspace-write` sandbox keeps `.git` read-only, so under it no stage can make a worktree or commit (checked on Codex 0.177.4). Start Codex in the project with:
 
 ```sh
-codex --add-dir "$(git rev-parse --path-format=absolute --git-common-dir)"
+gcd=$(git rev-parse --path-format=absolute --git-common-dir) && codex --add-dir "$gcd"
 ```
 
-This makes all of `.git` writable to the session, hooks and config included, which is what Codex's read-only `.git` is there to stop. If you start Codex without it, the orchestrator dispatches nothing and tells you this command.
+The `&&` stops it when the folder is not a git repo.
+
+This makes all of `.git` writable to the session, hooks and config included, which is what Codex's read-only `.git` is there to stop. A stage, or text injected into one through a file, page or tool output it reads, could then write `.git/hooks/*` or a git config that runs a command, such as `core.hooksPath` or `core.fsmonitor`. That code runs outside the sandbox the next time you or a tool run git in this repo. After the session, check with `git config --local --list` and `ls .git/hooks`, and remove anything you did not put there. If you start Codex without it, the orchestrator dispatches nothing and tells you this command.
 
 **Update.** `codex plugin marketplace upgrade ai-workflow`, then `codex plugin add ai-workflow@ai-workflow`, then run `ai-workflow:setup-machine` again so the rules block in `AGENTS.md` matches the new version. Until you do, the orchestrator refuses to dispatch and says so.
 

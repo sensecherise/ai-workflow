@@ -84,10 +84,12 @@ Working folder. Every agent shares your working folder, so a code stage cannot g
 Guard. If step 1 or 2 is refused, the sandbox is keeping `.git` read-only, so no stage could commit. A shell command then says `Operation not permitted`, and `apply_patch` says the patch is rejected as `writing outside of the project`. Dispatch nothing. Tell the person to quit and restart Codex in the project with:
 
 ```
-codex --add-dir "$(git rev-parse --path-format=absolute --git-common-dir)"
+gcd=$(git rev-parse --path-format=absolute --git-common-dir) && codex --add-dir "$gcd"
 ```
 
-Also say that this makes all of `.git` writable to the session, hooks and config included. Codex keeps `.git` read-only to stop exactly that.
+The `&&` stops it when the folder is not a git repo, instead of starting Codex with an empty `--add-dir`.
+
+Also say that this makes all of `.git` writable to the session, hooks and config included. Codex keeps `.git` read-only to stop exactly that. A stage, or text injected into one through a file, page or tool output it reads, could then write `.git/hooks/*` or a git config that runs a command, such as `core.hooksPath` or `core.fsmonitor`. That code runs outside the sandbox the next time you or a tool run git in this repo. After the session, check with `git config --local --list` and `ls .git/hooks`, and remove anything you did not put there.
 
 Run implement, fix-round and repro + fix stages one at a time, since nothing stops two subagents writing the same file. Verify stays read-only in your own checkout, as its brief says. Tidy and the PR stage get their own folder like any code stage.
 

@@ -385,7 +385,9 @@ check "T3 the Headless rule block, in every brief, names codex plugin list --jso
 # permitted", and apply_patch on .git/info/exclude is "rejected: writing outside of the project" (006 evidence/C4.md). Dispatch must name the --add-dir launch flag, guard on that error, and no longer
 # claim the sandbox lets a subagent write there.
 dispatch=$(awk '/^## Dispatch$/ {f = 1; next} f && /^## / {exit} f' "$HF")
-ok=1; printf '%s' "$dispatch" | grep -qF -- '--add-dir "$(git rev-parse --path-format=absolute --git-common-dir)"' \
+# The launch stops when git fails (outside a repo), instead of starting Codex with an empty --add-dir (006 verify, fix round).
+LAUNCH='gcd=$(git rev-parse --path-format=absolute --git-common-dir) && codex --add-dir "$gcd"'
+ok=1; printf '%s' "$dispatch" | grep -qF -- "$LAUNCH" && ! printf '%s' "$dispatch" | grep -qF -- 'codex --add-dir "$(git rev-parse' \
   && printf '%s' "$dispatch" | grep -q 'Operation not permitted' && printf '%s' "$dispatch" | grep -q 'writing outside of the project' && printf '%s' "$dispatch" | grep -qi 'dispatch nothing' \
   && ! printf '%s' "$dispatch" | grep -q 'where the sandbox lets the subagent write' && ok=0
 check "T4 Dispatch names the --add-dir git-common-dir launch, guards on both refusals, and drops the sandbox-write claim" $ok
@@ -431,6 +433,18 @@ notice=$(grep '^- Before the first' "$HF")
 ok=1; printf '%s' "$notice" | grep -q 'first `spawn_agent`' && printf '%s' "$notice" | grep -q 'every stage on the route' \
   && printf '%s' "$notice" | grep -q 'one message' && printf '%s' "$notice" | grep -qi 'not .*per stage\|not stage by stage' && ok=0
 check "T9 the model notice is one message before the first spawn_agent, naming every stage on the route" $ok
+
+# README "On Codex" and Dispatch launch Codex with the same command that stops outside a repo, and both say what a writable
+# .git exposes: a stage (or text injected into one) can write .git/hooks or a command-running git config such as
+# core.hooksPath or core.fsmonitor, which then runs outside the sandbox on your next git command. Both give the check.
+RM=$HERE/../../README.md
+oncodex=$(awk '/^## On Codex$/ {f = 1; next} f && /^## / {exit} f' "$RM")
+ok=0; for t in "$dispatch" "$oncodex"; do
+  printf '%s' "$t" | grep -qF -- "$LAUNCH" && ! printf '%s' "$t" | grep -qF -- 'codex --add-dir "$(git rev-parse' \
+    && printf '%s' "$t" | grep -q 'core.hooksPath' && printf '%s' "$t" | grep -q 'core.fsmonitor' && printf '%s' "$t" | grep -q 'outside the sandbox' \
+    && printf '%s' "$t" | grep -qF 'git config --local --list' && printf '%s' "$t" | grep -qF 'ls .git/hooks' || ok=1
+done
+check "T10 README On Codex and Dispatch launch with the stop-on-git-failure command and warn about hooks and command-running config" $ok
 
 rm -rf "$ROOT"
 echo "$passes passed, $fails failed"
