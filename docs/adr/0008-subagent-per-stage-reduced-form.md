@@ -33,11 +33,13 @@ Each needs a signed-in harness, or the desktop app after updating the plugin, in
      *Pass.* The setting was saved as `claude-code` default opus medium (digest `0e62a35e28e5f7d5`), and `resolve` gave opus/medium/opus for every stage. A dispatch with those values read back `claude-opus-5-5` at `medium`, which matches. The pstack rule refresh after saving would only have rewritten the rule file's header comment, so the orchestrator left the user's rule file unchanged.
 - **Codex** (ticket 02; a temp `CODEX_HOME` the person signed into):
   1. Checks 3 and 16: plugin skills are invocable through `codex exec`.
+     *Pass.* Run 2026-12-15, `codex-cli 0.177.4`, plugin 0.12.8 installed from the 006 ticket-01 worktree at `d4a0395`. `codex debug prompt-input` lists `ai-workflow:orchestrate`, `ai-workflow:tidy` and `ai-workflow:setup-machine`. A `codex exec` read the cached `skills/tidy/SKILL.md` (a `cat` in the JSONL) and replied `name: tidy` with that path. Codex took the repo's `.claude-plugin/marketplace.json` as a local marketplace as it is. It lists every skill with an empty description. Evidence: `docs/work/006-codex-live-checks/evidence/C1.md`.
   2. Check 5: a `fork_turns: "none"` subagent gets the core rules.
   3. Check 8: a subagent runs on its own `model` and `reasoning_effort` (`codex exec --json`).
   4. Check 10: a stage's commit lands in the named worktree.
   5. Check 11: the question-as-report round trip, with `followup_task` and again after the stage has ended.
   6. Check 7: core rules load once, not twice, after the hook is trusted.
+     *Pass, no trust step.* Run 2026-12-15, `codex-cli 0.177.4`, plugin 0.12.8 from the 006 ticket-01 worktree at `d4a0395`. `codex features list` shows `plugin_hooks` at stage `removed`, and Codex listed no ai-workflow hook: no hook event in the JSONL, no `"hook":true` provenance in the rollout, no hook state in `config.toml`. So `hooks/hooks.json` is inert on Codex, and the rules come only from the `AGENTS.md` block. `## Secrets` occurs once in each `codex debug prompt-input` and once in the `codex exec` session's model input. Evidence: `docs/work/006-codex-live-checks/evidence/C6.md`.
   7. A verify with a wrong start ref asks, and commits nothing.
   8. End to end: install, a one-line chore dispatched with a `verify` override, the model shown in the run.
 - **Cursor** (ticket 03; the `agent` CLI and the editor):
