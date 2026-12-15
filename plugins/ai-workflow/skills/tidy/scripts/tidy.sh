@@ -7,7 +7,8 @@ usage: tidy.sh [-C <dir>] <subcommand> [options]
 
   branch --base <base> [--remote <name>] [--pr-head <sha>] [--dry-run] <branch>
       Delete the branch's worktrees, local branch and remote branch, each only
-      after proving the tip is merged into <remote>/<base> (or equals --pr-head).
+      after proving the tip is merged into <remote>/<base>, or is an ancestor of
+      (or equals) --pr-head.
   folder [--dry-run] <NNN-slug>
       git rm the feature folder docs/work/<NNN-slug> (not committed).
   candidates --base <base> [--remote <name>] [--merge <sha>] <branch>
@@ -216,6 +217,8 @@ cmd_branch() {
 			printf 'MERGED: %s is an ancestor of %s/%s' "$tip" "$remote" "$base"
 		elif [ -n "$pr_head" ] && [ "$pr_head" = "$tip" ]; then
 			printf 'MERGED-BY-PR: %s equals --pr-head' "$tip"
+		elif [ -n "$pr_head" ] && git merge-base --is-ancestor "$tip" "$pr_head" 2>/dev/null; then
+			printf 'MERGED-BY-PR: %s is an ancestor of --pr-head %s' "$tip" "$pr_head"
 		else
 			return 1
 		fi

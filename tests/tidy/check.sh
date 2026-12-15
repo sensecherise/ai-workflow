@@ -224,6 +224,66 @@ tidy branch --base develop feat
 check "L2 with .env.example and build or test output only, the worktree is deleted" has '^DELETED	worktree	.*removes ignored'
 check "L2 worktree gone" test ! -e "$W/wt"
 
+echo "-- P: --pr-head after a squash merge (005 ticket 01)"
+# A repo whose branch `feat` (adds `a`, then the PR stage's commit P adds `p`) is squash-merged into
+# develop and pushed. Sets P and TIP=P~1. Leaves the cwd in the repo, on tidy-own cut from develop;
+# local and remote `feat` still at P.
+mksq() {
+	W=$ROOT/$1
+	mkdir -p "$W"
+	git init -q --bare -b develop "$W/remote.git"
+	git clone -q "$W/remote.git" "$W/repo" 2>/dev/null
+	cd "$W/repo" || exit 1
+	git commit -q --allow-empty -m init; git push -q origin develop
+	git switch -q -c feat; echo a > a; git add a; git commit -q -m feat; git push -q origin feat
+	echo p > p; git add p; git commit -q -m pr-stage; git push -q origin feat
+	P=$(git rev-parse feat); TIP=$(git rev-parse feat~1)
+	git switch -q develop; git merge -q --squash feat >/dev/null; git commit -q -m squash; git push -q origin develop
+	git switch -q -c tidy-own
+	git remote set-head origin develop >/dev/null
+}
+at_t() { # local feat, a worktree on it and remote feat all at TIP
+	git branch -q -f feat "$TIP"
+	git worktree add -q "$W/wt" feat
+	git push -q --force-with-lease="refs/heads/feat:$P" origin "$TIP:refs/heads/feat"
+}
+mksq p1; at_t
+tidy branch --base develop --pr-head "$P" --dry-run feat
+check "AC1 dry run: worktree would go, tip an ancestor of --pr-head" has "^WOULD-DELETE	worktree	$W/wt	MERGED-BY-PR: $TIP is an ancestor of --pr-head $P"
+check "AC1 dry run: branch would go" has "^WOULD-DELETE	branch	feat	MERGED-BY-PR: $TIP is an ancestor of --pr-head $P"
+check "AC1 dry run: remote branch would go" has "^WOULD-DELETE	remote-branch	origin/feat	MERGED-BY-PR: $TIP is an ancestor of --pr-head $P"
+check "AC1 dry run kept all three" eval 'test -d "$W/wt" && local_has feat && remote_has feat'
+tidy branch --base develop --pr-head "$P" feat
+check "AC1 worktree deleted" has "^DELETED	worktree	$W/wt	MERGED-BY-PR: $TIP is an ancestor of --pr-head $P"
+check "AC1 branch deleted" has "^DELETED	branch	feat	MERGED-BY-PR: $TIP is an ancestor of --pr-head $P"
+check "AC1 remote branch deleted" has "^DELETED	remote-branch	origin/feat	MERGED-BY-PR: $TIP is an ancestor of --pr-head $P; lease $TIP"
+check "AC1 all three gone" eval 'test ! -e "$W/wt" && ! local_has feat && ! remote_has feat'
+mksq p2; git worktree add -q "$W/wt" feat
+tidy branch --base develop --pr-head "$P" feat
+check "AC2 tip equal to --pr-head: worktree deleted" has "^DELETED	worktree	$W/wt	MERGED-BY-PR: $P equals --pr-head$"
+check "AC2 branch deleted" has "^DELETED	branch	feat	MERGED-BY-PR: $P equals --pr-head$"
+check "AC2 remote branch deleted" has "^DELETED	remote-branch	origin/feat	MERGED-BY-PR: $P equals --pr-head; lease $P"
+mksq p3; at_t
+echo x > "$W/wt/x"; git -C "$W/wt" add x; git -C "$W/wt" commit -q -m not-in-pr; git -C "$W/wt" push -q origin feat
+X=$(git rev-parse feat)
+tidy branch --base develop --pr-head "$P" feat
+check "AC3 tip with a commit P lacks: worktree held" has "^HELD	worktree	$W/wt	branch not merged into origin/develop"
+check "AC3 branch held" has "^HELD	branch	feat	$X not merged into origin/develop"
+check "AC3 remote branch held" has "^HELD	remote-branch	origin/feat	$X not merged into origin/develop"
+check "AC3 nothing deleted" lacks '^DELETED'
+check "AC3 branch kept locally and on the remote" eval 'test -d "$W/wt" && local_has feat && remote_has feat'
+mksq p4; git push -q --force-with-lease="refs/heads/feat:$P" origin "$TIP:refs/heads/feat"; git branch -q -D feat
+tidy branch --base develop --pr-head "$P" feat
+check "AC4 only the remote branch: local ABSENT" has '^ABSENT	branch	feat	no local branch'
+check "AC4 remote branch deleted with the ancestor proof and its lease" has "^DELETED	remote-branch	origin/feat	MERGED-BY-PR: $TIP is an ancestor of --pr-head $P; lease $TIP$"
+check "AC4 remote feat gone" eval '! remote_has feat'
+mk p5; F=$(git rev-parse feat)
+tidy branch --base develop --dry-run feat
+check "AC5 --no-ff tip, no --pr-head: base proof" has "^WOULD-DELETE	branch	feat	MERGED: $F is an ancestor of origin/develop$"
+tidy branch --base develop --pr-head "$F" feat
+check "AC5 with --pr-head: base proof still comes first" has "^DELETED	branch	feat	MERGED: $F is an ancestor of origin/develop$"
+check "AC5 with --pr-head: no MERGED-BY-PR line" lacks 'MERGED-BY-PR'
+
 echo "-- S: shared-stack leftovers of one ticket (ticket 10 hook)"
 mk stack
 LOCK=$HERE/../../plugins/ai-workflow/skills/shared-stack/stack-lock.sh
