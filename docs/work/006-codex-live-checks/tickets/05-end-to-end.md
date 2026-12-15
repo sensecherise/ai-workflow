@@ -1,6 +1,6 @@
 # 05 end-to-end: a one-line chore through the Codex orchestrator, with a verify override
 
-**Status:** done (C8 passes after two adapter fixes, 2026-12-15, codex-cli 0.177.4; evidence in ../evidence/C8.md. Left open: the orchestrator committed its chore record on develop then reset it, and overruled verify's high finding)
+**Status:** done (C8 passes after three adapter fixes, 2026-12-15, codex-cli 0.177.4; evidence in ../evidence/C8.md)
 **Blocked by:** 02, 03, 04
 **Covers:** C8. D3, D4, D5. AC1, AC2, AC10, AC11, AC12 (including the wording once all eight are recorded), AC13.
 
