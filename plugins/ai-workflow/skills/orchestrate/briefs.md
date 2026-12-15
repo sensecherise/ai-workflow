@@ -78,7 +78,7 @@ Report
   2. Split the spec into tickets, one per slice that can be built and verified on its own, smallest useful slice first.
   3. Write each ticket as `tickets/NN-slug.md` with a `**Status:** open` line near the top, its blockers (other tickets by number) and checkable boxes.
 - Task: turn `grill.md` into `spec.md` and `tickets/NN-slug.md`.
-- Start ref: the base branch `<base>`.
+- Start ref: the grill branch `<NNN>-grill`, which holds `grill.md` and the INDEX line.
 - Rules, added: the local tracker writes into the feature folder, never `.scratch/`. Before you split the work into tickets, send the proposed split to the orchestrator and wait.
 - Done means: `spec.md` and every ticket exist in the feature folder, and each ticket lists its blockers and checkable boxes.
 

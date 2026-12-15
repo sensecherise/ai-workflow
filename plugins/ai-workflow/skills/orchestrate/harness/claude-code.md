@@ -66,7 +66,7 @@ Desktop, with `mcp__ccd_session__start_session`:
 | `model` | `model` from `resolve` for this stage |
 | `effort` | `effort` from `resolve` for this stage |
 | `use_worktree` | `true` for every stage that writes. `false` for verify: it is read-only and shares your checkout. |
-| `source_branch` | implement, spec + tickets, repro + fix, tidy: the base branch. PR: the branch of the last code stage (the fix-round branch when a fresh fix-round session ran). Verify: omit, and name that same branch in its brief. |
+| `source_branch` | spec + tickets: the `<NNN>-grill` branch. Implement, repro + fix, tidy: the base branch. PR: the branch of the last code stage (the fix-round branch when a fresh fix-round session ran). Verify: omit, and name that same branch in its brief. |
 | `branch_name` | `<NNN>-<stage>` or `<NNN>-t<ticket>` |
 | `title`, `name` | a title under 60 characters, and a short `name` such as `001-t05-implement` |
 
