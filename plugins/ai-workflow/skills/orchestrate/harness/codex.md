@@ -1,11 +1,11 @@
 # Harness file: Codex
 
-The orchestrate skill and `briefs.md` name a step "from your harness file". On Codex, this file gives it. The facts behind it are in `docs/work/004-multi-harness/checks-codex.md` of the ai-workflow repo in the pre-public history at commit `b73c6f4` (not in this repo; the open live checks are in `docs/adr/0008-subagent-per-stage-reduced-form.md`) (Codex 0.156.1). Each stage runs as a Codex subagent (`spawn_agent`).
+The orchestrate skill and `briefs.md` name a step "from your harness file". On Codex, this file gives it. The facts behind it are in `docs/work/004-multi-harness/checks-codex.md` of the ai-workflow repo in the pre-public history at commit `b73c6f4` (not in this repo; the open live checks are in `docs/adr/0008-subagent-per-stage-reduced-form.md`) (Codex 0.156.1). The live checks in that ADR ran on Codex 0.177.4. Each stage runs as a Codex subagent (`spawn_agent`).
 
 ## Harness id and plugin listing
 
 - Harness id for the model setting: `codex`.
-- Plugin listing: `codex plugin list --json`. Each entry under `installed` has `pluginId`, `version` and `enabled`. It gives no folder.
+- Plugin listing: `codex plugin list --json`. Each entry under `installed` has `pluginId`, `version` and `enabled`. A plugin from a local marketplace also has `source.path`, the marketplace's checkout: never run the plugin's scripts or read its skills from there, only from `<plugin folder>` below (Codex 0.177.4).
 - `<plugin folder>` of a plugin `<plugin>@<marketplace>` is `${CODEX_HOME:-$HOME/.codex}/plugins/cache/<marketplace>/<plugin>/<version>`, with `<version>` from that listing.
 - Plugin ids: ai-workflow `ai-workflow@ai-workflow`, pstack `pstack@cursor-plugins`, Matt `mattpocock-skills@mattpocock`, diagram-design `diagram-design@diagram-design`.
 - Core rules reach a session through a marked block in `${CODEX_HOME:-$HOME/.codex}/AGENTS.md`, which `setup-machine` writes. Codex has no plugin dependencies, so `setup-machine` also installs the three plugins above.
@@ -16,7 +16,7 @@ Run `codex plugin list --json` and compare the `version` of `ai-workflow@ai-work
 
 ## Not top-level
 
-Codex tells a subagent its task name, such as `/root/004-t02`. A session whose task name is not `/root`, with no stage marker, never orchestrates: do only the piece your starter delegated, and stop reading the orchestrate skill.
+Codex tells a subagent its task name, such as `/root/004_t02`. A session whose task name is not `/root`, with no stage marker, never orchestrates: do only the piece your starter delegated, and stop reading the orchestrate skill.
 
 ## Asking the person
 
@@ -52,9 +52,9 @@ python3 -I "<ai-workflow plugin folder>/skills/model-setting/model_setting.py" r
 
 It prints `model=`, `effort=` and `agent_model=`. On Codex `agent_model` is the model itself.
 
-Guard. `spawn_agent` takes `model` and `reasoning_effort` only with `fork_turns` set to `"none"` (or a number); a full-history fork inherits yours. Whether the subagent then runs on them is not confirmed yet (an open live check in ADR 0008). So:
+Guard. `spawn_agent` takes `model` and `reasoning_effort` only with `fork_turns` set to `"none"` (or a number); a full-history fork inherits yours. With `fork_turns: "none"` the subagent runs on the model and effort it was given (checked on Codex 0.177.4, ADR 0008). So:
 
-- Before the first dispatch of a feature, tell the person once which model and effort each stage will ask for, and that Codex has not yet been shown to honour a subagent's own model and effort. If `list_agents` reports a subagent's model and effort, compare them after each dispatch. On a mismatch, stop it with `interrupt_agent`, tell the person what you asked for and what started, and dispatch nothing more until they answer.
+- Before the first `spawn_agent` of a route, run `resolve` for every stage on the route line and send the person one message that names each stage with its model and effort, such as `implement gpt-6-luna/low · verify gpt-5.6-luna/medium`. Send it once for the route, not per stage before each dispatch. `list_agents` reports only each agent's `agent_name` and `agent_status`, not its model or effort, so you can't read them back after a dispatch. Always pass `fork_turns: "none"` with both values, or the stage silently runs on yours.
 - Codex does not check an effort before the request. An effort the model does not offer fails at the API, so the model check below matters.
 
 Pre-dispatch check. Before the first dispatch, run:
@@ -73,13 +73,23 @@ For the model-setting skill on Codex:
 
 ## Dispatch
 
-Stamp the marker's `v<version>` with the `version` of `ai-workflow@ai-workflow` from `codex plugin list --json`. Before each dispatch, run the version check above yourself against the brief you are about to send, since a subagent may not get the core rules. Never send a brief whose marker doesn't match.
+Stamp the marker's `v<version>` with the `version` of `ai-workflow@ai-workflow` from `codex plugin list --json`. Before each dispatch, run the version check above yourself against the brief you are about to send, so a marker that doesn't match is caught before the stage starts. A `fork_turns: "none"` subagent does get the core rules from `AGENTS.md` (Codex 0.177.4, ADR 0008). Never send a brief whose marker doesn't match.
 
 Working folder. Every agent shares your working folder, so a code stage cannot get its own worktree from Codex. Make it yourself:
 
 1. Add `/.ai-workflow-worktrees/` to `.git/info/exclude` once, so the folders stay out of `git status`.
-2. `git worktree add -b <NNN>-<stage or t<ticket>> "<repo root>/.ai-workflow-worktrees/<same name>" <start branch>`. The folder sits under your workspace root, where the sandbox lets the subagent write.
+2. `git worktree add -b <NNN>-<stage or t<ticket>> "<repo root>/.ai-workflow-worktrees/<same name>" <start branch>`. The folder sits under your workspace root, so the subagent can write its files there. Its commits write to the repo's `.git`, which Codex's `workspace-write` sandbox keeps read-only (Codex 0.177.4, ADR 0008). The guard below covers that.
 3. In the brief's Start ref section, add a line: "Your working folder is `<absolute path>`. Run every command there (`cd <path> && …` or `git -C <path> …`) and edit only files under it."
+
+Guard. If step 1 or 2 is refused, the sandbox is keeping `.git` read-only, so no stage could commit. A shell command then says `Operation not permitted`, and `apply_patch` says the patch is rejected as `writing outside of the project`. Dispatch nothing. Tell the person to quit and restart Codex in the project with:
+
+```
+gcd=$(git rev-parse --path-format=absolute --git-common-dir) && codex --add-dir "$gcd"
+```
+
+The `&&` stops it when the folder is not a git repo, instead of starting Codex with an empty `--add-dir`.
+
+Also say that this makes all of `.git` writable to the session, hooks and config included. Codex keeps `.git` read-only to stop exactly that. A stage, or text injected into one through a file, page or tool output it reads, could then write `.git/hooks/*` or a git config that runs a command, such as `core.hooksPath` or `core.fsmonitor`. That code runs outside the sandbox the next time you or a tool run git in this repo. After the session, check with `git config --local --list` and `ls .git/hooks`, and remove anything you did not put there.
 
 Run implement, fix-round and repro + fix stages one at a time, since nothing stops two subagents writing the same file. Verify stays read-only in your own checkout, as its brief says. Tidy and the PR stage get their own folder like any code stage.
 
@@ -87,8 +97,8 @@ Start the stage with `spawn_agent`:
 
 | Field | Value |
 |---|---|
-| `task_name` | `<NNN>-<stage>` or `<NNN>-t<ticket>` |
-| `message` | the brief |
+| `task_name` | `<NNN>_<stage>` or `<NNN>_t<ticket>`. Codex refuses any character but lowercase letters, digits and underscores. The branch and its folder keep their hyphens |
+| `message` | the brief, built from `briefs.md` word for word: every section of the base template and the stage's variant, with this file's Brief text blocks (Load the playbook, Headless rule, Asking or Verify asking) pasted in whole. Never send a shorter brief of your own (Codex 0.177.4, ADR 0008) |
 | `fork_turns` | `"none"` |
 | `model` | `model` from `resolve` for this stage |
 | `reasoning_effort` | `effort` from `resolve` for this stage |
@@ -101,8 +111,8 @@ Briefs: fill `<model>` and `<effort>` with that stage's `model` and `effort`.
 
 A stage that needs an answer ends with the question as its final answer, after committing its work and writing a note (see Asking below).
 
-- **A stage's question.** Ask the person. If `list_agents` still lists that stage, send their answer with `followup_task`, quoting their words verbatim. Otherwise start a fresh subagent from the same brief, in the same working folder, with the answer, the note's path and the stage branch's tip as its start ref.
-- **Fix rounds.** Send the findings with `followup_task` to the implement stage if `list_agents` still lists it. Otherwise start a fresh subagent from the fix-round brief in the implement stage's working folder.
+- **A stage's question.** Ask the person, then call `list_agents`. If it still lists that stage, send their answer with `followup_task`, quoting their words verbatim. Otherwise start a fresh subagent with `spawn_agent`, in the same working folder, and the same brief word for word: every section, the marker line, Rules and Asking included. A shortened brief loses the stage's rules (Codex 0.177.4, ADR 0008). Change only three things: the Start ref commit becomes the stage branch's tip, Task gains the line "The person answered: <their words, verbatim>", and Read first gains the note's path. Give it a new task name, such as `<NNN>_t<ticket>_2`.
+- **Fix rounds.** Call `list_agents`. If it still lists the implement stage, send the findings with `followup_task`. Otherwise start a fresh subagent with `spawn_agent`, in the implement stage's working folder, from the whole fix-round brief word for word: every section, the marker line, Rules and Asking included. A shortened brief loses the stage's rules (Codex 0.177.4, ADR 0008). Give it a new task name, such as `<NNN>_fix_round`.
 - **PR stage.** After opening, the PR stage handles CI and review comments itself, as its brief's follow-up line says. Codex has no Auto-fix. Once the merge gate and CI hold, you merge the PR yourself, as the orchestrate skill's Merge the PR says, unless the route shows plain `merge`: wait for CI once with `gh pr checks <n> --watch`, re-read the head, and merge with `--match-head-commit <V>`, the sha verify passed at. The PR stage alone fixes red CI; its push moves the head, so re-verify before merging.
 - **Auto-advance.** When a stage's final answer is a report rather than a question, recheck it and start the next stage on the route straight away, as the orchestrate skill's Auto-advance says: the person's go-ahead on the route covers it. After you merge a PR, start tidy the same way, and after tidy's PR merges, run the prune. Stop and ask the person in every case the orchestrate skill's Auto-advance lists, and before every release that its Merge the PR names.
 
@@ -128,6 +138,8 @@ Read each file it names the same way. Never follow a skill whose frontmatter set
 ```text
 - Never read a working directory outside this repo. Run any headless `codex exec` with a temp
   `CODEX_HOME` and `-C <tmp>`, never against your own profile.
+- Your harness CLI is `codex`. Check the stage marker's version with `codex plugin list --json`,
+  never another harness's CLI.
 ```
 
 ### Asking
@@ -138,7 +150,8 @@ Never ask the person directly. You cannot wait for a reply, so when you need an 
 2. Write a hand-over note at docs/work/<NNN-slug>/notes/<stage>-<short sha>.md: what is done,
    what is left, and the question. Commit it.
 3. End your turn. Your final answer is the question, with the options, your recommendation
-   first, the paths of any files that show the choice, and the note's path.
+   first, the paths of any files that show the choice, and the note's path. Put it there, not
+   in a `send_message`: a message ends the orchestrator's wait and your turn is cut off.
 The orchestrator asks the person and continues you, or starts a fresh subagent at your branch tip.
 ```
 
@@ -148,7 +161,8 @@ The orchestrator asks the person and continues you, or starts a fresh subagent a
 Never ask the person directly, and never commit: you share the orchestrator's checkout. You
 cannot wait for a reply, so when you need an answer, end your turn. Your final answer is what you
 have checked so far, then the question, with the options, your recommendation first, and the
-paths of any files that show the choice. If this session has a shared notes folder, put the same
+paths of any files that show the choice. Put it there, not in a `send_message`: a message ends
+the orchestrator's wait and your turn is cut off. If this session has a shared notes folder, put the same
 in your findings note there. The orchestrator asks the person and starts a fresh verify with the
 answer.
 ```
