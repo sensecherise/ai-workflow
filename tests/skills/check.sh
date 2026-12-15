@@ -152,10 +152,9 @@ check "O3 the route table gives a chore's verify, when the route line adds it, t
 
 # On Codex 0.177.4, with O1 in place, an orchestrator made a feature folder and INDEX line for a chore, committed them on
 # develop, then ran git reset --hard in the main checkout to undo it (006 evidence/C8.md, run 3). The records exist only
-# where the route has them, and the orchestrator never commits on, resets or rewrites the base branch.
-ok=1; printf '%s' "$yours" | grep -q 'chore or bug .*no feature folder' && printf '%s' "$yours" | grep -q 'Never commit on the base branch' \
-  && printf '%s' "$yours" | grep -q 'reset' && ok=0
-check "O4 'What you do yourself' gives a chore no feature folder or INDEX line, and never commits on or resets the base branch" $ok
+# where the route has them, and the orchestrator never resets or rewrites the base branch (core.md forbids committing on it).
+ok=1; printf '%s' "$yours" | grep -q 'chore or bug .*no feature folder' && printf '%s' "$yours" | grep -q 'Never reset or rewrite the base branch' && ok=0
+check "O4 'What you do yourself' gives a chore no feature folder or INDEX line, and never resets or rewrites the base branch" $ok
 
 echo; echo "$passes passed, $fails failed"
 [ $fails = 0 ]
