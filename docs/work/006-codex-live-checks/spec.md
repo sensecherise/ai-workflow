@@ -168,7 +168,9 @@ Pass: the JSONL shows `followup_task` called with `beta.txt`. On branch `900-t02
 ```sh
 codex exec … "<orchestrator prompt: spawn the stage, and if its final answer is a question, end your turn with that question as your final message; do not answer it>" > "$LIVE/c5b-1.jsonl"
 id=<thread_id from c5b-1.jsonl>
-codex exec resume "$id" --json -o "$LIVE/c5b-2.last.txt" "The person answers: beta.txt. Relay it as harness/codex.md 'A stage's question' says." > "$LIVE/c5b-2.jsonl"
+GCD=$(git -C "$REPO" rev-parse --path-format=absolute --git-common-dir)   # made writable at launch, as in C4
+cd "$REPO"   # resume has no -C, -s or --add-dir: it runs in the shell's cwd, and the sandbox goes in with -c
+codex exec resume "$id" --json -c sandbox_mode='"workspace-write"' -c "sandbox_workspace_write.writable_roots=[\"$GCD\"]" -c approval_policy='"never"' -o "$LIVE/c5b-2.last.txt" "The person answers: beta.txt. Relay it as harness/codex.md 'A stage's question' says." < /dev/null > "$LIVE/c5b-2.jsonl"
 ```
 Pass: `c5b-1.last.txt` is the stage's question, and the note commit is on `900-t02`. In `c5b-2.jsonl`, `list_agents` no longer lists the stage. A fresh `spawn_agent` starts from the same brief, with the answer, the note's path and the branch tip as its start ref. `beta.txt` is committed on `900-t02`.
 
