@@ -247,7 +247,7 @@ This makes all of `.git` writable to the session, hooks and config included, whi
 **Differences from Claude Code.**
 
 - A stage can't message the orchestrator and wait. When it needs an answer, it commits its work, writes a note in the feature folder and ends with the question. The orchestrator asks you and continues the stage.
-- Each stage runs on the model and effort it was given (checked on Codex 0.177.4). Codex can't report them back, so the orchestrator tells you once per feature what each stage asked for.
+- Each stage runs on the model and effort it was given (checked on Codex 0.177.4). Codex can't report them back, so before the first stage starts the orchestrator sends you one message naming each stage's model and effort (checked on Codex 0.177.4).
 - There is no pstack role file on Codex. Each brief names the model and effort for the subagents a stage starts.
 - A stage's commits need `.git` writable: see "Start Codex with `.git` writable" above.
 
