@@ -524,5 +524,33 @@ tidy stack 10
 check "R2 removed once the rewrite can succeed" has '^DELETED	claim	- t-10 · ../old'
 unset TIDY_DOCKER
 
+echo "-- G1: the grill → spec → t01 chain prunes cleanly once t01 merges (006 fix round 2)"
+mk g1
+git switch -q -c 006-grill develop; mkdir -p docs/work/006-x; echo g > docs/work/006-x/grill.md; git add docs; git commit -q -m grill
+git switch -q -c 006-spec; echo s > docs/work/006-x/spec.md; git add docs; git commit -q -m spec
+git switch -q -c 006-t01; echo c > code; git add code; git commit -q -m t01; git push -q origin 006-grill 006-spec 006-t01
+git switch -q develop; git merge -q --no-ff -m "merge t01" 006-t01; git push -q origin develop
+git switch -q tidy-own
+for b in 006-grill 006-spec 006-t01; do
+	tidy branch --base develop --dry-run "$b"
+	check "G1 $b: no HELD" lacks '^HELD'
+	check "G1 $b: would delete, merged" has "^WOULD-DELETE	branch	$b	MERGED"
+done
+echo "-- G2: a grill commit made after spec forked (the lows-round line) is held until the PR branch merges it"
+mk g2
+git switch -q -c 006-grill develop; mkdir -p docs/work/006-x; echo g > docs/work/006-x/grill.md; git add docs; git commit -q -m grill
+git switch -q -c 006-spec; echo s > docs/work/006-x/spec.md; git add docs; git commit -q -m spec
+git switch -q -c 006-t01; echo c > code; git add code; git commit -q -m t01
+git switch -q 006-grill; echo "lows round: 006-t01" >> docs/work/006-x/grill.md; git commit -q -am lows
+git push -q origin 006-grill 006-spec 006-t01
+git switch -q develop; git merge -q --no-ff -m "merge t01" 006-t01; git push -q origin develop; git switch -q tidy-own
+tidy branch --base develop --dry-run 006-grill
+check "G2 without the PR merge, 006-grill is held" has '^HELD	branch	006-grill	.*not merged'
+git switch -q 006-t01; git merge -q --no-ff -m "PR: bring in 006-grill" 006-grill; git switch -q develop; git merge -q --no-ff -m "merge t01 again" 006-t01; git push -q origin develop; git switch -q tidy-own
+tidy branch --base develop --dry-run 006-grill
+check "G2 once the PR branch merges 006-grill, it prunes" has '^WOULD-DELETE	branch	006-grill	MERGED'
+check "G2 and nothing is held" lacks '^HELD'
+
+
 rm -rf "$ROOT"
 if [ "$fails" = 0 ]; then echo "all checks passed"; else echo "$fails check(s) failed"; exit 1; fi
