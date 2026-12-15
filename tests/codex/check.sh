@@ -387,6 +387,17 @@ ok=1; printf '%s' "$dispatch" | grep -qF -- '--add-dir "$(git rev-parse --path-f
   && ! printf '%s' "$dispatch" | grep -q 'where the sandbox lets the subagent write' && ok=0
 check "T4 Dispatch names the --add-dir git-common-dir launch, guards on both refusals, and drops the sandbox-write claim" $ok
 
+# A stage's question, relayed after the stage is gone. On Codex 0.177.4 an orchestrator resumed with `codex exec resume`
+# spawned a fresh stage from a shortened brief: without the Headless rule and Asking blocks the stage ran
+# `ai-workflow plugin list --json` and asked through send_message (006 evidence/C5.md). Another resumed orchestrator sent
+# followup_task without calling list_agents. The bullet must say to call list_agents, to resend the brief word for word
+# with its Rules and Asking, and which three things change.
+bullet=$(grep "^- \*\*A stage's question\.\*\*" "$HF")
+ok=1; printf '%s' "$bullet" | grep -qi 'call `list_agents`' && printf '%s' "$bullet" | grep -q 'word for word' \
+  && printf '%s' "$bullet" | grep -q 'Rules and Asking' && printf '%s' "$bullet" | grep -q 'Start ref commit becomes the stage branch.s tip' \
+  && printf '%s' "$bullet" | grep -q "note's path" && printf '%s' "$bullet" | grep -q 'verbatim' && ok=0
+check "T5 the stage's-question bullet says call list_agents, resend the brief word for word with Rules and Asking, and set Start ref to the tip" $ok
+
 rm -rf "$ROOT"
 echo "$passes passed, $fails failed"
 [ $fails = 0 ]
