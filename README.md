@@ -214,7 +214,7 @@ Each harness reads only its own manifest. If one lags, that harness reports the 
 
 ## On Codex
 
-ai-workflow also runs on the Codex CLI (tested on 0.156.1). There the orchestrator dispatches each stage as a Codex subagent, and the stages run one at a time in a worktree the orchestrator makes under `.ai-workflow-worktrees/`. What is not yet confirmed on Codex, and what to check, is in [ADR 0008](docs/adr/0008-subagent-per-stage-reduced-form.md#open-live-checks) (the full record is `docs/work/004-multi-harness/checks-codex.md` in the pre-public history at `b73c6f4`, not in this repo).
+ai-workflow also runs on the Codex CLI (tested on 0.177.4). There the orchestrator dispatches each stage as a Codex subagent, and the stages run one at a time in a worktree the orchestrator makes under `.ai-workflow-worktrees/`. All eight Codex live checks have run, with a one-line chore end to end among them: each passed, one only with `.git` made writable (see below). The results, and what is still open, are in [ADR 0008](docs/adr/0008-subagent-per-stage-reduced-form.md#open-live-checks) (the facts first read from Codex's code are `docs/work/004-multi-harness/checks-codex.md` in the pre-public history at `b73c6f4`, not in this repo).
 
 **Install.** In a terminal:
 
