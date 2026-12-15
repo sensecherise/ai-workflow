@@ -291,6 +291,11 @@ missing_p() { # MP: a well-formed sha made in a second clone and never pushed
 	MP=$(git -C "$W/other" rev-parse HEAD)
 }
 mksq m1; at_t; missing_p
+tidy branch --base develop --pr-head "$MP" --dry-run feat
+check "AC6 dry run: worktree held" has "^HELD	worktree	$W/wt	--pr-head $MP is not in the local repo$"
+check "AC6 dry run: branch held" has "^HELD	branch	feat	--pr-head $MP is not in the local repo$"
+check "AC6 dry run: remote branch held" has "^HELD	remote-branch	origin/feat	--pr-head $MP is not in the local repo$"
+check "AC6 dry run: nothing would go" lacks '^WOULD-DELETE'
 tidy branch --base develop --pr-head "$MP" feat
 check "AC6 worktree held: --pr-head not in the local repo" has "^HELD	worktree	$W/wt	--pr-head $MP is not in the local repo$"
 check "AC6 branch held" has "^HELD	branch	feat	--pr-head $MP is not in the local repo$"
@@ -313,6 +318,12 @@ check "AC9 P missing, --no-ff tip: worktree deleted by the base proof" has "^DEL
 check "AC9 branch deleted by the base proof" has "^DELETED	branch	feat	MERGED: $F is an ancestor of origin/develop$"
 check "AC9 remote branch deleted by the base proof" has "^DELETED	remote-branch	origin/feat	MERGED: $F is an ancestor of origin/develop; lease $F$"
 check "AC9 no missing-P reason" lacks 'is not in the local repo'
+mk m7; F=$(git rev-parse feat); missing_p
+N=$(git commit-tree -p "$F" -m not-merged "$F^{tree}"); git push -q origin "$N:refs/heads/feat"
+tidy branch --base develop --pr-head "$MP" --dry-run feat
+check "ML3 split: local branch base-proven" has "^WOULD-DELETE	branch	feat	MERGED: $F is an ancestor of origin/develop$"
+check "ML3 split: remote branch held with the missing-P reason" has "^HELD	remote-branch	origin/feat	--pr-head $MP is not in the local repo$"
+check "ML3 split: both kept" eval 'local_has feat && remote_has feat'
 mksq m5; at_t; git tag -a -m t tg "$P"; TG=$(git rev-parse tg)
 tidy branch --base develop --pr-head "$TG" --dry-run feat
 check "ML1 annotated tag as --pr-head: worktree held" has "^HELD	worktree	$W/wt	--pr-head $TG is not a commit \(tag\)$"
