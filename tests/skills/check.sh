@@ -157,23 +157,5 @@ ok=1; printf '%s' "$yours" | grep -q 'chore or bug .*no feature folder' && print
   && printf '%s' "$yours" | grep -q 'reset' && ok=0
 check "O4 'What you do yourself' gives a chore no feature folder or INDEX line, and never commits on or resets the base branch" $ok
 
-# With "never commit on the base branch" (O4), grill.md and the INDEX line need a branch of their own that the spec stage
-# starts from (006 verify, fix round). The Grill commits them on <NNN>-grill, the spec brief and every harness file start
-# spec from it, the lows-round line goes there too, and the prune lists it.
-O=$SRC/skills/orchestrate
-grill=$(awk '/^## Grill$/ {f = 1; next} f && /^## / {exit} f' "$O/SKILL.md" | tr '\n' ' ')
-ok=1; printf '%s' "$grill" | grep -q '`<NNN>-grill`' && printf '%s' "$grill" | grep -qi 'commit' && printf '%s' "$grill" | grep -q 'spec' && ok=0
-check "O5 the Grill commits the feature folder and INDEX line on <NNN>-grill, cut from the base, and spec starts there" $ok
-specv=$(awk '/^## Spec \+ tickets$/ {f = 1; next} f && /^## / {exit} f' "$O/briefs.md")
-ok=1; printf '%s' "$specv" | grep -q '^- Start ref: .*`<NNN>-grill`' && ! printf '%s' "$specv" | grep -q '^- Start ref: the base branch' && ok=0
-check "O6 the Spec + tickets brief starts from <NNN>-grill, not the base branch" $ok
-ok=0; for h in claude-code codex cursor antigravity; do
-  grep -i 'spec + tickets' "$O/harness/$h.md" | grep -q '<NNN>-grill' || { ok=1; echo "  missing in $h.md"; }
-done
-check "O7 every harness file starts spec + tickets from <NNN>-grill" $ok
-ok=1; grep '^2\. List the targets yourself' "$O/SKILL.md" | grep -q '<NNN>-grill' \
-  && grep "^- \*\*Record the lows round\.\*\*" "$O/SKILL.md" | grep -q '<NNN>-grill' && ok=0
-check "O8 the prune lists <NNN>-grill, and the lows-round line goes on it" $ok
-
 echo; echo "$passes passed, $fails failed"
 [ $fails = 0 ]

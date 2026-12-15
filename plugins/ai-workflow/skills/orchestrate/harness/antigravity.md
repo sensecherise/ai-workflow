@@ -84,7 +84,7 @@ Stamp the marker's `v<version>` with the installed version from the Version chec
 Working folder. Antigravity's docs offer a subagent workspace `branch` (its own git worktree), but agy 1.0.5 has not been shown to honour it. So make the worktree yourself:
 
 1. Add `/.ai-workflow-worktrees/` to `.git/info/exclude` once, so the folders stay out of `git status`.
-2. `git worktree add -b <NNN>-<stage or t<ticket>> "<repo root>/.ai-workflow-worktrees/<same name>" <start branch>`. For spec + tickets, `<start branch>` is the `<NNN>-grill` branch the Grill made.
+2. `git worktree add -b <NNN>-<stage or t<ticket>> "<repo root>/.ai-workflow-worktrees/<same name>" <start branch>`.
 3. In the brief's Start ref section, add a line: "Your working folder is `<absolute path>`. Run every command there (`cd <path> && …` or `git -C <path> …`) and edit only files under it."
 
 Run implement, fix-round and repro + fix stages one at a time, since nothing stops two subagents writing the same file. Verify stays read-only in your own checkout, as its brief says. Tidy and the PR stage get their own folder like any code stage.
