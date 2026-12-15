@@ -92,14 +92,22 @@ Pass, all three:
 
 The plugin ships `hooks/hooks.json`, a Claude Code `SessionStart` hook that prints `rules/core.md`. `setup-machine` also writes the same rules into `$CODEX_HOME/AGENTS.md`. If Codex runs the plugin's hook, the rules arrive twice.
 
+Hook trust follows Q2 below: check first, and trust only if needed.
+
 ```sh
 codex debug prompt-input "x" > "$LIVE/c6.untrusted.json"
-# trust the ai-workflow hook: OPEN, see "Open question" below
-codex debug prompt-input "x" > "$LIVE/c6.trusted.json"
 codex exec … -s read-only "Reply OK." > "$LIVE/c6.jsonl"
 ```
 
-Pass: the line `## Secrets` (core.md's first section heading) occurs exactly once in each prompt-input file, and once in the first model input of the `c6.jsonl` session's rollout. Also record whether Codex lists the ai-workflow hook at all.
+1. Find out headless whether Codex lists the ai-workflow hook at all. Look for it in `c6.jsonl` (a hook event or warning), the session's rollout, and `$CODEX_HOME/config.toml` (a hook state entry for the plugin). Record what was found and where.
+2. **If Codex does not list it:** C6 passes once the count below holds. There is no trust step.
+3. **If Codex lists it:** stop and ask the orchestrator. The person then trusts the hook once, interactively, in the throwaway home (`CODEX_HOME=~/.ai-workflow-codex-live codex` in a temp git repo, then accept the hook prompt). After that, rerun `codex debug prompt-input "x" > "$LIVE/c6.trusted.json"` and the `codex exec` above.
+
+Never use `--dangerously-bypass-hook-trust`.
+
+Pass: the line `## Secrets` (core.md's first section heading) occurs exactly once in each prompt-input file taken, and once in the first model input of each `codex exec` session's rollout.
+
+**Needs live check (person):** step 3, only if it is reached.
 
 ### C2. A `fork_turns: "none"` subagent gets the core rules
 
@@ -221,9 +229,14 @@ Each traces to a grill decision (D1–D5) or a check (C1–C8). A box marked **l
   ```
   in the throwaway home. It reruns C1 and C6 and adds their dated result to ADR 0008, marked "installed from GitHub develop". It then tells the person to delete `~/.ai-workflow-codex-live` (D1).
 
-## Open question
+## Spec questions, settled
 
-- **C6 hook trust.** Nothing read so far says how Codex persists hook trust for a headless run. The binary has a `trusted_hash` hook state and the `codex exec --dangerously-bypass-hook-trust` flag, but the bypass flag is a different condition from "trusted". Asked of the orchestrator; the answer goes here and in ticket 01.
+The orchestrator answered these on 2026-12-15. It took the recommended option each time, under the person's standing rule to take the recommended option. These are the orchestrator's picks, not the person's own words.
+
+- **Q1. Ticket split.** Five tickets, as in `tickets/`: 01 plugin-loads, 02 subagent-rules-and-model, 03 worktree-commit-and-verify-ask, 04 question-round-trip, 05 end-to-end. Tidy's GitHub `develop` reinstall stays AC14, a tidy step.
+- **Q2. C6 hook trust.** First check headless whether Codex lists the ai-workflow hook at all. If it does not, C6 passes with no trust step. If it does, the implement stage asks the orchestrator, and the person trusts the hook once, interactively, in the throwaway home. Never `--dangerously-bypass-hook-trust`. *Why:* the binary holds a `trusted_hash` hook state, but nothing read says how a headless run persists trust, and the bypass flag is a different condition from "trusted".
+- **Temp `XDG_CONFIG_HOME`** for every live run: confirmed, under D5.
+- **Sign-in check:** `CODEX_HOME=~/.ai-workflow-codex-live codex login status`, never by reading `auth.json`. If the home is not signed in, the stage asks the orchestrator.
 
 ## Needs live check
 
