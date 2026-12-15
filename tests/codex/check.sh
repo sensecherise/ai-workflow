@@ -365,6 +365,13 @@ ok=1; [ -n "$names" ] && [ "$(printf '%s\n' "$names" | wc -l | tr -d ' ')" -ge 3
   && ! printf '%s\n' "$names" | grep -qv '^[a-z0-9_][a-z0-9_]*$' && ok=0
 check "T1 every task_name harness/codex.md prescribes or shows uses only a-z, 0-9 and _ ($(printf '%s' "$names" | tr '\n' ' '))" $ok
 
+# A stage's question must reach the orchestrator as its final answer. On Codex 0.177.4 a verify subagent with a wrong start
+# ref sent its question with send_message mid-turn instead: wait_agent returned, the parent paraphrased it without the
+# options, and the subagent's turn was aborted (006 evidence/C7.md). Both asking blocks must rule send_message out.
+block() { awk -v h="### $1" '$0 == h {f = 1; next} f && /^```text$/ {g = 1; next} g && /^```$/ {exit} g' "$HF"; }
+ok=1; for b in "Asking" "Verify asking"; do block "$b" | tr '\n' ' ' | grep -q 'not .*`send_message`' || { ok=1; break; }; ok=0; done
+check "T2 the Asking and Verify asking blocks say the question is the final answer, not a send_message" $ok
+
 rm -rf "$ROOT"
 echo "$passes passed, $fails failed"
 [ $fails = 0 ]

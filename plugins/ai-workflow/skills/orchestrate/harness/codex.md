@@ -138,7 +138,8 @@ Never ask the person directly. You cannot wait for a reply, so when you need an 
 2. Write a hand-over note at docs/work/<NNN-slug>/notes/<stage>-<short sha>.md: what is done,
    what is left, and the question. Commit it.
 3. End your turn. Your final answer is the question, with the options, your recommendation
-   first, the paths of any files that show the choice, and the note's path.
+   first, the paths of any files that show the choice, and the note's path. Put it there, not
+   in a `send_message`: a message ends the orchestrator's wait and your turn is cut off.
 The orchestrator asks the person and continues you, or starts a fresh subagent at your branch tip.
 ```
 
@@ -148,7 +149,8 @@ The orchestrator asks the person and continues you, or starts a fresh subagent a
 Never ask the person directly, and never commit: you share the orchestrator's checkout. You
 cannot wait for a reply, so when you need an answer, end your turn. Your final answer is what you
 have checked so far, then the question, with the options, your recommendation first, and the
-paths of any files that show the choice. If this session has a shared notes folder, put the same
+paths of any files that show the choice. Put it there, not in a `send_message`: a message ends
+the orchestrator's wait and your turn is cut off. If this session has a shared notes folder, put the same
 in your findings note there. The orchestrator asks the person and starts a fresh verify with the
 answer.
 ```
