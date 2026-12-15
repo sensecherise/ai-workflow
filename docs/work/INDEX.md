@@ -11,4 +11,4 @@ The repo went public on 2026-12-03 as a fresh history. "pre-public PR N" and the
 | 003 | Fix the plugin-side known limits from the 001 dogfood run | closed 2026-11-24 · folder in 681f9fd | pre-public PR 18 |
 | 004 | Run the workflow on other harnesses, with a per-machine model and effort setting | closed 2026-11-26 · folder in b73c6f4 | pre-public PR 21, pre-public PR 22, pre-public PR 23, pre-public PR 24 |
 | 005 | --pr-head accepts an ancestor of the PR head (ADR 0006 known limit) | closed 2026-12-15 · folder in ba34465 | [PR #9](https://github.com/sensecherise/ai-workflow/pull/9) |
-| 006 | Prove Codex CLI support: run ADR 0008's Codex live checks and fix what fails | implement | docs/work/006-codex-live-checks/ |
+| 006 | Prove Codex CLI support: run ADR 0008's Codex live checks and fix what fails | closed 2026-12-16 · folder in 4860447 | [PR #11](https://github.com/sensecherise/ai-workflow/pull/11) |

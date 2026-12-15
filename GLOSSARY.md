@@ -18,6 +18,10 @@ _Avoid_: tool, client, platform, vendor.
 The files that let the workflow load and dispatch on one harness.
 _Avoid_: port, integration, connector.
 
+**Harness limit**
+A live check that fails only because of the harness itself, not our adapter. It is named in the README, ADR 0008 and the harness file, with a guard that tells the person; an adapter failure is fixed instead.
+_Avoid_: harness bug, known issue.
+
 **Model setting**
 A person's per-machine choice of default model and effort for each harness, with optional overrides for named stages. Never part of a project.
 _Avoid_: model config, model profile.
@@ -56,7 +60,7 @@ _Avoid_: npx install, lite install.
 A skill holding the rules for one stage (`ui-check`, `pr-flow`, `contracts`, `diagrams`, `tidy`, `shared-stack`). It loads only when a stage brief names it.
 
 **Stage brief**
-The prompt the orchestrator writes when it dispatches a stage session. Its first line is the stage marker `[ai-workflow stage: <stage> · <feature folder> · v<version>]`, which tells the new session it is a stage session and must not dispatch. The version is the installed plugin's. A stage session checks it against its own before acting; where a subagent may not get the core rules (the terminal fallback, and the subagents of other harnesses), the orchestrator checks it before dispatch. Then the goal, the feature folder, the stage skills to use, and what done looks like. A brief never names a skill whose frontmatter sets `disable-model-invocation` (most of pstack's, and some of Matt's), and never sends a stage to read one's files by path, because the Skill tool refuses those skills and asks that their workflow not be copied. The brief states that stage's work itself instead (ADR 0010).
+The prompt the orchestrator writes when it dispatches a stage session. Its first line is the stage marker `[ai-workflow stage: <stage> · <feature folder> · v<version>]`, which tells the new session it is a stage session and must not dispatch. The version is the installed plugin's. A stage session checks it against its own before acting; where a stage runs as a subagent (the terminal fallback, and the subagents of other harnesses), the orchestrator also checks it before dispatch. Then the goal, the feature folder, the stage skills to use, and what done looks like. A brief never names a skill whose frontmatter sets `disable-model-invocation` (most of pstack's, and some of Matt's), and never sends a stage to read one's files by path, because the Skill tool refuses those skills and asks that their workflow not be copied. The brief states that stage's work itself instead (ADR 0010).
 
 **Start ref**
 The branch (`refs/heads/<branch>`) and commit a stage brief says its stage must start at. A fresh stage worktree that is elsewhere resets to it before any work.
