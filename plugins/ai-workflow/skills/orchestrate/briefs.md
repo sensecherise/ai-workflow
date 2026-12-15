@@ -95,7 +95,7 @@ Report
   4. Prove it on the real artifact: run the real command, request, page or build, not only the unit tests, and keep the output as evidence.
   5. One commit per logical step, each one building and passing the checks. Commit each test with its code.
 - Task: the ticket path.
-- Start ref: the base branch `<base>`.
+- Start ref: for the first ticket, the spec branch's tip. For a later ticket run in order, the previous ticket's branch. Tickets run in parallel (disjoint files) each start from the spec branch's tip. So `grill.md`, `spec.md`, the tickets and the INDEX line ride along to the PR.
 - Rules, added:
   - Search the project's shared component library before you add a UI element or helper.
   - Load `ai-workflow:ui-check` when the change touches UI, `ai-workflow:contracts` when a contract moves, and `ai-workflow:diagrams` before drawing anything.
@@ -110,7 +110,7 @@ Report
   3. Find the root cause and fix it there, not where the symptom shows.
   4. Run the same test and show it passing, then the rest of the suite.
 - Task: the bug report, verbatim.
-- Start ref: the base branch `<base>`.
+- Start ref: the base branch `<base>`: a bug route has no grill, so there is no feature branch to start from.
 - Rules, added: reproduce the bug on the surface where it was reported before you change code. Write a test that fails on the bug before the fix.
 - Done means: the reproduction, the failing test, the fix, and the same test passing.
 
@@ -154,7 +154,7 @@ Report
 - Load the playbook: load `ai-workflow:pr-flow` and follow it. It owns commit shape and the title, the body (Matt `pr`: Summary · Evidence · Merge Danger), the no-attribution rule, the host commands for GitHub and Azure DevOps, and the PR linking. Load `ai-workflow:ui-check` when the change touches UI, so its screenshots go into the Evidence section. Only when the project's `CLAUDE.md` has a `- **Shared stack:**` line, load `ai-workflow:shared-stack` before any run against the shared stack, with the tag `t-<NN>`; its `ship` lock covers any merge or deploy step.
 - Task: open the PR for `<branch>` (ticket `<ticket path>`) against `<base>`. Commits it carries: `<sha> <subject>`, one per line.
   - Only when verify left lows that no fix round will take: "Known lows from verify: `<finding> · <reason for low>`, one per line. List each under Merge Danger as a known follow-up." Otherwise delete this line.
-- Start ref: the last code stage's branch (the fix-round branch when a fresh fix-round session ran).
+- Start ref: the last code stage's branch (the fix-round branch when a fresh fix-round session ran). Before you open the PR, merge into it, in ticket order, any branch it does not yet hold: the other ticket branches that ran in parallel, then `refs/heads/<NNN>-grill` (it may have gained the lows-round line).
 - Rules, added. These lines replace the base line "Do not push or open a PR.":
   - Push this branch and open one PR per repo, as `pr-flow` says.
   - <harness: PR follow-up>
@@ -166,7 +166,7 @@ Report
 - Load the playbook: load `ai-workflow:tidy` and follow it.
 - Task: `<full | partial, ticket NN>` tidy for PR `<PR link>` (one per merged branch) and `docs/work/<NNN-slug>/`. Branches to prune: `<branch>`, one per line. Base branch: `<base>`.
 - Evidence target, only when this feature produced evidence another feature's ticket waits on: `docs/work/<MMM-slug>/tickets/<NN-slug>.md`, and the evidence to append (inline, or a notes-folder file path). Append it at the end of that file only, changing no existing line.
-- Start ref: the base branch `<base>`.
+- Start ref: the base branch `<base>`: tidy runs after the merge, when the base already holds the feature folder.
 - Rules, added. This line replaces the base line "Do not push or open a PR.": push nothing and open no PR, except that `tidy.sh branch` deletes the listed, merge-proven branches on the remote.
 - Done means: every `tidy.sh` line in the report, with every deletion and every HELD target; lasting decisions in `docs/adr/` and `GLOSSARY.md`; in full mode the closed INDEX line with the PR link and no feature folder, in partial mode the ticket marked merged; with an evidence target, the `git diff --numstat` of that target's whole feature folder listing only the target file with 0 deleted lines (1 only when `git show HEAD:<target file> | tail -c1` shows HEAD's copy lacked a final newline), and `git status --porcelain --untracked-files=all` on that folder listing only the target file; one tidy commit on this branch.
 
