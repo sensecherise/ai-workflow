@@ -5,7 +5,7 @@ The orchestrate skill and `briefs.md` name a step "from your harness file". On C
 ## Harness id and plugin listing
 
 - Harness id for the model setting: `codex`.
-- Plugin listing: `codex plugin list --json`. Each entry under `installed` has `pluginId`, `version` and `enabled`. It gives no folder.
+- Plugin listing: `codex plugin list --json`. Each entry under `installed` has `pluginId`, `version` and `enabled`. A plugin from a local marketplace also has `source.path`, the marketplace's checkout: never run the plugin's scripts or read its skills from there, only from `<plugin folder>` below (Codex 0.177.4).
 - `<plugin folder>` of a plugin `<plugin>@<marketplace>` is `${CODEX_HOME:-$HOME/.codex}/plugins/cache/<marketplace>/<plugin>/<version>`, with `<version>` from that listing.
 - Plugin ids: ai-workflow `ai-workflow@ai-workflow`, pstack `pstack@cursor-plugins`, Matt `mattpocock-skills@mattpocock`, diagram-design `diagram-design@diagram-design`.
 - Core rules reach a session through a marked block in `${CODEX_HOME:-$HOME/.codex}/AGENTS.md`, which `setup-machine` writes. Codex has no plugin dependencies, so `setup-machine` also installs the three plugins above.
@@ -96,7 +96,7 @@ Start the stage with `spawn_agent`:
 | Field | Value |
 |---|---|
 | `task_name` | `<NNN>_<stage>` or `<NNN>_t<ticket>`. Codex refuses any character but lowercase letters, digits and underscores. The branch and its folder keep their hyphens |
-| `message` | the brief |
+| `message` | the brief, built from `briefs.md` word for word: every section of the base template and the stage's variant, with this file's Brief text blocks (Load the playbook, Headless rule, Asking or Verify asking) pasted in whole. Never send a shorter brief of your own (Codex 0.177.4, ADR 0008) |
 | `fork_turns` | `"none"` |
 | `model` | `model` from `resolve` for this stage |
 | `reasoning_effort` | `effort` from `resolve` for this stage |

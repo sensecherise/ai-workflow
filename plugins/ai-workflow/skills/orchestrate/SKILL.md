@@ -58,6 +58,7 @@ Decide whether verify runs strict (see Fix rounds). It does when the person asks
 | Bug | repro + fix | stage session | the repro and fix steps in its brief | yes |
 | Bug | verify, fix round, PR, merge, tidy | as for a feature | as for a feature | as for a feature |
 | Chore | implement | stage session | the implement steps in its brief, or plain edits | yes |
+| Chore | verify, fix round (only when the route line adds verify) | stage session | as for a feature | as for a feature |
 | Chore | PR, merge, tidy | as for a feature, except that merge is plain `merge` (the person merges) unless the route line adds verify | as for a feature | as for a feature |
 
 Run implement sessions in parallel only when their tickets touch disjoint files. Otherwise run them in ticket order. A fix round runs only when verify reports findings that the severity bar sends to one (see Fix rounds).

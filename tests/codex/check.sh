@@ -406,6 +406,21 @@ ok=1; printf '%s' "$fixb" | grep -qi 'call `list_agents`' && printf '%s' "$fixb"
   && printf '%s' "$fixb" | grep -q 'Rules and Asking' && printf '%s' "$fixb" | grep -q 'marker line' && ok=0
 check "T6 the Fix rounds bullet says call list_agents and send the whole fix-round brief word for word with the marker, Rules and Asking" $ok
 
+# The brief a stage gets. On Codex 0.177.4 an orchestrator sent an implement stage its own short brief: no Headless rule
+# block, its own Asking text and no commit step, so the stage skipped its marker check and left its edit uncommitted
+# (006 evidence/C8.md, run 2). The spawn_agent message row must say the brief is built from briefs.md word for word.
+msgrow=$(grep '^| `message` |' "$HF")
+ok=1; printf '%s' "$msgrow" | grep -q 'briefs.md' && printf '%s' "$msgrow" | grep -q 'word for word' \
+  && printf '%s' "$msgrow" | grep -q 'Headless rule' && printf '%s' "$msgrow" | grep -qi 'never .*shorter' && ok=0
+check "T7 the spawn_agent message row says the brief is briefs.md word for word, Headless rule and Asking pasted whole, never shorter" $ok
+
+# On Codex 0.177.4 `codex plugin list --json` gives a local plugin's source.path, the marketplace checkout, and an
+# orchestrator ran model_setting.py and codex_setup.py from there instead of the installed copy (006 evidence/C8.md).
+listing=$(grep '^- Plugin listing:' "$HF")
+ok=1; ! printf '%s' "$listing" | grep -q 'It gives no folder' && printf '%s' "$listing" | grep -q 'source' \
+  && printf '%s' "$listing" | grep -qi 'never' && ok=0
+check "T8 the plugin listing line names source.path and says never to run the plugin from it" $ok
+
 rm -rf "$ROOT"
 echo "$passes passed, $fails failed"
 [ $fails = 0 ]

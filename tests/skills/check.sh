@@ -145,5 +145,10 @@ core=$(tr '\n' ' ' < "$SRC/rules/core.md")
 ok=1; printf '%s' "$core" | grep -q 'one-line edits to its own records' && printf '%s' "$core" | grep -q 'Every task, however small, runs as stages' && ok=0
 check "O2 core.md says the orchestrator's one-line edits are its own records, and the task goes to stages however small" $ok
 
+# On Codex 0.177.4 a chore route "through verify" ran verify inside the orchestrator: the route table had no Chore verify
+# row (006 evidence/C8.md, run 2).
+ok=1; grep -q '^| Chore | verify.* | stage session |' "$SRC/skills/orchestrate/SKILL.md" && ok=0
+check "O3 the route table gives a chore's verify, when the route line adds it, to a stage session" $ok
+
 echo; echo "$passes passed, $fails failed"
 [ $fails = 0 ]
