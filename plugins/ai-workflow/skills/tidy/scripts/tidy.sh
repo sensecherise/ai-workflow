@@ -180,6 +180,12 @@ cmd_branch() {
 		return 0
 	fi
 
+	# No fetch by sha: a --pr-head commit missing after the fetch holds each target only it could prove.
+	local unproven="not merged into $remote/$base" pr_missing=""
+	if [ -n "$pr_head" ] && ! git cat-file -e "$pr_head^{commit}" 2>/dev/null; then
+		pr_missing="--pr-head $pr_head is not in the local repo"
+	fi
+
 	local remote_head="" current=""
 	remote_head=$(git ls-remote --symref "$remote" HEAD 2>/dev/null | sed -n 's|^ref: refs/heads/\([^	]*\)	HEAD$|\1|p')
 	if [ -z "$remote_head" ]; then
@@ -243,7 +249,7 @@ cmd_branch() {
 			emit HELD worktree "$wt" "is the current worktree"; held_wt=1; continue
 		fi
 		if [ "$local_ok" = 0 ]; then
-			emit HELD worktree "$wt" "branch not merged into $remote/$base"; held_wt=1; continue
+			emit HELD worktree "$wt" "${pr_missing:-branch $unproven}"; held_wt=1; continue
 		fi
 		if [ -n "$locked" ]; then
 			emit HELD worktree "$wt" "locked: ${lock_reason:-no reason given}"; held_wt=1; continue
@@ -315,7 +321,7 @@ cmd_branch() {
 	if [ -z "$local_tip" ]; then
 		emit ABSENT branch "$branch" "no local branch"
 	elif [ "$local_ok" = 0 ]; then
-		emit HELD branch "$branch" "$local_tip not merged into $remote/$base"
+		emit HELD branch "$branch" "${pr_missing:-$local_tip $unproven}"
 	elif [ "$held_wt" = 1 ]; then
 		emit HELD branch "$branch" "a worktree on it is held"
 	elif [ "$dry" = 1 ]; then
@@ -342,7 +348,7 @@ cmd_branch() {
 		return 0
 	fi
 	if ! git cat-file -e "$remote_tip^{commit}" 2>/dev/null || ! remote_proof=$(merge_proof "$remote_tip"); then
-		emit HELD remote-branch "$rtarget" "$remote_tip not merged into $remote/$base"
+		emit HELD remote-branch "$rtarget" "${pr_missing:-$remote_tip $unproven}"
 		return 0
 	fi
 	if [ "$held_wt" = 1 ]; then

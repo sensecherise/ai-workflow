@@ -284,6 +284,36 @@ tidy branch --base develop --pr-head "$F" feat
 check "AC5 with --pr-head: base proof still comes first" has "^DELETED	branch	feat	MERGED: $F is an ancestor of origin/develop$"
 check "AC5 with --pr-head: no MERGED-BY-PR line" lacks 'MERGED-BY-PR'
 
+echo "-- M: --pr-head commit missing from the local repo (005 ticket 02)"
+missing_p() { # MP: a well-formed sha made in a second clone and never pushed
+	git clone -q "$W/remote.git" "$W/other" 2>/dev/null
+	git -C "$W/other" commit -q --allow-empty -m unpushed
+	MP=$(git -C "$W/other" rev-parse HEAD)
+}
+mksq m1; at_t; missing_p
+tidy branch --base develop --pr-head "$MP" feat
+check "AC6 worktree held: --pr-head not in the local repo" has "^HELD	worktree	$W/wt	--pr-head $MP is not in the local repo$"
+check "AC6 branch held" has "^HELD	branch	feat	--pr-head $MP is not in the local repo$"
+check "AC6 remote branch held" has "^HELD	remote-branch	origin/feat	--pr-head $MP is not in the local repo$"
+check "AC6 nothing deleted" lacks '^DELETED'
+check "AC6 all three kept" eval 'test -d "$W/wt" && local_has feat && remote_has feat'
+mksq m2; missing_p; git branch -q -D feat; git push -q origin :refs/heads/feat
+tidy branch --base develop --pr-head "$MP" feat
+check "AC7 P missing: missing local branch still ABSENT" has '^ABSENT	branch	feat	no local branch'
+check "AC7 P missing: missing remote branch still ABSENT" has '^ABSENT	remote-branch	origin/feat	'
+mksq m3; at_t; missing_p; mv "$W/remote.git" "$W/remote.down"
+tidy branch --base develop --pr-head "$MP" feat
+check "AC7 P missing, remote down: worktree fetch failed" has "^HELD	worktree	$W/wt	fetch failed, "
+check "AC7 branch fetch failed" has '^HELD	branch	feat	fetch failed, '
+check "AC7 remote branch fetch failed" has '^HELD	remote-branch	origin/feat	fetch failed, '
+check "AC7 no missing-P reason" lacks 'is not in the local repo'
+mk m4; F=$(git rev-parse feat); git worktree add -q "$W/wt" feat; missing_p
+tidy branch --base develop --pr-head "$MP" feat
+check "AC9 P missing, --no-ff tip: worktree deleted by the base proof" has "^DELETED	worktree	$W/wt	MERGED: $F is an ancestor of origin/develop$"
+check "AC9 branch deleted by the base proof" has "^DELETED	branch	feat	MERGED: $F is an ancestor of origin/develop$"
+check "AC9 remote branch deleted by the base proof" has "^DELETED	remote-branch	origin/feat	MERGED: $F is an ancestor of origin/develop; lease $F$"
+check "AC9 no missing-P reason" lacks 'is not in the local repo'
+
 echo "-- S: shared-stack leftovers of one ticket (ticket 10 hook)"
 mk stack
 LOCK=$HERE/../../plugins/ai-workflow/skills/shared-stack/stack-lock.sh
