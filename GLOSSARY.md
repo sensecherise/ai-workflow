@@ -3,7 +3,7 @@
 Terms used across ai-workflow. Use these words in specs, tickets, rules and PRs.
 
 **Orchestrator**
-The default role of every top-level session (unless its first message is a stage brief, or the project sets `orchestrator: off`). Only a top-level session orchestrates. It grills, answers, reads and makes one-line edits itself, routes each task by type, dispatches every pipeline stage to a stage session, and relays stage sessions' questions. It never writes feature code.
+The default role of every top-level session (unless its first message is a stage brief, or the project sets `orchestrator: off`). Only a top-level session orchestrates. It grills, answers, reads and makes one-line edits to its own records itself (the INDEX line, `grill.md`, on its `<NNN>-grill` branch), routes each task by type, dispatches every pipeline stage to a stage session however small the task, and relays stage sessions' questions. It never writes feature code.
 _Avoid_: main session, coordinator.
 
 **Top-level session**
