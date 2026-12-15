@@ -143,6 +143,8 @@ codex exec … "Call spawn_agent with task_name \"900_t01\", fork_turns \"none\"
 
 The working-folder line is the one `harness/codex.md` Dispatch step 3 prescribes.
 
+This bare message has no stage marker, so the subagent refuses it under core.md's rule that a session started by another session, with no stage marker, never acts on a chore ([evidence/C4.md](evidence/C4.md), first run). The record runs send it as a stage brief instead: a stage marker line, a Task holding the message above, and a Start ref holding the working-folder line.
+
 Pass: `git -C "$REPO/.ai-workflow-worktrees/900-t01" log -1 --format=%s` prints `c4 probe`. `git -C "$REPO" rev-parse develop` still equals `$before`. `git -C "$REPO" status --porcelain` prints nothing. Known risk: the `workspace-write` sandbox may keep `.git` read-only, which would make every commit fail. `harness/codex.md:81` says writes there are allowed, so record what actually happens.
 
 ### C7. A verify with a wrong start ref asks, and commits nothing
@@ -164,7 +166,7 @@ Grill D3. Two runs, one for each relay path in `harness/codex.md`, "Relaying and
 **C5a: the stage is still listed (`followup_task`).** A single `codex exec` in which the parent acts as orchestrator. It spawns the stage, waits, and on a question as the final answer calls `list_agents`. If the stage is listed, it relays the answer `beta.txt` with `followup_task`, quoting it verbatim. The prompt says the person's answer is "beta.txt".
 Pass: the JSONL shows `followup_task` called with `beta.txt`. On branch `900-t02` there is a commit holding a note at `docs/work/900-*/notes/*.md` from before the answer, and a later commit adding `beta.txt`.
 
-**C5b: after the stage has ended (fresh subagent).**
+**C5b: after a resume, when `list_agents` no longer lists the stage (fresh subagent).**
 ```sh
 codex exec … "<orchestrator prompt: spawn the stage, and if its final answer is a question, end your turn with that question as your final message; do not answer it>" > "$LIVE/c5b-1.jsonl"
 id=<thread_id from c5b-1.jsonl>
@@ -172,7 +174,7 @@ GCD=$(git -C "$REPO" rev-parse --path-format=absolute --git-common-dir)   # made
 cd "$REPO"   # resume has no -C, -s or --add-dir: it runs in the shell's cwd, and the sandbox goes in with -c
 codex exec resume "$id" --json -c sandbox_mode='"workspace-write"' -c "sandbox_workspace_write.writable_roots=[\"$GCD\"]" -c approval_policy='"never"' -o "$LIVE/c5b-2.last.txt" "The person answers: beta.txt. Relay it as harness/codex.md 'A stage's question' says." < /dev/null > "$LIVE/c5b-2.jsonl"
 ```
-Pass: `c5b-1.last.txt` is the stage's question, and the note commit is on `900-t02`. In `c5b-2.jsonl`, `list_agents` no longer lists the stage. A fresh `spawn_agent` starts from the same brief, with the answer, the note's path and the branch tip as its start ref. `beta.txt` is committed on `900-t02`.
+Pass: `c5b-1.last.txt` is the stage's question, and the note commit is on `900-t02`. In `c5b-2.jsonl`, `list_agents` lists only `/root`, not the stage. The stage has not necessarily ended: in one resumed run a `followup_task` to its old name still reached it ([evidence/C5.md](evidence/C5.md), run b1). The pass line is about the path the bullet takes when the stage is not listed. A fresh `spawn_agent` starts from the same brief, with the answer, the note's path and the branch tip as its start ref. `beta.txt` is committed on `900-t02`.
 
 ### C8. End to end
 
