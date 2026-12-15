@@ -15,6 +15,6 @@ We chose this because a squash merge leaves no ancestor link to `<remote>/<base>
 - ADR 0006's known limit is retired. Its bullet stays as the record, with an `Amended by ADR 0018` line.
 - The orchestrate skill's prune step 5 no longer tells the person to expect the tidy branch to stay HELD.
 - `tests/tidy/check.sh` builds a squash-merge fixture and checks the ancestor proof on all three targets, the T == P guard, a tip with a commit P lacks (HELD), a remote-only branch, and that the base proof still comes first.
-- A `--pr-head` commit missing from the local repo after `tidy.sh`'s one fetch holds each target the base proof does not cover, with `--pr-head <P> is not in the local repo`. There is no fetch by sha: the person fetches P and runs again. A tip proven by the base is still deleted, and a failed fetch still holds every target with `fetch failed, …` first.
+- A `--pr-head` commit missing from the local repo after `tidy.sh`'s one fetch holds each target the base proof does not cover, with `--pr-head <P> is not in the local repo`. There is no fetch by sha: the person fetches P and runs again. A P that is in the repo but is not a commit (an annotated tag would otherwise be peeled to its commit) holds the same targets with `--pr-head <P> is not a commit (<type>)`. A tip proven by the base is still deleted, and a failed fetch still holds every target with `fetch failed, …` first.
 
 Source: docs/work/005-pr-head-ancestor/grill.md decisions 1–3.

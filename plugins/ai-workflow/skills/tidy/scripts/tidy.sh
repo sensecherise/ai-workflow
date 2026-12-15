@@ -180,10 +180,16 @@ cmd_branch() {
 		return 0
 	fi
 
-	# No fetch by sha: a --pr-head commit missing after the fetch holds each target only it could prove.
-	local unproven="not merged into $remote/$base" pr_missing=""
-	if [ -n "$pr_head" ] && ! git cat-file -e "$pr_head^{commit}" 2>/dev/null; then
-		pr_missing="--pr-head $pr_head is not in the local repo"
+	# No fetch by sha: a --pr-head missing after the fetch, or not a commit (a tag would be peeled),
+	# holds each target only it could prove.
+	local unproven="not merged into $remote/$base" pr_missing="" pr_type=""
+	if [ -n "$pr_head" ]; then
+		pr_type=$(git cat-file -t "$pr_head" 2>/dev/null)
+		if [ -z "$pr_type" ]; then
+			pr_missing="--pr-head $pr_head is not in the local repo"
+		elif [ "$pr_type" != commit ]; then
+			pr_missing="--pr-head $pr_head is not a commit ($pr_type)"
+		fi
 	fi
 
 	local remote_head="" current=""
@@ -221,9 +227,9 @@ cmd_branch() {
 		local tip="$1"
 		if git merge-base --is-ancestor "$tip" "$base_ref" 2>/dev/null; then
 			printf 'MERGED: %s is an ancestor of %s/%s' "$tip" "$remote" "$base"
-		elif [ -n "$pr_head" ] && [ "$pr_head" = "$tip" ]; then
+		elif [ -n "$pr_head" ] && [ -z "$pr_missing" ] && [ "$pr_head" = "$tip" ]; then
 			printf 'MERGED-BY-PR: %s equals --pr-head' "$tip"
-		elif [ -n "$pr_head" ] && git merge-base --is-ancestor "$tip" "$pr_head" 2>/dev/null; then
+		elif [ -n "$pr_head" ] && [ -z "$pr_missing" ] && git merge-base --is-ancestor "$tip" "$pr_head" 2>/dev/null; then
 			printf 'MERGED-BY-PR: %s is an ancestor of --pr-head %s' "$tip" "$pr_head"
 		else
 			return 1

@@ -313,6 +313,16 @@ check "AC9 P missing, --no-ff tip: worktree deleted by the base proof" has "^DEL
 check "AC9 branch deleted by the base proof" has "^DELETED	branch	feat	MERGED: $F is an ancestor of origin/develop$"
 check "AC9 remote branch deleted by the base proof" has "^DELETED	remote-branch	origin/feat	MERGED: $F is an ancestor of origin/develop; lease $F$"
 check "AC9 no missing-P reason" lacks 'is not in the local repo'
+mksq m5; at_t; git tag -a -m t tg "$P"; TG=$(git rev-parse tg)
+tidy branch --base develop --pr-head "$TG" --dry-run feat
+check "ML1 annotated tag as --pr-head: worktree held" has "^HELD	worktree	$W/wt	--pr-head $TG is not a commit \(tag\)$"
+check "ML1 branch held" has "^HELD	branch	feat	--pr-head $TG is not a commit \(tag\)$"
+check "ML1 remote branch held" has "^HELD	remote-branch	origin/feat	--pr-head $TG is not a commit \(tag\)$"
+check "ML1 no MERGED-BY-PR line" lacks 'MERGED-BY-PR'
+mksq m6; at_t; B=$(git rev-parse develop:a)
+tidy branch --base develop --pr-head "$B" --dry-run feat
+check "ML2 blob as --pr-head: branch held as not a commit" has "^HELD	branch	feat	--pr-head $B is not a commit \(blob\)$"
+check "ML2 no not-in-repo reason" lacks 'is not in the local repo'
 
 echo "-- S: shared-stack leftovers of one ticket (ticket 10 hook)"
 mk stack
