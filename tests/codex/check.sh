@@ -398,6 +398,14 @@ ok=1; printf '%s' "$bullet" | grep -qi 'call `list_agents`' && printf '%s' "$bul
   && printf '%s' "$bullet" | grep -q "note's path" && printf '%s' "$bullet" | grep -q 'verbatim' && ok=0
 check "T5 the stage's-question bullet says call list_agents, resend the brief word for word with Rules and Asking, and set Start ref to the tip" $ok
 
+# A fresh fix-round stage has the same risk: a resumed orchestrator shortened the fresh brief it sent, and the stage lost
+# its Headless rule and Asking blocks (006 evidence/C5.md, run b2). The Fix rounds bullet must say to call list_agents and
+# to send the whole fix-round brief word for word, Rules and Asking included.
+fixb=$(grep '^- \*\*Fix rounds\.\*\*' "$HF")
+ok=1; printf '%s' "$fixb" | grep -qi 'call `list_agents`' && printf '%s' "$fixb" | grep -q 'word for word' \
+  && printf '%s' "$fixb" | grep -q 'Rules and Asking' && printf '%s' "$fixb" | grep -q 'marker line' && ok=0
+check "T6 the Fix rounds bullet says call list_agents and send the whole fix-round brief word for word with the marker, Rules and Asking" $ok
+
 rm -rf "$ROOT"
 echo "$passes passed, $fails failed"
 [ $fails = 0 ]

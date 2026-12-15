@@ -1,6 +1,6 @@
 # Harness file: Codex
 
-The orchestrate skill and `briefs.md` name a step "from your harness file". On Codex, this file gives it. The facts behind it are in `docs/work/004-multi-harness/checks-codex.md` of the ai-workflow repo in the pre-public history at commit `b73c6f4` (not in this repo; the open live checks are in `docs/adr/0008-subagent-per-stage-reduced-form.md`) (Codex 0.156.1). Each stage runs as a Codex subagent (`spawn_agent`).
+The orchestrate skill and `briefs.md` name a step "from your harness file". On Codex, this file gives it. The facts behind it are in `docs/work/004-multi-harness/checks-codex.md` of the ai-workflow repo in the pre-public history at commit `b73c6f4` (not in this repo; the open live checks are in `docs/adr/0008-subagent-per-stage-reduced-form.md`) (Codex 0.156.1). The live checks in that ADR ran on Codex 0.177.4. Each stage runs as a Codex subagent (`spawn_agent`).
 
 ## Harness id and plugin listing
 
@@ -73,7 +73,7 @@ For the model-setting skill on Codex:
 
 ## Dispatch
 
-Stamp the marker's `v<version>` with the `version` of `ai-workflow@ai-workflow` from `codex plugin list --json`. Before each dispatch, run the version check above yourself against the brief you are about to send, since a subagent may not get the core rules. Never send a brief whose marker doesn't match.
+Stamp the marker's `v<version>` with the `version` of `ai-workflow@ai-workflow` from `codex plugin list --json`. Before each dispatch, run the version check above yourself against the brief you are about to send, so a marker that doesn't match is caught before the stage starts. A `fork_turns: "none"` subagent does get the core rules from `AGENTS.md` (Codex 0.177.4, ADR 0008). Never send a brief whose marker doesn't match.
 
 Working folder. Every agent shares your working folder, so a code stage cannot get its own worktree from Codex. Make it yourself:
 
@@ -110,7 +110,7 @@ Briefs: fill `<model>` and `<effort>` with that stage's `model` and `effort`.
 A stage that needs an answer ends with the question as its final answer, after committing its work and writing a note (see Asking below).
 
 - **A stage's question.** Ask the person, then call `list_agents`. If it still lists that stage, send their answer with `followup_task`, quoting their words verbatim. Otherwise start a fresh subagent with `spawn_agent`, in the same working folder, and the same brief word for word: every section, the marker line, Rules and Asking included. A shortened brief loses the stage's rules (Codex 0.177.4, ADR 0008). Change only three things: the Start ref commit becomes the stage branch's tip, Task gains the line "The person answered: <their words, verbatim>", and Read first gains the note's path. Give it a new task name, such as `<NNN>_t<ticket>_2`.
-- **Fix rounds.** Send the findings with `followup_task` to the implement stage if `list_agents` still lists it. Otherwise start a fresh subagent from the fix-round brief in the implement stage's working folder.
+- **Fix rounds.** Call `list_agents`. If it still lists the implement stage, send the findings with `followup_task`. Otherwise start a fresh subagent with `spawn_agent`, in the implement stage's working folder, from the whole fix-round brief word for word: every section, the marker line, Rules and Asking included. A shortened brief loses the stage's rules (Codex 0.177.4, ADR 0008). Give it a new task name, such as `<NNN>_fix_round`.
 - **PR stage.** After opening, the PR stage handles CI and review comments itself, as its brief's follow-up line says. Codex has no Auto-fix. Once the merge gate and CI hold, you merge the PR yourself, as the orchestrate skill's Merge the PR says, unless the route shows plain `merge`: wait for CI once with `gh pr checks <n> --watch`, re-read the head, and merge with `--match-head-commit <V>`, the sha verify passed at. The PR stage alone fixes red CI; its push moves the head, so re-verify before merging.
 - **Auto-advance.** When a stage's final answer is a report rather than a question, recheck it and start the next stage on the route straight away, as the orchestrate skill's Auto-advance says: the person's go-ahead on the route covers it. After you merge a PR, start tidy the same way, and after tidy's PR merges, run the prune. Stop and ask the person in every case the orchestrate skill's Auto-advance lists, and before every release that its Merge the PR names.
 
