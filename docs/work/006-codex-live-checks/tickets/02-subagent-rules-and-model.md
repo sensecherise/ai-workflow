@@ -9,7 +9,7 @@ Commands and pass lines are in [spec.md](../spec.md), sections C2 and C3. Start 
 ## Boxes
 
 - [x] Signed in (`codex login status` with `CODEX_HOME` set to the throwaway home). Shared setup is done, and the plugin is installed from this ticket's worktree with matching version and `cmp`.
-- [x] C2: the `c2-probe` subagent's rollout holds `## Secrets`, and its answer quotes the first Secrets sentence with no file read or shell command. `evidence/C2.md` is written.
+- [x] C2: the `c2_probe` subagent's rollout holds `## Secrets`, and its answer quotes the first Secrets sentence with no file read or shell command. `evidence/C2.md` is written.
 - [x] C3: two model/effort pairs, A and B, are picked from `codex debug models` and recorded.
 - [x] C3: the subagent's rollout records model B and effort B, and the parent's records A. The JSON field names that carry them are recorded in `evidence/C3.md`.
 - [x] C3: whether `list_agents` reports a subagent's model and effort, and under which fields, is recorded. The guard at `harness/codex.md:57` is checked against that.
