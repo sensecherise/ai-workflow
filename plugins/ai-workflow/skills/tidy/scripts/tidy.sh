@@ -7,7 +7,8 @@ usage: tidy.sh [-C <dir>] <subcommand> [options]
 
   branch --base <base> [--remote <name>] [--pr-head <sha>] [--dry-run] <branch>
       Delete the branch's worktrees, local branch and remote branch, each only
-      after proving the tip is merged into <remote>/<base> (or equals --pr-head).
+      after proving the tip is merged into <remote>/<base>, or is an ancestor of
+      (or equals) --pr-head.
   folder [--dry-run] <NNN-slug>
       git rm the feature folder docs/work/<NNN-slug> (not committed).
   candidates --base <base> [--remote <name>] [--merge <sha>] <branch>
@@ -179,6 +180,18 @@ cmd_branch() {
 		return 0
 	fi
 
+	# No fetch by sha: a --pr-head missing after the fetch, or not a commit (a tag would be peeled),
+	# holds each target only it could prove.
+	local unproven="not merged into $remote/$base" pr_missing="" pr_type=""
+	if [ -n "$pr_head" ]; then
+		pr_type=$(git cat-file -t "$pr_head" 2>/dev/null)
+		if [ -z "$pr_type" ]; then
+			pr_missing="--pr-head $pr_head is not in the local repo"
+		elif [ "$pr_type" != commit ]; then
+			pr_missing="--pr-head $pr_head is not a commit ($pr_type)"
+		fi
+	fi
+
 	local remote_head="" current=""
 	remote_head=$(git ls-remote --symref "$remote" HEAD 2>/dev/null | sed -n 's|^ref: refs/heads/\([^	]*\)	HEAD$|\1|p')
 	if [ -z "$remote_head" ]; then
@@ -214,8 +227,10 @@ cmd_branch() {
 		local tip="$1"
 		if git merge-base --is-ancestor "$tip" "$base_ref" 2>/dev/null; then
 			printf 'MERGED: %s is an ancestor of %s/%s' "$tip" "$remote" "$base"
-		elif [ -n "$pr_head" ] && [ "$pr_head" = "$tip" ]; then
+		elif [ -n "$pr_head" ] && [ -z "$pr_missing" ] && [ "$pr_head" = "$tip" ]; then
 			printf 'MERGED-BY-PR: %s equals --pr-head' "$tip"
+		elif [ -n "$pr_head" ] && [ -z "$pr_missing" ] && git merge-base --is-ancestor "$tip" "$pr_head" 2>/dev/null; then
+			printf 'MERGED-BY-PR: %s is an ancestor of --pr-head %s' "$tip" "$pr_head"
 		else
 			return 1
 		fi
@@ -240,7 +255,7 @@ cmd_branch() {
 			emit HELD worktree "$wt" "is the current worktree"; held_wt=1; continue
 		fi
 		if [ "$local_ok" = 0 ]; then
-			emit HELD worktree "$wt" "branch not merged into $remote/$base"; held_wt=1; continue
+			emit HELD worktree "$wt" "${pr_missing:-branch $unproven}"; held_wt=1; continue
 		fi
 		if [ -n "$locked" ]; then
 			emit HELD worktree "$wt" "locked: ${lock_reason:-no reason given}"; held_wt=1; continue
@@ -312,7 +327,7 @@ cmd_branch() {
 	if [ -z "$local_tip" ]; then
 		emit ABSENT branch "$branch" "no local branch"
 	elif [ "$local_ok" = 0 ]; then
-		emit HELD branch "$branch" "$local_tip not merged into $remote/$base"
+		emit HELD branch "$branch" "${pr_missing:-$local_tip $unproven}"
 	elif [ "$held_wt" = 1 ]; then
 		emit HELD branch "$branch" "a worktree on it is held"
 	elif [ "$dry" = 1 ]; then
@@ -339,7 +354,7 @@ cmd_branch() {
 		return 0
 	fi
 	if ! git cat-file -e "$remote_tip^{commit}" 2>/dev/null || ! remote_proof=$(merge_proof "$remote_tip"); then
-		emit HELD remote-branch "$rtarget" "$remote_tip not merged into $remote/$base"
+		emit HELD remote-branch "$rtarget" "${pr_missing:-$remote_tip $unproven}"
 		return 0
 	fi
 	if [ "$held_wt" = 1 ]; then
