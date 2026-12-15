@@ -31,7 +31,7 @@ There is no fetch by sha. This fails safe: the person fetches P and runs tidy.sh
 
 Visual: [visuals/q2-missing-pr-head.html](visuals/q2-missing-pr-head.html).
 
-> **Open (Q1, asked of the orchestrator):** what "every target the proof would cover" means when P is missing but T is already an ancestor of `<remote>/<base>`. The recommendation is that the base proof still wins and the target is deleted, because P only matters when the base proof fails.
+**Settled at spec (Q1, the person's answer relayed by the orchestrator, 2026-12-15): the base proof wins.** "Every target the proof would cover" means every target whose tip is not an ancestor of `<remote>/<base>`. Such a target could only be proven by `--pr-head`. A tip that is an ancestor of `<remote>/<base>` is still proven by that ancestry and deleted, whether or not P is present, because P only matters when the base proof fails.
 
 ### D3. Scope
 
@@ -42,6 +42,11 @@ The new rule applies wherever `merge_proof` is used today:
 
 The proof line says the tip is an ancestor of `--pr-head`, or equals it.
 
+**Settled at spec (Q2, 2026-12-15): two proof strings, plus one HELD reason.** `<T>` and `<P>` are full shas.
+- T == P: `MERGED-BY-PR: <T> equals --pr-head`. This is today's string, unchanged.
+- T is a strict ancestor of P: `MERGED-BY-PR: <T> is an ancestor of --pr-head <P>`.
+- P is missing (D2): the HELD reason is `--pr-head <P> is not in the local repo`.
+
 The same change also updates:
 - the `tidy.sh` usage text;
 - the `--pr-head` line in the tidy skill;
@@ -49,18 +54,19 @@ The same change also updates:
 - the orchestrate skill's prune step 5, dropping its "Known limit … stays HELD" sentence;
 - ADR 0006, with an amendment that retires its known limit.
 
+**Settled at spec (Q3, 2026-12-15): a new ADR 0018 retires the known limit.** ADR 0018 cites `docs/work/005-pr-head-ancestor/grill.md` decisions 1–3. ADR 0006 gains an `Amended by ADR 0018: …` line, the same way ADR 0011 amended it (0006 line 13).
+
 Tests go in `tests/tidy/check.sh`, which has no `--pr-head` case yet.
 
-> **Open (Q2):** the exact proof-line strings that the tests will grep.
->
-> **Open (Q3):** the form of the ADR 0006 amendment.
+**Settled at spec (ticket split, 2026-12-15): docs land with their code.** There are two tickets, and each one updates the docs for its own behaviour. There is no separate docs ticket. Both tickets ship in the one feature PR.
 
 ## Scope
 
 - `plugins/ai-workflow/skills/tidy/scripts/tidy.sh`: `merge_proof`, the P-presence check in `cmd_branch`, and the usage text (line 10, "or equals --pr-head").
 - `plugins/ai-workflow/skills/tidy/SKILL.md`, the `--pr-head` bullet in step 10 (line 74).
 - `plugins/ai-workflow/skills/orchestrate/SKILL.md`, prune step 3 (line 202) and step 5 (line 204).
-- `docs/adr/0006-orchestrator-prunes-stage-worktrees.md`, its known-limit consequence (line 9), plus whatever form Q3 settles.
+- `docs/adr/0006-orchestrator-prunes-stage-worktrees.md`: an `Amended by ADR 0018` line. The known-limit bullet (line 9) stays as the historical record, like the trigger that 0011 amended.
+- `docs/adr/0018-pr-head-accepts-an-ancestor.md` (new).
 - `tests/tidy/check.sh`, new `--pr-head` cases.
 
 ## Non-goals
@@ -77,18 +83,18 @@ Each criterion names its decision. "The squash fixture" means: a bare remote and
 
 | # | Decision | Criterion |
 |---|---|---|
-| AC1 | D1 | Squash fixture, worktree, local branch and remote branch all at T = P~1, `--pr-head P`. All three print `DELETED` (or `WOULD-DELETE` with `--dry-run`), and each proof says T is an ancestor of `--pr-head` P. |
-| AC2 | D1 | T == P, `--pr-head P`, squash merge. The targets print `DELETED`, and the proof says T equals `--pr-head`. This guards today's case. |
+| AC1 | D1 | Squash fixture, worktree, local branch and remote branch all at T = P~1, `--pr-head P`. All three print `DELETED` (or `WOULD-DELETE` with `--dry-run`), and each proof is `MERGED-BY-PR: <T> is an ancestor of --pr-head <P>`. |
+| AC2 | D1 | T == P, `--pr-head P`, squash merge. The targets print `DELETED`, and the proof is `MERGED-BY-PR: <T> equals --pr-head`. This guards today's case. |
 | AC3 | D1 | T not an ancestor of P (a commit on `feat` that P does not contain), `--pr-head P`, squash merge. Every target is HELD as not merged, and nothing is deleted. |
 | AC4 | D1, D3 | The ancestor rule covers all three targets: worktree, local branch and remote branch. AC1 shows all three deleted. A case with only the remote branch at T (no local branch) shows `DELETED remote-branch` with the ancestor proof. |
 | AC5 | D1 | A tip that is an ancestor of `<remote>/<base>` still prints the `MERGED: … is an ancestor of <remote>/<base>` proof, with or without `--pr-head`. The existing check.sh cases still pass unchanged. |
-| AC6 | D2 | P is a well-formed sha that is not a commit in the local repo (made in a second clone and never pushed), `--pr-head P`, squash merge so the base proof fails. The worktree, the local branch and the remote branch each print `HELD` with a reason that contains P and says it is not in the local repo. Nothing is deleted. |
+| AC6 | D2 | P is a well-formed sha that is not a commit in the local repo (made in a second clone and never pushed), `--pr-head P`, squash merge so the base proof fails. The worktree, the local branch and the remote branch each print `HELD` with the reason `--pr-head <P> is not in the local repo`. Nothing is deleted. |
 | AC7 | D2 | With P missing, a target that does not exist still prints `ABSENT`. A failed fetch still prints `fetch failed, …` on every target, not the missing-P reason. |
 | AC8 | D2 | No `git fetch` by sha. `tidy.sh` runs exactly one fetch, `git fetch --quiet <remote>`, as today. A reviewer checks this by reading the diff. |
-| AC9 | D2 (Q1) | P missing, T an ancestor of `<remote>/<base>` (a `--no-ff` merge): the outcome Q1 settles. |
+| AC9 | D2 (Q1) | P missing, T an ancestor of `<remote>/<base>` (the `--no-ff` fixture `mk`), `--pr-head P`. The base proof wins: the targets print `DELETED` with `MERGED: <T> is an ancestor of <remote>/<base>`, and no line carries the missing-P reason. |
 | AC10 | D3 | `tidy.sh --help` usage text says the tip is merged into `<remote>/<base>` or is an ancestor of (or equals) `--pr-head`. It no longer says only "equals --pr-head". |
-| AC11 | D3 | `tidy/SKILL.md` and orchestrate prune step 3 describe `--pr-head` as proving a tip that is an ancestor of (or equals) the PR head. Orchestrate prune step 5 no longer has the "Known limit … stays HELD even with `--pr-head`" sentence. The rest of step 5 (HELD stops a target; the open-session hold) is unchanged. |
-| AC12 | D3 | ADR 0006's known limit is retired by an amendment in the form Q3 settles, and the amendment cites `docs/work/005-pr-head-ancestor/grill.md` decisions 1–3. |
+| AC11 | D3 | `tidy/SKILL.md` and orchestrate prune step 3 describe `--pr-head` as proving a tip that is an ancestor of (or equals) the PR head, and (after ticket 02) say that a `--pr-head` sha missing from the local repo holds the target with `--pr-head <P> is not in the local repo`, so the person fetches it and runs again. Orchestrate prune step 5 no longer has the "Known limit … stays HELD even with `--pr-head`" sentence. The rest of step 5 (HELD stops a target; the open-session hold) is unchanged. |
+| AC12 | D3 (Q3) | A new `docs/adr/0018-*.md` retires ADR 0006's known limit and cites `docs/work/005-pr-head-ancestor/grill.md` decisions 1–3. ADR 0006 has an `Amended by ADR 0018: …` line. |
 | AC13 | D3 | No version change in any `plugins/ai-workflow/**/plugin.json` (`plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`), and no release commit or tag. |
 | AC14 | D3 | `bash tests/tidy/check.sh` prints `all checks passed`, with the new `--pr-head` cases, and CI's `tidy` step runs it unchanged. |
 
