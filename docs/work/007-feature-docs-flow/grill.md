@@ -74,3 +74,18 @@ Out: `tidy.sh` behaviour, verify's severity bar, the 006 lows listed in PR #11, 
 - On every route, every stage's start ref in `briefs.md` and the four harness files is one that
   holds the docs that stage reads.
 - The Claude Code harness goldens are regenerated and every suite passes.
+
+## Decisions from the spec stage's gaps
+
+Decisions 7–10 were taken by the orchestrator under Cherise's standing rule ("from now when having questions, follows
+your recommendation choice"), each the spec stage's recommended option, not answered by Cherise in their own words.
+
+7. **The grill worktree's path.** `<repo root>/.ai-workflow-worktrees/<NNN>-grill` on every harness, with the
+   `.git/info/exclude` step the stage worktrees already use.
+8. **The prune after the docs PR.** Right after the docs PR merges, the orchestrator prunes `<NNN>-grill`, the spec
+   branch and the docs-PR stage's branch with `tidy.sh branch`, the same steps as "Prune after the tidy PR merges".
+   The route line names it: `docs PR → merge (auto) → prune → implement`. No tidy stage runs for the docs PR.
+9. **Core rules unchanged.** `rules/core.md` and `setup-machine/core-rules.md` do not change; only orchestrate
+   `SKILL.md` "What you do yourself" and `GLOSSARY.md` do.
+10. **Who opens the docs PR.** The PR stage, started from the spec branch; the spec stage only writes. This follows
+    decision 3 and overrides decision 1's "the spec + tickets stage opens a docs PR".
