@@ -72,7 +72,7 @@ Desktop, with `mcp__ccd_session__start_session`:
 
 The PR stage opens its PR from its own branch, which starts at the last code stage's tip.
 
-The grill runs in your own worktree, not a stage's. Before Grill step 1, add `/.ai-workflow-worktrees/` to `.git/info/exclude` once, then run `git worktree add -b <NNN>-grill "<repo root>/.ai-workflow-worktrees/<NNN>-grill" <base>` with Bash. You write and commit the grill records there, never in your own checkout, and spec + tickets' `source_branch` is that branch.
+The grill runs in your own worktree, not a stage's. Before Grill step 1, add `/.ai-workflow-worktrees/` to `.git/info/exclude` once, then run `git worktree add -b <NNN>-grill "<repo root>/.ai-workflow-worktrees/<NNN>-grill" "<base>"` with Bash. You write and commit the grill records there, never in your own checkout, and spec + tickets' `source_branch` is that branch.
 
 Every brief names its start ref in its Start ref section, even when you pass `source_branch`. The start ref is the same branch as that stage's `source_branch` (verify: the branch it reviews). Keep passing `source_branch`; the start ref is the backstop when a dispatch falls back to a proposal card, which drops `source_branch` and cuts the worktree from the base branch. Known limits: the reset overwrites an ignored file at a path the start ref tracks, and a worktree cut from `origin/<base>` while local `<base>` is behind counts as not fresh, so the stage asks.
 

@@ -65,7 +65,7 @@ Run implement sessions in parallel only when their tickets touch disjoint files.
 
 ## Grill
 
-1. Add `/.ai-workflow-worktrees/` to `.git/info/exclude` once, then cut your grill worktree: `git worktree add -b <NNN>-grill "<repo root>/.ai-workflow-worktrees/<NNN>-grill" <base>`. In it, create the feature folder `docs/work/<NNN-slug>/`, add its INDEX line, and commit both on `<NNN>-grill`. These are your own one-line edits. The base checkout is never switched or dirtied: every grill record is written and committed in the grill worktree.
+1. Add `/.ai-workflow-worktrees/` to `.git/info/exclude` once, then cut your grill worktree: `git worktree add -b <NNN>-grill "<repo root>/.ai-workflow-worktrees/<NNN>-grill" "<base>"`. In it, create the feature folder `docs/work/<NNN-slug>/`, add its INDEX line, and commit both on `<NNN>-grill`. These are your own one-line edits. The base checkout is never switched or dirtied: every grill record is written and committed in the grill worktree.
 2. Load Matt's `grilling` (see Loading skills) and follow it. First read the project's `GLOSSARY.md` and `docs/adr/`, and grill in their terms: challenge a word that clashes with the glossary, and a decision that clashes with an ADR. Load `domain-modeling` when a question turns on a term or a lasting decision. Decisions go to `grill.md` only; tidy promotes them to `GLOSSARY.md` and `docs/adr/` later.
 3. Ask one question at a time. Before each question, load `ai-workflow:diagrams` and make the grill comparison visual it describes, saved where it says in the grill worktree. Send it and ask as "Asking the person" in your harness file says.
 4. Write each decision to `docs/work/<NNN-slug>/grill.md` in the grill worktree as it lands, and commit it, with its visual, on `<NNN>-grill`.

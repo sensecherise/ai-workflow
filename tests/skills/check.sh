@@ -281,7 +281,7 @@ fx "F3c AC-S fails on an antigravity.md worktree step that names no spec start b
 2. `git worktree add -b <NNN>-<stage or t<ticket>> "<repo root>/.ai-workflow-worktrees/<same name>" <start branch>`.
 EOF
 
-GRILL_ADD='git worktree add -b <NNN>-grill "<repo root>/.ai-workflow-worktrees/<NNN>-grill" <base>'
+GRILL_ADD='git worktree add -b <NNN>-grill "<repo root>/.ai-workflow-worktrees/<NNN>-grill" "<base>"'
 f_m3() { # AC-M3 text: the orchestrator stops writing to <NNN>-grill once spec starts, and the lows-round line is never there
   local O=$1 r=0 y l
   y=$(sec "$O/SKILL.md" '## What you do yourself' | tr '\n' ' ')
