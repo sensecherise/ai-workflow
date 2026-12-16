@@ -100,7 +100,7 @@ Report
   - Search the project's shared component library before you add a UI element or helper.
   - Load `ai-workflow:ui-check` when the change touches UI, `ai-workflow:contracts` when a contract moves, and `ai-workflow:diagrams` before drawing anything.
   - Only when the project's `CLAUDE.md` has a `- **Shared stack:**` line, load `ai-workflow:shared-stack` before any run against the shared stack, with the tag `t-<NN>`. Otherwise delete this line.
-  - Only on a route with a feature folder: append a decision the orchestrator relays from the person, or one this brief carries, to your ticket file under a `## Decisions relayed` heading, quoting their words, and commit it on this branch. Never append it to `grill.md`. Otherwise delete this line.
+  - Only on a route with a feature folder: append a decision the orchestrator relays from the person to the feature folder's `grill.md`, quoting their words, and commit it on this branch. Otherwise delete this line.
 - Done means: every box in the ticket, each with its evidence. A box that changes behaviour carries its test run failing before the change and passing after, or the exemption it falls under.
 
 ## Bug repro + fix
@@ -148,7 +148,7 @@ Report
 - Rules, added: act only on the listed findings. Fix every high and medium finding. Only when the project's `CLAUDE.md` has a `- **Shared stack:**` line, load `ai-workflow:shared-stack` before any run against the shared stack, with the tag `t-<NN>`. Make one commit per finding, or one small ordered set when findings share a change.
   - Only in the change's one lows round, never under strict: "This is the lows round. Fix the listed lows too. Lows left after it go to the PR body, not to another fix round." Otherwise delete this line, and list no lows unless verify runs strict.
   - Only when verify runs strict: "Strict verify: fix every finding, lows included." Otherwise delete this line.
-  - Only on a route with a feature folder: append a decision the orchestrator relays from the person, or one this brief carries, to your ticket file under a `## Decisions relayed` heading, quoting their words, and commit it on this branch. Never append it to `grill.md`. Otherwise delete this line.
+  - Only on a route with a feature folder: append a decision the orchestrator relays from the person to the feature folder's `grill.md`, quoting their words, and commit it on this branch. Otherwise delete this line.
 - Done means: each finding marked fixed (with its commit and the rerun that shows it gone) or skipped (with the reason), and the checks the findings named rerun with their output.
 
 ## PR
@@ -168,7 +168,6 @@ Report
 - Load the playbook: load `ai-workflow:tidy` and follow it.
 - Task: `<full | partial, ticket NN>` tidy for PR `<PR link>` (one per merged branch) and `docs/work/<NNN-slug>/`. Branches to prune: `<branch>`, one per line. Base branch: `<base>`.
 - Evidence target, only when this feature produced evidence another feature's ticket waits on: `docs/work/<MMM-slug>/tickets/<NN-slug>.md`, and the evidence to append (inline, or a notes-folder file path). Append it at the end of that file only, changing no existing line.
-- Decisions relayed, only when the person answered one mid-route after the last code stage: the person's quoted words, one per line, to promote with the feature's other decisions. Otherwise delete this line.
 - Start ref: the base branch `<base>`.
 - Rules, added. This line replaces the base line "Do not push or open a PR.": push nothing and open no PR, except that `tidy.sh branch` deletes the listed, merge-proven branches on the remote.
 - Done means: every `tidy.sh` line in the report, with every deletion and every HELD target; lasting decisions in `docs/adr/` and `GLOSSARY.md`; in full mode the closed INDEX line with the PR link and no feature folder, in partial mode the ticket marked merged; with an evidence target, the `git diff --numstat` of that target's whole feature folder listing only the target file with 0 deleted lines (1 only when `git show HEAD:<target file> | tail -c1` shows HEAD's copy lacked a final newline), and `git status --porcelain --untracked-files=all` on that folder listing only the target file; one tidy commit on this branch.
