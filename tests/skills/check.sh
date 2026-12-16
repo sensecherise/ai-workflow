@@ -156,5 +156,111 @@ check "O3 the route table gives a chore's verify, when the route line adds it, t
 ok=1; printf '%s' "$yours" | grep -q 'chore or bug .*no feature folder' && printf '%s' "$yours" | grep -q 'Never reset or rewrite the base branch' && ok=0
 check "O4 'What you do yourself' gives a chore no feature folder or INDEX line, and never resets or rewrites the base branch" $ok
 
+echo "## F. feature docs reach every stage (007): the grill branch and each stage's start ref"
+# 006 wrote a branch chain into the plugin (grill -> spec -> t01 -> ...), and its re-verify found that the chore route lost
+# its implement start ref (M1) and that a prune could delete <NNN>-grill while the orchestrator still wrote to it (M3).
+# Each check below runs on the plugin's text, then on a fixture copy carrying the reverted 006 line as a literal string,
+# where it must fail. No check reads git history, which a shallow CI clone lacks.
+sec() { awk -v h="$2" '$0 == h {f = 1; next} f && /^## / {exit} f' "$1"; } # $1 file, $2 its exact "## " heading line
+sentences() { awk '{gsub(/\. /, ".\n"); print}'; }
+row() { grep '^| `source_branch` |' "$1/harness/claude-code.md"; }
+step2() { grep '^2\. `git worktree add -b' "$1/harness/$2.md"; }
+# stage_base TEXT STAGE [MUST]: some sentence of TEXT names STAGE, and every one that does names the base branch, holds
+# MUST when given, and names no grill branch, spec branch or previous ticket.
+stage_base() {
+  local s; s=$(printf '%s\n' "$1" | sentences | grep -iF -- "$2")
+  [ -n "$s" ] && ! printf '%s\n' "$s" | grep -qv 'the base branch' && ! printf '%s\n' "$s" | grep -qi 'grill\|spec branch\|previous ticket' \
+    && { [ -z "${3:-}" ] || ! printf '%s\n' "$s" | grep -qv -- "$3"; }
+}
+# stage_grill TEXT STAGE: some sentence of TEXT names STAGE, and every one that does names `<NNN>-grill`.
+stage_grill() {
+  local s; s=$(printf '%s\n' "$1" | sentences | grep -iF -- "$2")
+  [ -n "$s" ] && ! printf '%s\n' "$s" | grep -qvF '`<NNN>-grill`'
+}
+BASE_REF='- Start ref: the base branch `<base>`.'
+f_m1() { # AC-M1: implement, which a chore uses too, starts from the base on every harness
+  local O=$1 r=0 h
+  sec "$O/briefs.md" '## Implement' | grep -qxF -- "$BASE_REF" || { echo "  briefs.md Implement start ref"; r=1; }
+  stage_base "$(row "$O")" implement chore || { echo "  claude-code.md source_branch: implement (feature and chore)"; r=1; }
+  for h in codex cursor antigravity; do
+    stage_base "$(step2 "$O" $h)" implement chore || { echo "  $h.md worktree step: implement (feature and chore)"; r=1; }
+  done
+  return $r
+}
+f_d5() { # AC-D5: bug repro + fix and tidy start from the base on every harness
+  local O=$1 r=0 h v
+  for v in '## Bug repro + fix' '## Tidy'; do
+    sec "$O/briefs.md" "$v" | grep -qxF -- "$BASE_REF" || { echo "  briefs.md $v start ref"; r=1; }
+  done
+  for v in 'repro + fix' tidy; do
+    stage_base "$(row "$O")" "$v" || { echo "  claude-code.md source_branch: $v"; r=1; }
+    for h in codex cursor antigravity; do
+      stage_base "$(step2 "$O" $h)" "$v" || { echo "  $h.md worktree step: $v"; r=1; }
+    done
+  done
+  return $r
+}
+f_s() { # AC-S: spec + tickets starts from the grill branch on every harness
+  local O=$1 r=0 h
+  sec "$O/briefs.md" '## Spec + tickets' | grep '^- Start ref: ' | grep -qF '`refs/heads/<NNN>-grill`' || { echo "  briefs.md Spec + tickets start ref"; r=1; }
+  stage_grill "$(row "$O")" 'spec + tickets' || { echo "  claude-code.md source_branch: spec + tickets"; r=1; }
+  for h in codex cursor antigravity; do
+    stage_grill "$(step2 "$O" $h)" 'spec + tickets' || { echo "  $h.md worktree step: spec + tickets"; r=1; }
+  done
+  return $r
+}
+# fx LABEL FN FILE HEADING PREFIX: copy the orchestrate skill, replace the first line under "## " heading HEADING ('' for
+# any) that starts with PREFIX by the line on stdin, and require FN to fail on the copy.
+fx() {
+  rm -rf "$ROOT/fx"; cp -R "$O" "$ROOT/fx"
+  python3 -I -c '
+import sys
+p, h, pre = sys.argv[1:4]
+new = sys.stdin.read().rstrip("\n")
+L = open(p).read().split("\n"); sec = ""; done = 0
+for i, l in enumerate(L):
+    if l.startswith("## "): sec = l
+    if not done and (h == "" or sec == h) and l.startswith(pre): L[i] = new; done = 1
+if not done: sys.exit(3)
+open(p, "w").write("\n".join(L))
+' "$ROOT/fx/$3" "$4" "$5" || { check "$1 (fixture did not apply)" 1; return; }
+  local ok=1; "$2" "$ROOT/fx" > /dev/null && ok=1 || ok=0
+  check "$1" $ok
+}
+O=$SRC/skills/orchestrate
+f_m1 "$O"; check "F1 AC-M1: implement (feature and chore) starts from the base branch in briefs.md and on every harness" $?
+fx "F1a AC-M1 fails on 5707656's Implement start ref" f_m1 briefs.md '## Implement' '- Start ref:' <<'EOF'
+- Start ref: for the first ticket, the spec branch's tip. For a later ticket run in order, the previous ticket's branch. Tickets run in parallel (disjoint files) each start from the spec branch's tip. So `grill.md`, `spec.md`, the tickets and the INDEX line ride along to the PR.
+EOF
+fx "F1b AC-M1 fails on 5707656's source_branch row" f_m1 harness/claude-code.md '' '| `source_branch` |' <<'EOF'
+| `source_branch` | spec + tickets: the `<NNN>-grill` branch. Implement: the spec branch's tip for the first ticket and for tickets run in parallel, else the previous ticket's branch. Repro + fix, tidy: the base branch. PR: the branch of the last code stage (the fix-round branch when a fresh fix-round session ran). Verify: omit, and name that same branch in its brief. |
+EOF
+fx "F1c AC-M1 fails on 5707656's codex.md worktree step" f_m1 harness/codex.md '' '2. `git worktree add -b' <<'EOF'
+2. `git worktree add -b <NNN>-<stage or t<ticket>> "<repo root>/.ai-workflow-worktrees/<same name>" <start branch>`. The folder sits under your workspace root, so the subagent can write its files there. Its commits write to the repo's `.git`, which Codex's `workspace-write` sandbox keeps read-only (Codex 0.177.4, ADR 0008). The guard below covers that. For spec + tickets, `<start branch>` is the `<NNN>-grill` branch the Grill made. For implement, it is the spec branch's tip for the first ticket and for tickets run in parallel, else the previous ticket's branch. For repro + fix and tidy, it is the base branch.
+EOF
+f_d5 "$O"; check "F2 AC-D5: bug repro + fix and tidy start from the base branch in briefs.md and on every harness" $?
+fx "F2a AC-D5 fails on 5707656's Bug repro + fix start ref" f_d5 briefs.md '## Bug repro + fix' '- Start ref:' <<'EOF'
+- Start ref: the base branch `<base>`: a bug route has no grill, so there is no feature branch to start from.
+EOF
+fx "F2b AC-D5 fails on a Bug repro + fix start ref naming <NNN>-grill" f_d5 briefs.md '## Bug repro + fix' '- Start ref:' <<'EOF'
+- Start ref: `refs/heads/<NNN>-grill`.
+EOF
+fx "F2c AC-D5 fails on a source_branch row giving repro + fix the spec branch" f_d5 harness/claude-code.md '' '| `source_branch` |' <<'EOF'
+| `source_branch` | spec + tickets: the `<NNN>-grill` branch. Implement (feature and chore), tidy: the base branch. Repro + fix: the spec branch. PR: the branch of the last code stage (the fix-round branch when a fresh fix-round session ran). Verify: omit, and name that same branch in its brief. |
+EOF
+fx "F2d AC-D5 fails on a cursor.md worktree step giving repro + fix <NNN>-grill" f_d5 harness/cursor.md '' '2. `git worktree add -b' <<'EOF'
+2. `git worktree add -b <NNN>-<stage or t<ticket>> "<repo root>/.ai-workflow-worktrees/<same name>" <start branch>`. For spec + tickets and repro + fix, `<start branch>` is `<NNN>-grill`. For implement (feature and chore) and tidy, it is the base branch.
+EOF
+f_s "$O"; check "F3 AC-S: spec + tickets starts from <NNN>-grill in briefs.md and on every harness" $?
+fx "F3a AC-S fails on the base-branch Spec + tickets start ref" f_s briefs.md '## Spec + tickets' '- Start ref:' <<'EOF'
+- Start ref: the base branch `<base>`.
+EOF
+fx "F3b AC-S fails on a source_branch row giving spec + tickets the base" f_s harness/claude-code.md '' '| `source_branch` |' <<'EOF'
+| `source_branch` | implement, spec + tickets, repro + fix, tidy: the base branch. PR: the branch of the last code stage (the fix-round branch when a fresh fix-round session ran). Verify: omit, and name that same branch in its brief. |
+EOF
+fx "F3c AC-S fails on an antigravity.md worktree step that names no spec start branch" f_s harness/antigravity.md '' '2. `git worktree add -b' <<'EOF'
+2. `git worktree add -b <NNN>-<stage or t<ticket>> "<repo root>/.ai-workflow-worktrees/<same name>" <start branch>`.
+EOF
+
 echo; echo "$passes passed, $fails failed"
 [ $fails = 0 ]
