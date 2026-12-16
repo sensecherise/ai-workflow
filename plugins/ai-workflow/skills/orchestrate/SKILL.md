@@ -109,7 +109,7 @@ Name stage skills in the briefs that need them: `ai-workflow:ui-check` in implem
 Never poll. When a stage session sends you a question:
 
 1. Ask the person yourself, one question, with its visual if the stage sent file paths, as "Asking the person" in your harness file says.
-2. Relay the person's answer, quoting their words verbatim, as "Relaying and follow-ups" in your harness file says. On a route with a feature folder, the stage that asked appends it to `grill.md` on its own branch, so the decision lands with that stage's PR. You never write it there yourself.
+2. Relay the person's answer, quoting their words verbatim, as "Relaying and follow-ups" in your harness file says. On a route with a feature folder, a stage records it on its own branch, so the decision lands with that stage's PR, and you never write it there yourself: the spec + tickets stage appends it to `grill.md`, and an implement or fix-round stage appends it to its own ticket file under a `## Decisions relayed` heading. A stage that doesn't record it (verify, PR, tidy) still gets the answer, and you put the decision, with the person's quoted words, in the next code stage's brief, which records it. When no code stage is left, put it in the route line and in the tidy brief.
 
 Answer for the person only when the brief already settled the decision.
 

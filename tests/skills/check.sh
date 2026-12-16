@@ -219,7 +219,7 @@ f_s() { # AC-S: spec + tickets starts from the grill branch on every harness
 # fx LABEL FN FILE HEADING PREFIX: copy the orchestrate skill, replace the first line under "## " heading HEADING ('' for
 # any) that starts with PREFIX by the line on stdin, and require FN to fail on the copy.
 fx() {
-  rm -rf "$ROOT/fx"; cp -R "$O" "$ROOT/fx"
+  rm -rf "$ROOT/fx"; cp -R "${FX_FROM:-$O}" "$ROOT/fx"
   python3 -I -c '
 import sys
 p, h, pre = sys.argv[1:4]
@@ -306,14 +306,25 @@ f_grill() { # Grill step 1: the orchestrator's own worktree on <NNN>-grill, the 
   done
   return $r
 }
-f_relay() { # a decision answered mid-route goes to the asking stage, which appends it to grill.md on its own branch
-  local O=$1 r=0 v
-  sec "$O/SKILL.md" '## While stages run' | tr '\n' ' ' | grep -qF 'appends it to `grill.md` on its own branch' \
-    || { echo "  While stages run"; r=1; }
-  for v in '## Spec + tickets' '## Implement' '## Fix round'; do
-    sec "$O/briefs.md" "$v" | grep -qF 'a decision the orchestrator relays from the person' || { echo "  briefs.md $v"; r=1; }
+RELAY='a decision the orchestrator relays from the person'
+f_relay() { # a mid-route decision lands once, on a branch that merges: grill.md from spec, a ticket file from a code stage
+  local O=$1 r=0 w v l want
+  w=$(sec "$O/SKILL.md" '## While stages run' | tr '\n' ' ')
+  for want in 'the spec + tickets stage appends it to `grill.md`' 'its own ticket file under a `## Decisions relayed` heading' \
+              '(verify, PR, tidy)' "next code stage's brief" 'When no code stage is left' 'in the route line and in the tidy brief'; do
+    printf '%s' "$w" | grep -qF -- "$want" || { echo "  While stages run: [$want]"; r=1; }
   done
+  sec "$O/briefs.md" '## Spec + tickets' | grep -F -- "$RELAY" | grep -qF '`grill.md`' || { echo "  briefs.md Spec + tickets: append to grill.md"; r=1; }
+  for v in '## Implement' '## Fix round'; do
+    l=$(sec "$O/briefs.md" "$v" | grep -F -- "$RELAY" | sed 's/Never append it to `grill.md`\.//')
+    [ -n "$l" ] && printf '%s' "$l" | grep -qF '`## Decisions relayed`' && ! printf '%s' "$l" | grep -qF 'grill.md' \
+      || { echo "  briefs.md $v: append to the ticket file's ## Decisions relayed, never grill.md"; r=1; }
+  done
+  sec "$O/briefs.md" '## Tidy' | grep -qF 'Decisions relayed' || { echo "  briefs.md Tidy: carries decisions no code stage took"; r=1; }
   return $r
+}
+f_tidy() { # tidy promotes the tickets' relayed decisions as well as grill.md's; $1 is the tidy skill folder
+  grep '^   - Read `grill.md`' "$1/SKILL.md" | grep -qF '`## Decisions relayed`'
 }
 f_m3 "$O"; check "F4 AC-M3 text: no write to <NNN>-grill once spec starts, and the lows-round line goes in the route line on every route" $?
 fx "F4a AC-M3 fails on 7058e02's lows-round line (commit it on <NNN>-grill)" f_m3 SKILL.md '## Fix rounds' '- **Record the lows round.**' <<'EOF'
@@ -329,7 +340,17 @@ f_grill "$O"; check "F5 Grill step 1 cuts <NNN>-grill in the orchestrator's own 
 fx "F5a the Grill check fails on 7058e02's Grill step 1 (no path, no exclude step)" f_grill SKILL.md '## Grill' '1. ' <<'EOF'
 1. Cut the branch `<NNN>-grill` from the base branch in a worktree of its own (`git worktree add -b <NNN>-grill <path> <base>`), never on the base checkout. There, create the feature folder `docs/work/<NNN-slug>/` and add its INDEX line. These are your own one-line edits. Commit them, and each later change to `grill.md` and the visuals, on `<NNN>-grill`. The spec stage starts from that branch; each later stage chains from the one before it.
 EOF
-f_relay "$O"; check "F6 a mid-route decision is relayed to the asking stage, which appends it to grill.md on its own branch" $?
+f_relay "$O"; check "F6 a mid-route decision lands once: spec appends to grill.md, a code stage to its ticket's Decisions relayed, the rest via the next code stage or the route line and tidy brief" $?
+fx "F6a the relay check fails on 5785c14's While stages run (the stage that asked appends it to grill.md)" f_relay SKILL.md '## While stages run' '2. Relay' <<'EOF'
+2. Relay the person's answer, quoting their words verbatim, as "Relaying and follow-ups" in your harness file says. On a route with a feature folder, the stage that asked appends it to `grill.md` on its own branch, so the decision lands with that stage's PR. You never write it there yourself.
+EOF
+fx "F6b the relay check fails on 5785c14's Implement line (append to grill.md)" f_relay briefs.md '## Implement' '  - Only on a route with a feature folder:' <<'EOF'
+  - Only on a route with a feature folder: append a decision the orchestrator relays from the person to the feature folder's `grill.md`, quoting their words, and commit it on this branch. Otherwise delete this line.
+EOF
+f_tidy "$SRC/skills/tidy"; check "F7 tidy's promote step reads the tickets' ## Decisions relayed sections too" $?
+FX_FROM=$SRC/skills/tidy fx "F7a the tidy check fails on 5785c14's promote step (grill.md only)" f_tidy SKILL.md '' '   - Read `grill.md`' <<'EOF'
+   - Read `grill.md`, any ADR drafts in the folder, and the spec's decisions. A decision becomes an ADR only when it passes all three of domain-modeling's tests.
+EOF
 
 echo; echo "$passes passed, $fails failed"
 [ $fails = 0 ]

@@ -38,8 +38,8 @@ The brief gives you these. If one is missing, ask the orchestrator.
    - You run in your own worktree on your own branch, cut from the base. Run `git fetch` and check the merged work is in `HEAD`.
 2. **Candidates.** Do this before any branch is deleted. For each listed branch, run `$TIDY candidates --base <base> <branch>`. Pass `--merge <merge sha>` when the host shows a squash merge, or when the branch is already gone (a rerun). This is the only pool that dead-file removal may draw from.
 3. **Promote.** Load `mattpocock-skills:domain-modeling` with the Skill tool. Follow its `ADR-FORMAT.md` and `GLOSSARY-FORMAT.md`.
-   - Read `grill.md`, any ADR drafts in the folder, and the spec's decisions. A decision becomes an ADR only when it passes all three of domain-modeling's tests.
-   - End each ADR with a source line: `Source: docs/work/<NNN-slug>/grill.md decision <n>, PR <link>.`
+   - Read `grill.md`, each ticket's `## Decisions relayed` section, any decisions relayed in your brief, any ADR drafts in the folder, and the spec's decisions. A decision becomes an ADR only when it passes all three of domain-modeling's tests.
+   - End each ADR with a source line: `Source: docs/work/<NNN-slug>/grill.md decision <n>, PR <link>.` For a relayed decision, name its ticket file, or the tidy brief, in place of `grill.md decision <n>`.
    - Before writing an ADR, grep `docs/adr/` for that source and for the decision itself. If an ADR already records it, skip it.
    - Add new terms to `GLOSSARY.md`, and fix entries the feature changed. A term already defined the same way is left alone.
 4. **Delete the folder** (full only). Run `$TIDY folder <NNN-slug>`. The ARCHIVE line holds the last commit that has the folder. Git history is the archive.
