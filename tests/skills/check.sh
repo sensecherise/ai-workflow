@@ -178,9 +178,16 @@ stage_grill() {
   [ -n "$s" ] && ! printf '%s\n' "$s" | grep -qvF '`<NNN>-grill`'
 }
 BASE_REF='- Start ref: the base branch `<base>`.'
+# base_only FILE HEADING: every "- Start ref" line of that briefs.md section is BASE_REF, there is at least one, and the
+# section names no grill branch, spec branch or previous ticket's branch.
+base_only() {
+  local v; v=$(sec "$1" "$2")
+  printf '%s\n' "$v" | grep -q '^- Start ref' && ! printf '%s\n' "$v" | grep '^- Start ref' | grep -qvxF -- "$BASE_REF" \
+    && ! printf '%s\n' "$v" | grep -qi '<NNN>-grill\|spec branch\|previous ticket'
+}
 f_m1() { # AC-M1: implement, which a chore uses too, starts from the base on every harness
   local O=$1 r=0 h
-  sec "$O/briefs.md" '## Implement' | grep -qxF -- "$BASE_REF" || { echo "  briefs.md Implement start ref"; r=1; }
+  base_only "$O/briefs.md" '## Implement' || { echo "  briefs.md Implement start ref"; r=1; }
   stage_base "$(row "$O")" implement chore || { echo "  claude-code.md source_branch: implement (feature and chore)"; r=1; }
   for h in codex cursor antigravity; do
     stage_base "$(step2 "$O" $h)" implement chore || { echo "  $h.md worktree step: implement (feature and chore)"; r=1; }
@@ -190,7 +197,7 @@ f_m1() { # AC-M1: implement, which a chore uses too, starts from the base on eve
 f_d5() { # AC-D5: bug repro + fix and tidy start from the base on every harness
   local O=$1 r=0 h v
   for v in '## Bug repro + fix' '## Tidy'; do
-    sec "$O/briefs.md" "$v" | grep -qxF -- "$BASE_REF" || { echo "  briefs.md $v start ref"; r=1; }
+    base_only "$O/briefs.md" "$v" || { echo "  briefs.md $v start ref"; r=1; }
   done
   for v in 'repro + fix' tidy; do
     stage_base "$(row "$O")" "$v" || { echo "  claude-code.md source_branch: $v"; r=1; }
@@ -238,6 +245,10 @@ EOF
 fx "F1c AC-M1 fails on 5707656's codex.md worktree step" f_m1 harness/codex.md '' '2. `git worktree add -b' <<'EOF'
 2. `git worktree add -b <NNN>-<stage or t<ticket>> "<repo root>/.ai-workflow-worktrees/<same name>" <start branch>`. The folder sits under your workspace root, so the subagent can write its files there. Its commits write to the repo's `.git`, which Codex's `workspace-write` sandbox keeps read-only (Codex 0.177.4, ADR 0008). The guard below covers that. For spec + tickets, `<start branch>` is the `<NNN>-grill` branch the Grill made. For implement, it is the spec branch's tip for the first ticket and for tickets run in parallel, else the previous ticket's branch. For repro + fix and tidy, it is the base branch.
 EOF
+fx "F1d AC-M1 fails on an extra Implement start-ref line naming the previous ticket or <NNN>-grill" f_m1 briefs.md '## Implement' '- Start ref:' <<'EOF'
+- Start ref: the base branch `<base>`.
+- Start ref, for a later ticket: the previous ticket's branch, or `refs/heads/<NNN>-grill`.
+EOF
 f_d5 "$O"; check "F2 AC-D5: bug repro + fix and tidy start from the base branch in briefs.md and on every harness" $?
 fx "F2a AC-D5 fails on 5707656's Bug repro + fix start ref" f_d5 briefs.md '## Bug repro + fix' '- Start ref:' <<'EOF'
 - Start ref: the base branch `<base>`: a bug route has no grill, so there is no feature branch to start from.
@@ -250,6 +261,14 @@ fx "F2c AC-D5 fails on a source_branch row giving repro + fix the spec branch" f
 EOF
 fx "F2d AC-D5 fails on a cursor.md worktree step giving repro + fix <NNN>-grill" f_d5 harness/cursor.md '' '2. `git worktree add -b' <<'EOF'
 2. `git worktree add -b <NNN>-<stage or t<ticket>> "<repo root>/.ai-workflow-worktrees/<same name>" <start branch>`. For spec + tickets and repro + fix, `<start branch>` is `<NNN>-grill`. For implement (feature and chore) and tidy, it is the base branch.
+EOF
+fx "F2e AC-D5 fails on an extra Bug repro + fix start-ref line naming the previous ticket or <NNN>-grill" f_d5 briefs.md '## Bug repro + fix' '- Start ref:' <<'EOF'
+- Start ref: the base branch `<base>`.
+- Start ref, for a later ticket: the previous ticket's branch, or `refs/heads/<NNN>-grill`.
+EOF
+fx "F2f AC-D5 fails on a Tidy section naming the spec branch" f_d5 briefs.md '## Tidy' '- Start ref:' <<'EOF'
+- Start ref: the base branch `<base>`.
+- Start ref, when the docs are not merged yet: the spec branch.
 EOF
 f_s "$O"; check "F3 AC-S: spec + tickets starts from <NNN>-grill in briefs.md and on every harness" $?
 fx "F3a AC-S fails on the base-branch Spec + tickets start ref" f_s briefs.md '## Spec + tickets' '- Start ref:' <<'EOF'
