@@ -8,5 +8,6 @@
   - Push this branch and open one PR per repo, as `pr-flow` says.
   - After opening, watch CI: on a failure, read the failing job's log, fix the cause on this branch and push again. Answer each review comment with a fix or a reply. Never weaken, skip or delete a check to make it pass, never force-push, and never merge. Or hand both to the desktop Auto-fix.
   - Never merge. Ask the orchestrator before any merge step.
+  - Only on a route with a feature folder: append a decision the orchestrator relays from the person, or one this brief carries, to your ticket file under a `## Decisions relayed` heading, quoting their words, and commit it on this branch before you push. Never append it to `grill.md`. Otherwise delete this line.
 - Done means: the PR is open on the right base with a body per `pr-flow`, any known lows under Merge Danger, and CI is green, or handed to Auto-fix. Report the PR link.
 
