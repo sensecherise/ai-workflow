@@ -12,8 +12,7 @@
 - `GLOSSARY.md`: **Orchestrator** (records on `<NNN>-grill` until spec starts), the pipeline line (about line 42),
   a new **Docs PR** term.
 - `docs/work/007-feature-docs-flow/adr-draft-docs-pr.md` (new): the decision for tidy to promote. It amends ADR 0020,
-  since a stage, not only the orchestrator, now records a relayed decision: spec + tickets in `grill.md`, a code
-  stage in its ticket's `## Decisions relayed`.
+  since a stage now appends a relayed decision to `grill.md`.
 
 ## Boxes
 
