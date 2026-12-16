@@ -290,7 +290,9 @@ f_m3() { # AC-M3 text: the orchestrator stops writing to <NNN>-grill once spec s
   l=$(grep '^- \*\*Record the lows round\.\*\*' "$O/SKILL.md")
   printf '%s' "$l" | grep -qF 'in the route line' && printf '%s' "$l" | grep -qF 'on every route' \
     && printf '%s' "$l" | grep -qF 'never in `grill.md` or on `<NNN>-grill`' && ! printf '%s' "$l" | grep -qiF 'commit it on' \
-    && ! printf '%s' "$l" | grep -qF "feature folder's" || { echo "  Record the lows round: the route line on every route"; r=1; }
+    && ! printf '%s' "$l" | grep -qF "feature folder's" \
+    && ! printf '%s' "$l" | sed 's/never in `grill.md` or on `<NNN>-grill`//' | grep -qi 'grill\|feature folder\|commit\|ticket' \
+    || { echo "  Record the lows round: the route line on every route, and no other place"; r=1; }
   return $r
 }
 f_grill() { # Grill step 1: the orchestrator's own worktree on <NNN>-grill, the same path on every harness
@@ -319,6 +321,9 @@ fx "F4a AC-M3 fails on 7058e02's lows-round line (commit it on <NNN>-grill)" f_m
 EOF
 fx "F4b AC-M3 fails on 7058e02's 'What you do yourself' (records on <NNN>-grill with no end)" f_m3 SKILL.md '## What you do yourself' 'You grill,' <<'EOF'
 You grill, answer questions, read, and make one-line edits to your own records only: the INDEX line, the feature folder's `grill.md`, and the lows-round line. Those exist only where the route has them, and you commit them on the `<NNN>-grill` branch: the Grill makes the feature folder and its INDEX line, so a chore or bug route has no feature folder and no INDEX line of yours, and its lows-round line goes in the route line (see Fix rounds). Never commit on the base branch, and never reset or rewrite it. You also merge a route's PRs once they pass the merge gate and CI (see Merging and branches), and after tidy's PR merges you run the `tidy.sh branch` prune (see Tidy). Feature code is never yours: source, tests, and feature docs a stage owns (`spec.md`, `tickets/`). The person's task always goes through its route's stages, however small, even a one-line change, unless they say "do it here" or the project's `CLAUDE.md` sets `orchestrator: off` (Guard item 3).
+EOF
+fx "F4c AC-M3 fails when the lows-round bullet adds a second place to write the line" f_m3 SKILL.md '## Fix rounds' '- **Record the lows round.**' <<'EOF'
+- **Record the lows round.** When you start it, write `lows round: <branch> at <sha>` in the route line you show the person, on every route, feature included: never in `grill.md` or on `<NNN>-grill`. On a feature route also append it to `grill.md` on `<NNN>-grill`. Check that record before you start a lows round, so a resumed orchestrator never runs a second one.
 EOF
 f_grill "$O"; check "F5 Grill step 1 cuts <NNN>-grill in the orchestrator's own worktree, and every harness names its path" $?
 fx "F5a the Grill check fails on 7058e02's Grill step 1 (no path, no exclude step)" f_grill SKILL.md '## Grill' '1. ' <<'EOF'
