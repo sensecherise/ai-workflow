@@ -79,7 +79,7 @@ Report
   3. Write each ticket as `tickets/NN-slug.md` with a `**Status:** open` line near the top, its blockers (other tickets by number) and checkable boxes.
 - Task: turn `grill.md` into `spec.md` and `tickets/NN-slug.md`.
 - Start ref: `refs/heads/<NNN>-grill`, the branch the Grill committed `grill.md`, its visuals and the INDEX line on.
-- Rules, added: the local tracker writes into the feature folder, never `.scratch/`. Before you split the work into tickets, send the proposed split to the orchestrator and wait.
+- Rules, added: the local tracker writes into the feature folder, never `.scratch/`. Before you split the work into tickets, send the proposed split to the orchestrator and wait. Also append a decision the orchestrator relays from the person to the feature folder's `grill.md`, quoting their words, and commit it on this branch.
 - Done means: `spec.md` and every ticket exist in the feature folder, and each ticket lists its blockers and checkable boxes.
 
 ## Implement
@@ -100,6 +100,7 @@ Report
   - Search the project's shared component library before you add a UI element or helper.
   - Load `ai-workflow:ui-check` when the change touches UI, `ai-workflow:contracts` when a contract moves, and `ai-workflow:diagrams` before drawing anything.
   - Only when the project's `CLAUDE.md` has a `- **Shared stack:**` line, load `ai-workflow:shared-stack` before any run against the shared stack, with the tag `t-<NN>`. Otherwise delete this line.
+  - Only on a route with a feature folder: append a decision the orchestrator relays from the person to the feature folder's `grill.md`, quoting their words, and commit it on this branch. Otherwise delete this line.
 - Done means: every box in the ticket, each with its evidence. A box that changes behaviour carries its test run failing before the change and passing after, or the exemption it falls under.
 
 ## Bug repro + fix
@@ -147,6 +148,7 @@ Report
 - Rules, added: act only on the listed findings. Fix every high and medium finding. Only when the project's `CLAUDE.md` has a `- **Shared stack:**` line, load `ai-workflow:shared-stack` before any run against the shared stack, with the tag `t-<NN>`. Make one commit per finding, or one small ordered set when findings share a change.
   - Only in the change's one lows round, never under strict: "This is the lows round. Fix the listed lows too. Lows left after it go to the PR body, not to another fix round." Otherwise delete this line, and list no lows unless verify runs strict.
   - Only when verify runs strict: "Strict verify: fix every finding, lows included." Otherwise delete this line.
+  - Only on a route with a feature folder: append a decision the orchestrator relays from the person to the feature folder's `grill.md`, quoting their words, and commit it on this branch. Otherwise delete this line.
 - Done means: each finding marked fixed (with its commit and the rerun that shows it gone) or skipped (with the reason), and the checks the findings named rerun with their output.
 
 ## PR

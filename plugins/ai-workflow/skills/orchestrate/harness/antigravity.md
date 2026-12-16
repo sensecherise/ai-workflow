@@ -87,6 +87,8 @@ Working folder. Antigravity's docs offer a subagent workspace `branch` (its own 
 2. `git worktree add -b <NNN>-<stage or t<ticket>> "<repo root>/.ai-workflow-worktrees/<same name>" <start branch>`. For spec + tickets, `<start branch>` is `<NNN>-grill`, the branch the Grill made. For implement (feature and chore), repro + fix and tidy, it is the base branch.
 3. In the brief's Start ref section, add a line: "Your working folder is `<absolute path>`. Run every command there (`cd <path> && …` or `git -C <path> …`) and edit only files under it."
 
+The Grill's own worktree is made the same way, before the first grill question: `git worktree add -b <NNN>-grill "<repo root>/.ai-workflow-worktrees/<NNN>-grill" <base>`. You write and commit the grill records there, never in your own checkout.
+
 Run implement, fix-round and repro + fix stages one at a time, since nothing stops two subagents writing the same file. Verify stays read-only in your own checkout, as its brief says. Tidy and the PR stage get their own folder like any code stage.
 
 Start the stage with `invoke_subagent`, one entry in its `Subagents` list:

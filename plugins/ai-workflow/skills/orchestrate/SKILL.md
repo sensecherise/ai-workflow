@@ -22,7 +22,7 @@ Otherwise you are the orchestrator of a top-level session. Follow the rest of th
 
 ## What you do yourself
 
-You grill, answer questions, read, and make one-line edits to your own records only: the INDEX line, the feature folder's `grill.md`, and the lows-round line. Those exist only where the route has them: the Grill makes the feature folder and its INDEX line, so a chore or bug route has no feature folder and no INDEX line of yours, and its lows-round line goes in the route line (see Fix rounds). Never reset or rewrite the base branch. You also merge a route's PRs once they pass the merge gate and CI (see Merging and branches), and after tidy's PR merges you run the `tidy.sh branch` prune (see Tidy). Feature code is never yours: source, tests, and feature docs a stage owns (`spec.md`, `tickets/`). The person's task always goes through its route's stages, however small, even a one-line change, unless they say "do it here" or the project's `CLAUDE.md` sets `orchestrator: off` (Guard item 3).
+You grill, answer questions, read, and make one-line edits to your own records only: the INDEX line, the feature folder's `grill.md` with its visuals, and the lows-round line. Those exist only where the route has them: the Grill makes the feature folder and its INDEX line, so a chore or bug route has no feature folder and no INDEX line of yours. You commit the grill records on `<NNN>-grill`, in your own grill worktree (see Grill), only until the spec stage starts. Once it starts, you never write to `<NNN>-grill` again: a decision the person answers later goes to the stage that asked (see While stages run), and the lows-round line goes in the route line on every route (see Fix rounds). Never reset or rewrite the base branch. You also merge a route's PRs once they pass the merge gate and CI (see Merging and branches), and after tidy's PR merges you run the `tidy.sh branch` prune (see Tidy). Feature code is never yours: source, tests, and feature docs a stage owns (`spec.md`, `tickets/`). The person's task always goes through its route's stages, however small, even a one-line change, unless they say "do it here" or the project's `CLAUDE.md` sets `orchestrator: off` (Guard item 3).
 
 ## Before routing
 
@@ -65,12 +65,12 @@ Run implement sessions in parallel only when their tickets touch disjoint files.
 
 ## Grill
 
-1. Create the feature folder `docs/work/<NNN-slug>/` and add its INDEX line. These are your own one-line edits.
+1. Add `/.ai-workflow-worktrees/` to `.git/info/exclude` once, then cut your grill worktree: `git worktree add -b <NNN>-grill "<repo root>/.ai-workflow-worktrees/<NNN>-grill" <base>`. In it, create the feature folder `docs/work/<NNN-slug>/`, add its INDEX line, and commit both on `<NNN>-grill`. These are your own one-line edits. The base checkout is never switched or dirtied: every grill record is written and committed in the grill worktree.
 2. Load Matt's `grilling` (see Loading skills) and follow it. First read the project's `GLOSSARY.md` and `docs/adr/`, and grill in their terms: challenge a word that clashes with the glossary, and a decision that clashes with an ADR. Load `domain-modeling` when a question turns on a term or a lasting decision. Decisions go to `grill.md` only; tidy promotes them to `GLOSSARY.md` and `docs/adr/` later.
-3. Ask one question at a time. Before each question, load `ai-workflow:diagrams` and make the grill comparison visual it describes, saved where it says. Send it and ask as "Asking the person" in your harness file says.
-4. Write each decision to `docs/work/<NNN-slug>/grill.md` as it lands.
+3. Ask one question at a time. Before each question, load `ai-workflow:diagrams` and make the grill comparison visual it describes, saved where it says in the grill worktree. Send it and ask as "Asking the person" in your harness file says.
+4. Write each decision to `docs/work/<NNN-slug>/grill.md` in the grill worktree as it lands, and commit it, with its visual, on `<NNN>-grill`.
 
-The grill is done when every open decision for the spec has an answer in `grill.md`.
+The grill is done when every open decision for the spec has an answer in `grill.md`. The spec + tickets stage starts from `refs/heads/<NNN>-grill`, and from then on you never write to that branch.
 
 ## Loading skills
 
@@ -109,7 +109,7 @@ Name stage skills in the briefs that need them: `ai-workflow:ui-check` in implem
 Never poll. When a stage session sends you a question:
 
 1. Ask the person yourself, one question, with its visual if the stage sent file paths, as "Asking the person" in your harness file says.
-2. Relay the person's answer, quoting their words verbatim, as "Relaying and follow-ups" in your harness file says.
+2. Relay the person's answer, quoting their words verbatim, as "Relaying and follow-ups" in your harness file says. On a route with a feature folder, the stage that asked appends it to `grill.md` on its own branch, so the decision lands with that stage's PR. You never write it there yourself.
 
 Answer for the person only when the brief already settled the decision.
 
@@ -160,7 +160,7 @@ Its verdict line is `Clean` (no findings), `Clean with lows` (only lows) or `Not
 - **Merge gate.** The change goes to the PR stage when verify reports `Clean`, or `Clean with lows` once the change's lows round has run or the person declined it. A high or medium finding never passes the gate.
 - **High and medium** always get a fix round, then a re-verify.
 - **Lows** get at most one fix round in the whole change: the first round after a verify that reports lows. Bundle them into a high or medium round if there is one, else run one lows-only round. Name it the lows round in the fix-round brief. The re-verify after it checks only that the fixes landed and nothing regressed; say so in its brief.
-- **Record the lows round.** When you start it, write `lows round: <branch> at <sha>` as a line in the feature folder's `grill.md` (your own one-line edit), or, for a route with no feature folder, in the route line you show the person. Check that record before you start a lows round, so a resumed orchestrator never runs a second one.
+- **Record the lows round.** When you start it, write `lows round: <branch> at <sha>` in the route line you show the person, on every route, feature included: never in `grill.md` or on `<NNN>-grill`. Check that record before you start a lows round, so a resumed orchestrator never runs a second one.
 - **Lows no fix round will take** (left after the lows round, new in a later verify, or declined by the person) do not block. Pass them to the PR brief, which lists them under Merge Danger as known follow-ups, and offer them to the person as a follow-up.
 - **A relayed fix round** (sent to the live implement stage rather than a fresh fix-round stage) carries the same lines the fix-round brief would: each finding's level, the lows-round line and the strict line when they apply.
 - **Strict verify** (see Routes): every finding blocks, lows included, and every fix round fixes all of them. There is no lows round and no scoped re-verify under strict. The merge gate is `Clean`. Say so in the verify and fix-round briefs.

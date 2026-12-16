@@ -262,5 +262,50 @@ fx "F3c AC-S fails on an antigravity.md worktree step that names no spec start b
 2. `git worktree add -b <NNN>-<stage or t<ticket>> "<repo root>/.ai-workflow-worktrees/<same name>" <start branch>`.
 EOF
 
+GRILL_ADD='git worktree add -b <NNN>-grill "<repo root>/.ai-workflow-worktrees/<NNN>-grill" <base>'
+f_m3() { # AC-M3 text: the orchestrator stops writing to <NNN>-grill once spec starts, and the lows-round line is never there
+  local O=$1 r=0 y l
+  y=$(sec "$O/SKILL.md" '## What you do yourself' | tr '\n' ' ')
+  printf '%s' "$y" | grep -qF 'only until the spec stage starts' && printf '%s' "$y" | grep -qF 'never write to `<NNN>-grill`' \
+    || { echo "  What you do yourself: grill records on <NNN>-grill only until spec starts, never written after"; r=1; }
+  l=$(grep '^- \*\*Record the lows round\.\*\*' "$O/SKILL.md")
+  printf '%s' "$l" | grep -qF 'in the route line' && printf '%s' "$l" | grep -qF 'on every route' \
+    && printf '%s' "$l" | grep -qF 'never in `grill.md` or on `<NNN>-grill`' && ! printf '%s' "$l" | grep -qiF 'commit it on' \
+    && ! printf '%s' "$l" | grep -qF "feature folder's" || { echo "  Record the lows round: the route line on every route"; r=1; }
+  return $r
+}
+f_grill() { # Grill step 1: the orchestrator's own worktree on <NNN>-grill, the same path on every harness
+  local O=$1 r=0 g h
+  g=$(sec "$O/SKILL.md" '## Grill' | tr '\n' ' ')
+  for want in "$GRILL_ADD" '/.ai-workflow-worktrees/` to `.git/info/exclude` once' 'never switched or dirtied' 'commit'; do
+    printf '%s' "$g" | grep -qF -- "$want" || { echo "  Grill: [$want]"; r=1; }
+  done
+  for h in claude-code codex cursor antigravity; do
+    grep -qF -- "$GRILL_ADD" "$O/harness/$h.md" || { echo "  $h.md names no grill worktree path"; r=1; }
+  done
+  return $r
+}
+f_relay() { # a decision answered mid-route goes to the asking stage, which appends it to grill.md on its own branch
+  local O=$1 r=0 v
+  sec "$O/SKILL.md" '## While stages run' | tr '\n' ' ' | grep -qF 'appends it to `grill.md` on its own branch' \
+    || { echo "  While stages run"; r=1; }
+  for v in '## Spec + tickets' '## Implement' '## Fix round'; do
+    sec "$O/briefs.md" "$v" | grep -qF 'a decision the orchestrator relays from the person' || { echo "  briefs.md $v"; r=1; }
+  done
+  return $r
+}
+f_m3 "$O"; check "F4 AC-M3 text: no write to <NNN>-grill once spec starts, and the lows-round line goes in the route line on every route" $?
+fx "F4a AC-M3 fails on 7058e02's lows-round line (commit it on <NNN>-grill)" f_m3 SKILL.md '## Fix rounds' '- **Record the lows round.**' <<'EOF'
+- **Record the lows round.** When you start it, write `lows round: <branch> at <sha>` as a line in the feature folder's `grill.md` and commit it on `<NNN>-grill` (your own one-line edit), or, for a route with no feature folder, in the route line you show the person. Check that record before you start a lows round, so a resumed orchestrator never runs a second one.
+EOF
+fx "F4b AC-M3 fails on 7058e02's 'What you do yourself' (records on <NNN>-grill with no end)" f_m3 SKILL.md '## What you do yourself' 'You grill,' <<'EOF'
+You grill, answer questions, read, and make one-line edits to your own records only: the INDEX line, the feature folder's `grill.md`, and the lows-round line. Those exist only where the route has them, and you commit them on the `<NNN>-grill` branch: the Grill makes the feature folder and its INDEX line, so a chore or bug route has no feature folder and no INDEX line of yours, and its lows-round line goes in the route line (see Fix rounds). Never commit on the base branch, and never reset or rewrite it. You also merge a route's PRs once they pass the merge gate and CI (see Merging and branches), and after tidy's PR merges you run the `tidy.sh branch` prune (see Tidy). Feature code is never yours: source, tests, and feature docs a stage owns (`spec.md`, `tickets/`). The person's task always goes through its route's stages, however small, even a one-line change, unless they say "do it here" or the project's `CLAUDE.md` sets `orchestrator: off` (Guard item 3).
+EOF
+f_grill "$O"; check "F5 Grill step 1 cuts <NNN>-grill in the orchestrator's own worktree, and every harness names its path" $?
+fx "F5a the Grill check fails on 7058e02's Grill step 1 (no path, no exclude step)" f_grill SKILL.md '## Grill' '1. ' <<'EOF'
+1. Cut the branch `<NNN>-grill` from the base branch in a worktree of its own (`git worktree add -b <NNN>-grill <path> <base>`), never on the base checkout. There, create the feature folder `docs/work/<NNN-slug>/` and add its INDEX line. These are your own one-line edits. Commit them, and each later change to `grill.md` and the visuals, on `<NNN>-grill`. The spec stage starts from that branch; each later stage chains from the one before it.
+EOF
+f_relay "$O"; check "F6 a mid-route decision is relayed to the asking stage, which appends it to grill.md on its own branch" $?
+
 echo; echo "$passes passed, $fails failed"
 [ $fails = 0 ]
