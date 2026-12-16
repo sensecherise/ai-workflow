@@ -161,7 +161,6 @@ Report
   - Push this branch and open one PR per repo, as `pr-flow` says.
   - <harness: PR follow-up>
   - Never merge. Ask the orchestrator before any merge step.
-  - Only on a route with a feature folder: append a decision the orchestrator relays from the person, or one this brief carries, to your ticket file under a `## Decisions relayed` heading, quoting their words, and commit it on this branch before you push. Never append it to `grill.md`. Otherwise delete this line.
 - Done means: the PR is open on the right base with a body per `pr-flow`, any known lows under Merge Danger, and <harness: PR CI>. Report the PR link.
 
 ## Tidy
@@ -169,7 +168,7 @@ Report
 - Load the playbook: load `ai-workflow:tidy` and follow it.
 - Task: `<full | partial, ticket NN>` tidy for PR `<PR link>` (one per merged branch) and `docs/work/<NNN-slug>/`. Branches to prune: `<branch>`, one per line. Base branch: `<base>`.
 - Evidence target, only when this feature produced evidence another feature's ticket waits on: `docs/work/<MMM-slug>/tickets/<NN-slug>.md`, and the evidence to append (inline, or a notes-folder file path). Append it at the end of that file only, changing no existing line.
-- Decisions relayed, only when the person answered one after the PR stage pushed: the person's quoted words, one per line, to promote with the feature's other decisions. Otherwise delete this line.
+- Decisions relayed, only when the person answered one mid-route after the last code stage: the person's quoted words, one per line, to promote with the feature's other decisions. Otherwise delete this line.
 - Start ref: the base branch `<base>`.
 - Rules, added. This line replaces the base line "Do not push or open a PR.": push nothing and open no PR, except that `tidy.sh branch` deletes the listed, merge-proven branches on the remote.
 - Done means: every `tidy.sh` line in the report, with every deletion and every HELD target; lasting decisions in `docs/adr/` and `GLOSSARY.md`; in full mode the closed INDEX line with the PR link and no feature folder, in partial mode the ticket marked merged; with an evidence target, the `git diff --numstat` of that target's whole feature folder listing only the target file with 0 deleted lines (1 only when `git show HEAD:<target file> | tail -c1` shows HEAD's copy lacked a final newline), and `git status --porcelain --untracked-files=all` on that folder listing only the target file; one tidy commit on this branch.

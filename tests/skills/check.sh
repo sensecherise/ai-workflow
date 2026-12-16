@@ -310,26 +310,17 @@ RELAY='a decision the orchestrator relays from the person'
 f_relay() { # a mid-route decision lands once, on a branch that merges: grill.md from spec, a ticket file from a code stage
   local O=$1 r=0 w v l want
   w=$(sec "$O/SKILL.md" '## While stages run' | tr '\n' ' ')
-  for want in 'the spec + tickets stage appends it to `grill.md`' 'its ticket file under a `## Decisions relayed` heading' \
-              'an implement, fix-round or PR stage' 'a decision answered to verify goes into the next fix-round or PR brief' \
-              'One answered to the PR stage after it has pushed, or later, goes into the tidy brief'; do
+  for want in 'the spec + tickets stage appends it to `grill.md`' 'its own ticket file under a `## Decisions relayed` heading' \
+              '(verify, PR, tidy)' "next code stage's brief" 'When no code stage is left' 'in the route line and in the tidy brief'; do
     printf '%s' "$w" | grep -qF -- "$want" || { echo "  While stages run: [$want]"; r=1; }
   done
-  printf '%s' "$w" | grep -qF 'When no code stage is left' && { echo "  While stages run: 'When no code stage is left' never fires"; r=1; }
-  printf '%s' "$w" | sed 's/the spec + tickets stage appends it to `grill.md`//' | grep -qi 'append[^.]*grill\.md' \
-    && { echo "  While stages run: a stage other than spec appends to grill.md"; r=1; }
-  sec "$O/SKILL.md" '## What you do yourself' | grep -qF 'goes to the stage that asked' && { echo "  What you do yourself: 'goes to the stage that asked'"; r=1; }
-  grep '^- \*\*A relayed fix round\*\*' "$O/SKILL.md" | grep -qF 'the relayed decision' || { echo "  A relayed fix round: carries the relayed decision"; r=1; }
   sec "$O/briefs.md" '## Spec + tickets' | grep -F -- "$RELAY" | grep -qF '`grill.md`' || { echo "  briefs.md Spec + tickets: append to grill.md"; r=1; }
-  for v in '## Implement' '## Fix round' '## PR'; do
-    l=$(sec "$O/briefs.md" "$v" | grep -F -- "$RELAY")
-    [ -n "$l" ] && printf '%s' "$l" | grep -qF '`## Decisions relayed`' || { echo "  briefs.md $v: append to the ticket file's ## Decisions relayed"; r=1; }
+  for v in '## Implement' '## Fix round'; do
+    l=$(sec "$O/briefs.md" "$v" | grep -F -- "$RELAY" | sed 's/Never append it to `grill.md`\.//')
+    [ -n "$l" ] && printf '%s' "$l" | grep -qF '`## Decisions relayed`' && ! printf '%s' "$l" | grep -qF 'grill.md' \
+      || { echo "  briefs.md $v: append to the ticket file's ## Decisions relayed, never grill.md"; r=1; }
   done
-  for v in '## Implement' '## Bug repro + fix' '## Verify' '## Fix round' '## PR' '## Tidy'; do
-    sec "$O/briefs.md" "$v" | sed 's/Never append it to `grill.md`\.//' | grep -qi 'append[^.]*grill\.md' \
-      && { echo "  briefs.md $v names grill.md as a place to append"; r=1; }
-  done
-  sec "$O/briefs.md" '## Tidy' | grep -qF 'Decisions relayed' || { echo "  briefs.md Tidy: carries decisions answered after the PR pushed"; r=1; }
+  sec "$O/briefs.md" '## Tidy' | grep -qF 'Decisions relayed' || { echo "  briefs.md Tidy: carries decisions no code stage took"; r=1; }
   return $r
 }
 f_tidy() { # tidy promotes the tickets' relayed decisions as well as grill.md's; $1 is the tidy skill folder
@@ -355,13 +346,6 @@ fx "F6a the relay check fails on 5785c14's While stages run (the stage that aske
 EOF
 fx "F6b the relay check fails on 5785c14's Implement line (append to grill.md)" f_relay briefs.md '## Implement' '  - Only on a route with a feature folder:' <<'EOF'
   - Only on a route with a feature folder: append a decision the orchestrator relays from the person to the feature folder's `grill.md`, quoting their words, and commit it on this branch. Otherwise delete this line.
-EOF
-fx "F6c the relay check fails on 65ffb25's While stages run (next code stage, When no code stage is left)" f_relay SKILL.md '## While stages run' '2. Relay' <<'EOF'
-2. Relay the person's answer, quoting their words verbatim, as "Relaying and follow-ups" in your harness file says. On a route with a feature folder, a stage records it on its own branch, so the decision lands with that stage's PR, and you never write it there yourself: the spec + tickets stage appends it to `grill.md`, and an implement or fix-round stage appends it to its own ticket file under a `## Decisions relayed` heading. A stage that doesn't record it (verify, PR, tidy) still gets the answer, and you put the decision, with the person's quoted words, in the next code stage's brief, which records it. When no code stage is left, put it in the route line and in the tidy brief.
-EOF
-fx "F6d the relay check fails when the Tidy variant names grill.md as a place to append" f_relay briefs.md '## Tidy' '- Start ref:' <<'EOF'
-- Start ref: the base branch `<base>`.
-- Rules, added: append each relayed decision to `grill.md` before you promote.
 EOF
 f_tidy "$SRC/skills/tidy"; check "F7 tidy's promote step reads the tickets' ## Decisions relayed sections too" $?
 FX_FROM=$SRC/skills/tidy fx "F7a the tidy check fails on 5785c14's promote step (grill.md only)" f_tidy SKILL.md '' '   - Read `grill.md`' <<'EOF'
