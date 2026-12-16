@@ -51,7 +51,11 @@ Numbered as in `grill.md`.
    recheck standing in for the gate.
 4. **The orchestrator's records after the docs PR merges.** The lows-round line goes in the route line shown to the
    person, as on a chore or bug route. A decision the person answers mid-route is relayed to the stage that asked,
-   quoting them, and that stage appends it to `grill.md` on its own branch, so it lands with that stage's PR.
+   quoting them, and a stage records it on its own branch, so it lands with that stage's PR: the spec + tickets stage
+   in `grill.md`; an implement, fix-round or PR stage in its ticket file under `## Decisions relayed`. A decision
+   answered to verify goes into the next fix-round or PR brief; one answered to the PR stage after it pushed, or later,
+   goes into the tidy brief. Tidy promotes the tickets' `## Decisions relayed` too. (Changed by ticket 01's fix rounds:
+   see `tickets/01-grill-branch.md`, `## Decisions relayed`.)
    *Why:* after the docs PR merges, `grill.md` lives on the base, where the orchestrator may not commit, and
    `<NNN>-grill` is pruned (decision 2).
 5. **Chore and bug routes do not change.** No feature folder, no docs PR; their stages start from the base as today.
@@ -72,8 +76,11 @@ Numbered as in `grill.md`.
   - Routes: the feature route line and route table gain the docs PR and its merge (decision 3). Implement order:
     a blocked ticket waits for its blocker's PR to merge; unblocked tickets with disjoint files may run in parallel
     (decision 6).
-  - Grill step 1: `git worktree add -b <NNN>-grill <path> <base>`; commit each decision as it lands (decision 2).
-  - While stages run: a mid-route decision is relayed to the asking stage, which appends it to `grill.md` (decision 4).
+  - Grill step 1: `git worktree add -b <NNN>-grill "<repo root>/.ai-workflow-worktrees/<NNN>-grill" "<base>"`;
+    commit each decision as it lands (decision 2).
+  - While stages run: a mid-route decision is relayed to the asking stage and recorded as decision 4 says: spec in
+    `grill.md`, implement, fix round and PR in their ticket's `## Decisions relayed`, verify's via the next fix-round
+    or PR brief, later ones via the tidy brief.
   - Auto-advance: the chain names `spec + tickets → docs PR → merge → prune → implement …`.
   - Merge the PR / Tidy: the docs PR's gate is the orchestrator's recheck of the spec report at the PR's head, like
     tidy's PR (decision 3). No tidy runs for the docs PR itself.
@@ -85,7 +92,8 @@ Numbered as in `grill.md`.
   - PR: a docs-PR case (task names the feature folder and INDEX line instead of a ticket; start ref the spec branch;
     no known-lows line). No line merges other ticket branches or `<NNN>-grill` into the PR branch.
   - Implement, Bug repro + fix and Tidy start refs stay `the base branch \`<base>\``.
-  - A stage that receives a relayed decision appends it to `grill.md` on its own branch (decision 4).
+  - Spec + tickets appends a relayed decision to `grill.md`; Implement, Fix round and PR append one to their ticket
+    file under `## Decisions relayed`, never to `grill.md`; Tidy carries one answered after the PR pushed (decision 4).
 - `skills/orchestrate/harness/claude-code.md`: the `source_branch` row (spec + tickets: `<NNN>-grill`; docs PR: the
   spec branch; implement, repro + fix, tidy: the base branch) and the grill worktree's path,
   `<repo root>/.ai-workflow-worktrees/<NNN>-grill`, with the `.git/info/exclude` step (G1).
