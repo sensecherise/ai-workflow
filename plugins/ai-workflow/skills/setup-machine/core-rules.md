@@ -1,4 +1,4 @@
-<!-- ai-workflow:core-rules-copy v0.12.8: generated from rules/core.md by .github/scripts/sync-core-rules.sh. Edit rules/core.md, then run that script. -->
+<!-- ai-workflow:core-rules-copy v0.12.9: generated from rules/core.md by .github/scripts/sync-core-rules.sh. Edit rules/core.md, then run that script. -->
 # ai-workflow core rules
 
 ## Secrets
