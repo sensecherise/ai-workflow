@@ -55,5 +55,4 @@ merges another ticket's branch, and the grill branch is pruned only after its la
 - Not yet live-checked: a full feature route on Claude Code desktop where the first implement worktree holds
   `spec.md` after the docs PR merges.
 
-Source: `docs/work/007-feature-docs-flow/grill.md` decisions 1–10 (feature 007, docs-PR flow), after the four mediums
-of the 006 re-verify (PR https://github.com/sensecherise/ai-workflow/pull/11).
+Source: docs/work/007-feature-docs-flow/grill.md decisions 1–10, PRs https://github.com/sensecherise/ai-workflow/pull/16, https://github.com/sensecherise/ai-workflow/pull/19 and https://github.com/sensecherise/ai-workflow/pull/20, after the four mediums of the 006 re-verify (PR https://github.com/sensecherise/ai-workflow/pull/11).

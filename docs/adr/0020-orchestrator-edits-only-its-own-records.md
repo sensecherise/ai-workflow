@@ -13,3 +13,5 @@ The orchestrator's one-line edits are limited to its own records: the INDEX line
 - This narrows ADR 0015's orchestrator role; the rest of ADR 0015 holds.
 
 Source: docs/work/006-codex-live-checks/evidence/C8.md runs 1–3 (fixes O1–O4) under grill decision 4, PR https://github.com/sensecherise/ai-workflow/pull/11.
+
+Amended by ADR 0021: the orchestrator writes `grill.md` only on `<NNN>-grill` until the spec stage starts; after that a stage appends a relayed decision to `grill.md`, and the lows-round line goes in the route line on every route.
