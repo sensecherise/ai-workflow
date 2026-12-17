@@ -72,7 +72,8 @@ Numbered as in `grill.md`.
   - Routes: the feature route line and route table gain the docs PR and its merge (decision 3). Implement order:
     a blocked ticket waits for its blocker's PR to merge; unblocked tickets with disjoint files may run in parallel
     (decision 6).
-  - Grill step 1: `git worktree add -b <NNN>-grill <path> <base>`; commit each decision as it lands (decision 2).
+  - Grill step 1: `git worktree add -b <NNN>-grill "<repo root>/.ai-workflow-worktrees/<NNN>-grill" "<base>"`;
+    commit each decision as it lands (decision 2).
   - While stages run: a mid-route decision is relayed to the asking stage, which appends it to `grill.md` (decision 4).
   - Auto-advance: the chain names `spec + tickets → docs PR → merge → prune → implement …`.
   - Merge the PR / Tidy: the docs PR's gate is the orchestrator's recheck of the spec report at the PR's head, like

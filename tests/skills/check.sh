@@ -156,5 +156,180 @@ check "O3 the route table gives a chore's verify, when the route line adds it, t
 ok=1; printf '%s' "$yours" | grep -q 'chore or bug .*no feature folder' && printf '%s' "$yours" | grep -q 'Never reset or rewrite the base branch' && ok=0
 check "O4 'What you do yourself' gives a chore no feature folder or INDEX line, and never resets or rewrites the base branch" $ok
 
+echo "## F. feature docs reach every stage (007): the grill branch and each stage's start ref"
+# 006 wrote a branch chain into the plugin (grill -> spec -> t01 -> ...), and its re-verify found that the chore route lost
+# its implement start ref (M1) and that a prune could delete <NNN>-grill while the orchestrator still wrote to it (M3).
+# Each check below runs on the plugin's text, then on a fixture copy carrying the reverted 006 line as a literal string,
+# where it must fail. No check reads git history, which a shallow CI clone lacks.
+sec() { awk -v h="$2" '$0 == h {f = 1; next} f && /^## / {exit} f' "$1"; } # $1 file, $2 its exact "## " heading line
+sentences() { awk '{gsub(/\. /, ".\n"); print}'; }
+row() { grep '^| `source_branch` |' "$1/harness/claude-code.md"; }
+step2() { grep '^2\. `git worktree add -b' "$1/harness/$2.md"; }
+# stage_base TEXT STAGE [MUST]: some sentence of TEXT names STAGE, and every one that does names the base branch, holds
+# MUST when given, and names no grill branch, spec branch or previous ticket.
+stage_base() {
+  local s; s=$(printf '%s\n' "$1" | sentences | grep -iF -- "$2")
+  [ -n "$s" ] && ! printf '%s\n' "$s" | grep -qv 'the base branch' && ! printf '%s\n' "$s" | grep -qi 'grill\|spec branch\|previous ticket' \
+    && { [ -z "${3:-}" ] || ! printf '%s\n' "$s" | grep -qv -- "$3"; }
+}
+# stage_grill TEXT STAGE: some sentence of TEXT names STAGE, and every one that does names `<NNN>-grill`.
+stage_grill() {
+  local s; s=$(printf '%s\n' "$1" | sentences | grep -iF -- "$2")
+  [ -n "$s" ] && ! printf '%s\n' "$s" | grep -qvF '`<NNN>-grill`'
+}
+BASE_REF='- Start ref: the base branch `<base>`.'
+# base_only FILE HEADING: every "- Start ref" line of that briefs.md section is BASE_REF, there is at least one, and the
+# section names no grill branch, spec branch or previous ticket's branch.
+base_only() {
+  local v; v=$(sec "$1" "$2")
+  printf '%s\n' "$v" | grep -q '^- Start ref' && ! printf '%s\n' "$v" | grep '^- Start ref' | grep -qvxF -- "$BASE_REF" \
+    && ! printf '%s\n' "$v" | grep -qi '<NNN>-grill\|spec branch\|previous ticket'
+}
+f_m1() { # AC-M1: implement, which a chore uses too, starts from the base on every harness
+  local O=$1 r=0 h
+  base_only "$O/briefs.md" '## Implement' || { echo "  briefs.md Implement start ref"; r=1; }
+  stage_base "$(row "$O")" implement chore || { echo "  claude-code.md source_branch: implement (feature and chore)"; r=1; }
+  for h in codex cursor antigravity; do
+    stage_base "$(step2 "$O" $h)" implement chore || { echo "  $h.md worktree step: implement (feature and chore)"; r=1; }
+  done
+  return $r
+}
+f_d5() { # AC-D5: bug repro + fix and tidy start from the base on every harness
+  local O=$1 r=0 h v
+  for v in '## Bug repro + fix' '## Tidy'; do
+    base_only "$O/briefs.md" "$v" || { echo "  briefs.md $v start ref"; r=1; }
+  done
+  for v in 'repro + fix' tidy; do
+    stage_base "$(row "$O")" "$v" || { echo "  claude-code.md source_branch: $v"; r=1; }
+    for h in codex cursor antigravity; do
+      stage_base "$(step2 "$O" $h)" "$v" || { echo "  $h.md worktree step: $v"; r=1; }
+    done
+  done
+  return $r
+}
+f_s() { # AC-S: spec + tickets starts from the grill branch on every harness
+  local O=$1 r=0 h
+  sec "$O/briefs.md" '## Spec + tickets' | grep '^- Start ref: ' | grep -qF '`refs/heads/<NNN>-grill`' || { echo "  briefs.md Spec + tickets start ref"; r=1; }
+  stage_grill "$(row "$O")" 'spec + tickets' || { echo "  claude-code.md source_branch: spec + tickets"; r=1; }
+  for h in codex cursor antigravity; do
+    stage_grill "$(step2 "$O" $h)" 'spec + tickets' || { echo "  $h.md worktree step: spec + tickets"; r=1; }
+  done
+  return $r
+}
+# fx LABEL FN FILE HEADING PREFIX: copy the orchestrate skill, replace the first line under "## " heading HEADING ('' for
+# any) that starts with PREFIX by the line on stdin, and require FN to fail on the copy.
+fx() {
+  rm -rf "$ROOT/fx"; cp -R "$O" "$ROOT/fx"
+  python3 -I -c '
+import sys
+p, h, pre = sys.argv[1:4]
+new = sys.stdin.read().rstrip("\n")
+L = open(p).read().split("\n"); sec = ""; done = 0
+for i, l in enumerate(L):
+    if l.startswith("## "): sec = l
+    if not done and (h == "" or sec == h) and l.startswith(pre): L[i] = new; done = 1
+if not done: sys.exit(3)
+open(p, "w").write("\n".join(L))
+' "$ROOT/fx/$3" "$4" "$5" || { check "$1 (fixture did not apply)" 1; return; }
+  local ok=1; "$2" "$ROOT/fx" > /dev/null && ok=1 || ok=0
+  check "$1" $ok
+}
+O=$SRC/skills/orchestrate
+f_m1 "$O"; check "F1 AC-M1: implement (feature and chore) starts from the base branch in briefs.md and on every harness" $?
+fx "F1a AC-M1 fails on 5707656's Implement start ref" f_m1 briefs.md '## Implement' '- Start ref:' <<'EOF'
+- Start ref: for the first ticket, the spec branch's tip. For a later ticket run in order, the previous ticket's branch. Tickets run in parallel (disjoint files) each start from the spec branch's tip. So `grill.md`, `spec.md`, the tickets and the INDEX line ride along to the PR.
+EOF
+fx "F1b AC-M1 fails on 5707656's source_branch row" f_m1 harness/claude-code.md '' '| `source_branch` |' <<'EOF'
+| `source_branch` | spec + tickets: the `<NNN>-grill` branch. Implement: the spec branch's tip for the first ticket and for tickets run in parallel, else the previous ticket's branch. Repro + fix, tidy: the base branch. PR: the branch of the last code stage (the fix-round branch when a fresh fix-round session ran). Verify: omit, and name that same branch in its brief. |
+EOF
+fx "F1c AC-M1 fails on 5707656's codex.md worktree step" f_m1 harness/codex.md '' '2. `git worktree add -b' <<'EOF'
+2. `git worktree add -b <NNN>-<stage or t<ticket>> "<repo root>/.ai-workflow-worktrees/<same name>" <start branch>`. The folder sits under your workspace root, so the subagent can write its files there. Its commits write to the repo's `.git`, which Codex's `workspace-write` sandbox keeps read-only (Codex 0.177.4, ADR 0008). The guard below covers that. For spec + tickets, `<start branch>` is the `<NNN>-grill` branch the Grill made. For implement, it is the spec branch's tip for the first ticket and for tickets run in parallel, else the previous ticket's branch. For repro + fix and tidy, it is the base branch.
+EOF
+fx "F1d AC-M1 fails on an extra Implement start-ref line naming the previous ticket or <NNN>-grill" f_m1 briefs.md '## Implement' '- Start ref:' <<'EOF'
+- Start ref: the base branch `<base>`.
+- Start ref, for a later ticket: the previous ticket's branch, or `refs/heads/<NNN>-grill`.
+EOF
+f_d5 "$O"; check "F2 AC-D5: bug repro + fix and tidy start from the base branch in briefs.md and on every harness" $?
+fx "F2a AC-D5 fails on 5707656's Bug repro + fix start ref" f_d5 briefs.md '## Bug repro + fix' '- Start ref:' <<'EOF'
+- Start ref: the base branch `<base>`: a bug route has no grill, so there is no feature branch to start from.
+EOF
+fx "F2b AC-D5 fails on a Bug repro + fix start ref naming <NNN>-grill" f_d5 briefs.md '## Bug repro + fix' '- Start ref:' <<'EOF'
+- Start ref: `refs/heads/<NNN>-grill`.
+EOF
+fx "F2c AC-D5 fails on a source_branch row giving repro + fix the spec branch" f_d5 harness/claude-code.md '' '| `source_branch` |' <<'EOF'
+| `source_branch` | spec + tickets: the `<NNN>-grill` branch. Implement (feature and chore), tidy: the base branch. Repro + fix: the spec branch. PR: the branch of the last code stage (the fix-round branch when a fresh fix-round session ran). Verify: omit, and name that same branch in its brief. |
+EOF
+fx "F2d AC-D5 fails on a cursor.md worktree step giving repro + fix <NNN>-grill" f_d5 harness/cursor.md '' '2. `git worktree add -b' <<'EOF'
+2. `git worktree add -b <NNN>-<stage or t<ticket>> "<repo root>/.ai-workflow-worktrees/<same name>" <start branch>`. For spec + tickets and repro + fix, `<start branch>` is `<NNN>-grill`. For implement (feature and chore) and tidy, it is the base branch.
+EOF
+fx "F2e AC-D5 fails on an extra Bug repro + fix start-ref line naming the previous ticket or <NNN>-grill" f_d5 briefs.md '## Bug repro + fix' '- Start ref:' <<'EOF'
+- Start ref: the base branch `<base>`.
+- Start ref, for a later ticket: the previous ticket's branch, or `refs/heads/<NNN>-grill`.
+EOF
+fx "F2f AC-D5 fails on a Tidy section naming the spec branch" f_d5 briefs.md '## Tidy' '- Start ref:' <<'EOF'
+- Start ref: the base branch `<base>`.
+- Start ref, when the docs are not merged yet: the spec branch.
+EOF
+f_s "$O"; check "F3 AC-S: spec + tickets starts from <NNN>-grill in briefs.md and on every harness" $?
+fx "F3a AC-S fails on the base-branch Spec + tickets start ref" f_s briefs.md '## Spec + tickets' '- Start ref:' <<'EOF'
+- Start ref: the base branch `<base>`.
+EOF
+fx "F3b AC-S fails on a source_branch row giving spec + tickets the base" f_s harness/claude-code.md '' '| `source_branch` |' <<'EOF'
+| `source_branch` | implement, spec + tickets, repro + fix, tidy: the base branch. PR: the branch of the last code stage (the fix-round branch when a fresh fix-round session ran). Verify: omit, and name that same branch in its brief. |
+EOF
+fx "F3c AC-S fails on an antigravity.md worktree step that names no spec start branch" f_s harness/antigravity.md '' '2. `git worktree add -b' <<'EOF'
+2. `git worktree add -b <NNN>-<stage or t<ticket>> "<repo root>/.ai-workflow-worktrees/<same name>" <start branch>`.
+EOF
+
+GRILL_ADD='git worktree add -b <NNN>-grill "<repo root>/.ai-workflow-worktrees/<NNN>-grill" "<base>"'
+f_m3() { # AC-M3 text: the orchestrator stops writing to <NNN>-grill once spec starts, and the lows-round line is never there
+  local O=$1 r=0 y l
+  y=$(sec "$O/SKILL.md" '## What you do yourself' | tr '\n' ' ')
+  printf '%s' "$y" | grep -qF 'only until the spec stage starts' && printf '%s' "$y" | grep -qF 'never write to `<NNN>-grill`' \
+    || { echo "  What you do yourself: grill records on <NNN>-grill only until spec starts, never written after"; r=1; }
+  l=$(grep '^- \*\*Record the lows round\.\*\*' "$O/SKILL.md")
+  printf '%s' "$l" | grep -qF 'in the route line' && printf '%s' "$l" | grep -qF 'on every route' \
+    && printf '%s' "$l" | grep -qF 'never in `grill.md` or on `<NNN>-grill`' && ! printf '%s' "$l" | grep -qiF 'commit it on' \
+    && ! printf '%s' "$l" | grep -qF "feature folder's" \
+    && ! printf '%s' "$l" | sed 's/never in `grill.md` or on `<NNN>-grill`//' | grep -qi 'grill\|feature folder\|commit\|ticket' \
+    || { echo "  Record the lows round: the route line on every route, and no other place"; r=1; }
+  return $r
+}
+f_grill() { # Grill step 1: the orchestrator's own worktree on <NNN>-grill, the same path on every harness
+  local O=$1 r=0 g h
+  g=$(sec "$O/SKILL.md" '## Grill' | tr '\n' ' ')
+  for want in "$GRILL_ADD" '/.ai-workflow-worktrees/` to `.git/info/exclude` once' 'never switched or dirtied' 'commit'; do
+    printf '%s' "$g" | grep -qF -- "$want" || { echo "  Grill: [$want]"; r=1; }
+  done
+  for h in claude-code codex cursor antigravity; do
+    grep -qF -- "$GRILL_ADD" "$O/harness/$h.md" || { echo "  $h.md names no grill worktree path"; r=1; }
+  done
+  return $r
+}
+f_relay() { # a decision answered mid-route goes to the asking stage, which appends it to grill.md on its own branch
+  local O=$1 r=0 v
+  sec "$O/SKILL.md" '## While stages run' | tr '\n' ' ' | grep -qF 'appends it to `grill.md` on its own branch' \
+    || { echo "  While stages run"; r=1; }
+  for v in '## Spec + tickets' '## Implement' '## Fix round'; do
+    sec "$O/briefs.md" "$v" | grep -qF 'a decision the orchestrator relays from the person' || { echo "  briefs.md $v"; r=1; }
+  done
+  return $r
+}
+f_m3 "$O"; check "F4 AC-M3 text: no write to <NNN>-grill once spec starts, and the lows-round line goes in the route line on every route" $?
+fx "F4a AC-M3 fails on 7058e02's lows-round line (commit it on <NNN>-grill)" f_m3 SKILL.md '## Fix rounds' '- **Record the lows round.**' <<'EOF'
+- **Record the lows round.** When you start it, write `lows round: <branch> at <sha>` as a line in the feature folder's `grill.md` and commit it on `<NNN>-grill` (your own one-line edit), or, for a route with no feature folder, in the route line you show the person. Check that record before you start a lows round, so a resumed orchestrator never runs a second one.
+EOF
+fx "F4b AC-M3 fails on 7058e02's 'What you do yourself' (records on <NNN>-grill with no end)" f_m3 SKILL.md '## What you do yourself' 'You grill,' <<'EOF'
+You grill, answer questions, read, and make one-line edits to your own records only: the INDEX line, the feature folder's `grill.md`, and the lows-round line. Those exist only where the route has them, and you commit them on the `<NNN>-grill` branch: the Grill makes the feature folder and its INDEX line, so a chore or bug route has no feature folder and no INDEX line of yours, and its lows-round line goes in the route line (see Fix rounds). Never commit on the base branch, and never reset or rewrite it. You also merge a route's PRs once they pass the merge gate and CI (see Merging and branches), and after tidy's PR merges you run the `tidy.sh branch` prune (see Tidy). Feature code is never yours: source, tests, and feature docs a stage owns (`spec.md`, `tickets/`). The person's task always goes through its route's stages, however small, even a one-line change, unless they say "do it here" or the project's `CLAUDE.md` sets `orchestrator: off` (Guard item 3).
+EOF
+fx "F4c AC-M3 fails when the lows-round bullet adds a second place to write the line" f_m3 SKILL.md '## Fix rounds' '- **Record the lows round.**' <<'EOF'
+- **Record the lows round.** When you start it, write `lows round: <branch> at <sha>` in the route line you show the person, on every route, feature included: never in `grill.md` or on `<NNN>-grill`. On a feature route also append it to `grill.md` on `<NNN>-grill`. Check that record before you start a lows round, so a resumed orchestrator never runs a second one.
+EOF
+f_grill "$O"; check "F5 Grill step 1 cuts <NNN>-grill in the orchestrator's own worktree, and every harness names its path" $?
+fx "F5a the Grill check fails on 7058e02's Grill step 1 (no path, no exclude step)" f_grill SKILL.md '## Grill' '1. ' <<'EOF'
+1. Cut the branch `<NNN>-grill` from the base branch in a worktree of its own (`git worktree add -b <NNN>-grill <path> <base>`), never on the base checkout. There, create the feature folder `docs/work/<NNN-slug>/` and add its INDEX line. These are your own one-line edits. Commit them, and each later change to `grill.md` and the visuals, on `<NNN>-grill`. The spec stage starts from that branch; each later stage chains from the one before it.
+EOF
+f_relay "$O"; check "F6 a mid-route decision is relayed to the asking stage, which appends it to grill.md on its own branch" $?
+
 echo; echo "$passes passed, $fails failed"
 [ $fails = 0 ]
