@@ -3,7 +3,7 @@
 Terms used across ai-workflow. Use these words in specs, tickets, rules and PRs.
 
 **Orchestrator**
-The default role of every top-level session (unless its first message is a stage brief, or the project sets `orchestrator: off`). Only a top-level session orchestrates. It grills, answers, reads and makes one-line edits to its own records itself (the INDEX line, `grill.md`), routes each task by type, dispatches every pipeline stage to a stage session however small the task, and relays stage sessions' questions. It never writes feature code.
+The default role of every top-level session (unless its first message is a stage brief, or the project sets `orchestrator: off`). Only a top-level session orchestrates. It grills, answers, reads and makes one-line edits to its own records itself (the INDEX line, `grill.md`, the lows-round line), routes each task by type, dispatches every pipeline stage to a stage session however small the task, and relays stage sessions' questions. It commits the grill records on `<NNN>-grill`, in its own worktree, only until the spec stage starts; after that it never writes to that branch, and the lows-round line goes in the route line on every route. It never writes feature code.
 _Avoid_: main session, coordinator.
 
 **Top-level session**
@@ -39,7 +39,11 @@ A fresh session (desktop `start_session`, an `Agent` subagent in a plain termina
 _Avoid_: worker, child session.
 
 **Pipeline**
-The ordered stages a task runs through. A feature runs grill → spec + tickets → implement → verify → PR → merge (auto) → tidy → tidy PR → merge (auto) → prune. Bugs and chores run shorter routes; a chore with no verify shows plain `merge`, which the person does.
+The ordered stages a task runs through. A feature runs grill → spec + tickets → docs PR → merge (auto) → prune → implement → verify → PR → merge (auto) → tidy → tidy PR → merge (auto) → prune, with one implement-to-prune run per ticket. Bugs and chores run shorter routes; a chore with no verify shows plain `merge`, which the person does.
+
+**Docs PR**
+The PR that lands a feature's folder (`grill.md`, `spec.md`, `tickets/`, visuals) and its INDEX line on the base before any implement stage starts. The PR stage opens it from the spec branch. It has no verify: the orchestrator's recheck of the spec stage's report at the PR's head is its merge gate, and it merges like the route's own merge. No tidy follows it; the orchestrator prunes `<NNN>-grill`, the spec branch and its own branch, then starts the first implement. Chore and bug routes have none.
+_Avoid_: spec PR, docs-only PR.
 
 **Route**
 Which stages a task runs, picked by its type: feature, bug or chore.

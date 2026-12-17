@@ -1,8 +1,8 @@
 # 03 README, GLOSSARY and the ADR draft describe the docs-PR flow
 
-**Status:** open
+**Status:** in review
 
-**Blocked by:** 02 (its files don't overlap 01 or 02; it waits so its wording matches what landed).
+**Blocked by:** 02, merged in PR #19 (its files don't overlap 01 or 02; it waits so its wording matches what landed).
 
 **Spec:** `../spec.md` decisions 1–10; "What changes, by file" (README, GLOSSARY, ADR draft).
 
@@ -20,15 +20,15 @@
 
 ## Boxes
 
-- [ ] Every route line in `README.md` and `GLOSSARY.md` reads `grill → spec + tickets → docs PR → merge (auto) → prune
+- [x] Every route line in `README.md` and `GLOSSARY.md` reads `grill → spec + tickets → docs PR → merge (auto) → prune
   → implement → …` for a feature; the chore and bug lines are unchanged.
-- [ ] **Orchestrator** says the grill records go on `<NNN>-grill` in its own worktree until the spec stage starts, and
+- [x] **Orchestrator** says the grill records go on `<NNN>-grill` in its own worktree until the spec stage starts, and
   the lows-round line goes in the route line. `README.md`'s orchestrator paragraph says the same.
-- [ ] `README.md` step 5 and the "Stage sessions" paragraph say the docs PR merges before implement and is followed by
+- [x] `README.md` step 5 and the "Stage sessions" paragraph say the docs PR merges before implement and is followed by
   the prune, not tidy; tidy still follows each ticket's PR.
-- [ ] **Docs PR** defines the PR that lands a feature's folder and INDEX line on the base before implement, opened by
+- [x] **Docs PR** defines the PR that lands a feature's folder and INDEX line on the base before implement, opened by
   the PR stage, merged on the orchestrator's recheck, with no verify and no tidy.
-- [ ] The ADR draft states the decision, the rejected branch chain and docs outside git, the four 006 mediums as the
+- [x] The ADR draft states the decision, the rejected branch chain and docs outside git, the four 006 mediums as the
   reason, that it amends ADR 0020 and supersedes ADR 0009's lows-round record; it ends with a source line naming
   `grill.md` decisions 1–10.
-- [ ] `tests/harness/check.sh` D1 still passes (no denied skill named), and every suite passes.
+- [x] `tests/harness/check.sh` D1 still passes (no denied skill named), and every suite passes.
