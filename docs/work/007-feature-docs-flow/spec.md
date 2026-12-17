@@ -35,7 +35,7 @@ Numbered as in `grill.md`.
    *Why:* it is the only option that keeps all four constraints (visual `visuals/q1.html`). The branch chain broke all
    four. Docs outside git are never versioned, can't be reviewed, and tidy can't promote them.
 2. **The orchestrator commits the grill on its own `<NNN>-grill` branch, in its own worktree.** It runs
-   `git worktree add -b <NNN>-grill <path> <base>` and writes the feature folder, `grill.md`, the grill visuals and
+   `git worktree add -b <NNN>-grill "<repo root>/.ai-workflow-worktrees/<NNN>-grill" "<base>"` and writes the feature folder, `grill.md`, the grill visuals and
    the INDEX line there, committing as decisions land. The base checkout is never switched or dirtied. The spec +
    tickets stage starts from `refs/heads/<NNN>-grill`, and the docs PR carries the grill commits. Once the spec stage
    starts, the orchestrator never writes to `<NNN>-grill` again, so the prune after the docs PR merges may delete it.
@@ -89,7 +89,9 @@ Numbered as in `grill.md`.
   - A stage that receives a relayed decision appends it to `grill.md` on its own branch (decision 4).
 - `skills/orchestrate/harness/claude-code.md`: the `source_branch` row (spec + tickets: `<NNN>-grill`; docs PR: the
   spec branch; implement, repro + fix, tidy: the base branch) and the grill worktree's path,
-  `<repo root>/.ai-workflow-worktrees/<NNN>-grill`, with the `.git/info/exclude` step (G1).
+  `<repo root>/.ai-workflow-worktrees/<NNN>-grill`, with the `.git/info/exclude` step (G1); the "PR stage opens its PR
+  from … the last code stage's tip" line and the PR-stage and Refused start lines that say tidy follows the merge, so
+  the docs PR gets the prune and the first implement dispatch instead.
 - `skills/orchestrate/harness/codex.md`, `cursor.md`, `antigravity.md`: the `git worktree add … <start branch>` step
   names spec + tickets' start branch `<NNN>-grill` and states chore, bug, implement and tidy start from the base; the
   grill worktree's path, `<repo root>/.ai-workflow-worktrees/<NNN>-grill` (G1); Auto-advance's "After you merge a PR, start tidy" excludes the docs PR.
@@ -97,7 +99,8 @@ Numbered as in `grill.md`.
 - `tests/skills/check.sh`, `tests/harness/check.sh`, `tests/tidy/check.sh` and goldens: the checks below;
   `tests/harness/claude-code-dispatch-table.golden` regenerated for the changed `source_branch` row, and
   `claude-code-pr-variant.golden` if the PR variant's text changes.
-- `README.md` (route lines at about lines 133 and 385, the orchestrator paragraph at 389), `GLOSSARY.md`
+- `README.md` (route lines at about lines 133 and 385, the merge step at 137, the orchestrator paragraph at 389, the
+  stage-sessions paragraph's merge, tidy and prune at 391), `GLOSSARY.md`
   (**Orchestrator**, the pipeline line at 42, a **Docs PR** term), and an ADR draft in this folder for tidy to
   promote: it amends ADR 0020 (a stage, not only the orchestrator, now appends to `grill.md`).
 - `rules/core.md` and `setup-machine/core-rules.md` do not change (G3).
