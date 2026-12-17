@@ -524,5 +524,82 @@ tidy stack 10
 check "R2 removed once the rewrite can succeed" has '^DELETED	claim	- t-10 · ../old'
 unset TIDY_DOCKER
 
+echo "-- D: the docs PR lands the feature folder on the base before implement (007 ticket 02)"
+# A repo with base develop. The orchestrator cuts 007-grill in its own worktree under .ai-workflow-worktrees and commits
+# grill.md and the INDEX line there; the spec stage's 007-spec starts at 007-grill and adds spec.md and two tickets;
+# the PR stage's 007-docs-pr starts at 007-spec and is pushed. The docs PR is squash-merged into develop.
+# Sets DOCS_HEAD. Leaves the cwd in the repo, on develop. tidy.sh is driven, never changed.
+F=docs/work/007-x
+mkdocs() {
+	W=$ROOT/$1
+	mkdir -p "$W"
+	git init -q --bare -b develop "$W/remote.git"
+	git clone -q "$W/remote.git" "$W/repo" 2>/dev/null
+	cd "$W/repo" || exit 1
+	mkdir -p docs/work; echo '# INDEX' > docs/work/INDEX.md; git add .; git commit -q -m init; git push -q origin develop
+	git remote set-head origin develop >/dev/null
+	echo '/.ai-workflow-worktrees/' >> .git/info/exclude
+	G=$W/repo/.ai-workflow-worktrees/007-grill
+	git worktree add -q -b 007-grill "$G" develop
+	mkdir -p "$G/$F"; echo '- 007 x' >> "$G/docs/work/INDEX.md"; echo 'decision 1' > "$G/$F/grill.md"
+	git -C "$G" add .; git -C "$G" commit -q -m 'grill: folder and INDEX line'
+	echo 'decision 2' >> "$G/$F/grill.md"; git -C "$G" commit -q -am 'grill: decision 2'
+	git switch -q -c 007-spec 007-grill; mkdir -p "$F/tickets"; echo spec > "$F/spec.md"
+	for n in 01 02; do printf '# %s\n\n**Status:** open\n' "$n" > "$F/tickets/$n.md"; done
+	git add .; git commit -q -m 'spec and tickets'
+	git switch -q -c 007-docs-pr 007-spec; git push -q origin 007-docs-pr
+	DOCS_HEAD=$(git rev-parse 007-docs-pr)
+	git switch -q develop; git merge -q --squash 007-docs-pr >/dev/null; git commit -q -m 'docs PR (squash)'; git push -q origin develop
+}
+# ticket NN BASE: cut 007-tNN from BASE, mark its ticket file's status line and add its own code file, push it.
+ticket() {
+	git switch -q -c "007-t$1" "$2"
+	sed 's/^\*\*Status:\*\* open$/**Status:** done/' "$F/tickets/$1.md" > t.tmp && mv t.tmp "$F/tickets/$1.md"
+	echo "code $1" > "code$1.txt"; git add .; git commit -q -m "t$1"; git push -q origin "007-t$1"
+}
+squash() { # squash-merge branch $1 into develop; fails on a conflict
+	git switch -q develop
+	if git merge -q --squash "$1" >/dev/null 2>&1; then git commit -q -m "squash $1"; git push -q origin develop
+	else git merge --abort 2>/dev/null; git reset -q --hard HEAD; return 1; fi
+}
+
+mkdocs d1
+check "D0 the docs PR put the feature folder and INDEX line on develop" eval 'git cat-file -e origin/develop:$F/grill.md && git cat-file -e origin/develop:$F/tickets/02.md && git show origin/develop:docs/work/INDEX.md | grep -q "007 x"'
+tidy branch --base develop --pr-head "$DOCS_HEAD" 007-grill
+check "D1 AC-M3: the prune after the docs PR deletes 007-grill" has '^DELETED	branch	007-grill	MERGED-BY-PR: '
+check "D1 AC-M3: and the orchestrator's grill worktree" has "^DELETED	worktree	$G	"
+check "D1 007-grill and its worktree are gone" eval '! local_has 007-grill && test ! -e "$G"'
+tidy branch --base develop --pr-head "$DOCS_HEAD" 007-spec
+check "D1 the spec branch is deleted too" has '^DELETED	branch	007-spec	MERGED-BY-PR: '
+tidy branch --base develop --pr-head "$DOCS_HEAD" 007-docs-pr
+check "D1 the docs-PR stage's branch is deleted, here and on the remote" eval 'has "^DELETED	branch	007-docs-pr	" && has "^DELETED	remote-branch	origin/007-docs-pr	" && ! remote_has 007-docs-pr'
+ticket 01 develop; squash 007-t01; T1=$(git rev-parse 007-t01)
+tidy branch --base develop --pr-head "$T1" 007-t01
+check "D1 AC-M3: a later ticket's partial tidy, whose list does not name 007-grill, deletes its own branch" has '^DELETED	branch	007-t01	'
+check "D1 AC-M3: and no branch the orchestrator writes to is left or touched" eval 'lacks 007-grill && test -z "$(git for-each-ref refs/heads/007-grill refs/heads/007-spec refs/heads/007-docs-pr)"'
+
+mkdocs d1b
+git -C "$G" commit -q --allow-empty -m 'grill: written after the spec stage started'
+tidy branch --base develop --pr-head "$DOCS_HEAD" 007-grill
+check "D1b contrast: a 007-grill commit past the docs PR head is HELD, never deleted" eval 'has "^HELD	branch	007-grill	" && lacks "^DELETED" && local_has 007-grill'
+
+mkdocs d2
+ticket 01 develop; git switch -q develop; ticket 02 develop
+check "D2 AC-M4: ticket 01, cut from the base after the docs PR, squash-merges cleanly" squash 007-t01
+check "D2 AC-M4: ticket 02, cut from the same base, squash-merges after it with no conflict" squash 007-t02
+check "D2 both tickets' status lines and code files are on develop" eval 'git grep -q "Status:\*\* done" develop -- $F/tickets/01.md && git grep -q "Status:\*\* done" develop -- $F/tickets/02.md && git cat-file -e develop:code01.txt && git cat-file -e develop:code02.txt'
+
+# The 006 chain, as the contrast: no docs PR; the folder rides on the ticket branches (grill -> spec -> t01 -> t02).
+W=$ROOT/d2c; mkdir -p "$W"
+git init -q --bare -b develop "$W/remote.git"; git clone -q "$W/remote.git" "$W/repo" 2>/dev/null; cd "$W/repo" || exit 1
+mkdir -p docs/work; echo '# INDEX' > docs/work/INDEX.md; git add .; git commit -q -m init; git push -q origin develop
+git switch -q -c 007-grill; mkdir -p "$F"; echo '- 007 x' >> docs/work/INDEX.md; echo 'decision 1' > "$F/grill.md"; git add .; git commit -q -m grill
+git switch -q -c 007-spec; mkdir -p "$F/tickets"; echo spec > "$F/spec.md"
+for n in 01 02; do printf '# %s\n\n**Status:** open\n' "$n" > "$F/tickets/$n.md"; done; git add .; git commit -q -m spec
+ticket 01 007-spec; ticket 02 007-t01
+check "D2c contrast: in the chain, ticket 01 (carrying the folder) squash-merges" squash 007-t01
+git switch -q develop; OUT=$(git merge --squash 007-t02 2>&1); git merge --abort 2>/dev/null; git reset -q --hard HEAD
+check "D2c contrast: in the chain, ticket 02 then hits an add/add conflict in the feature folder" has "^CONFLICT \(add/add\): .* $F/tickets/02.md"
+
 rm -rf "$ROOT"
 if [ "$fails" = 0 ]; then echo "all checks passed"; else echo "$fails check(s) failed"; exit 1; fi
