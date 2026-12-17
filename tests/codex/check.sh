@@ -355,6 +355,97 @@ ok=1; [ $rc = 1 ] && no_traceback "$C/out" && grep -q '^codex_setup: `codex plug
   && ! adds > /dev/null && ok=0
 check "E4 a marketplace list of an unknown shape exits 1 instead of guessing" $ok
 
+# T. harness/codex.md names subagents the way spawn_agent accepts. Codex 0.177.4 refuses a task_name with anything but
+# lowercase letters, digits and underscores ("agent_name must use only lowercase letters, digits, and underscores").
+HF=$SRC/skills/orchestrate/harness/codex.md
+fill() { sed -e 's/<NNN>/006/g' -e 's/<stage>/verify/g' -e 's/<ticket>/02/g'; }
+names=$( { grep '^| `task_name` |' "$HF" | cut -d'|' -f3 | grep -o '`[^`]*`' | tr -d '`'
+           grep -o '`/root/[^`]*`' "$HF" | tr -d '`' | sed 's|^/root/||'; } | fill)
+ok=1; [ -n "$names" ] && [ "$(printf '%s\n' "$names" | wc -l | tr -d ' ')" -ge 3 ] \
+  && ! printf '%s\n' "$names" | grep -qv '^[a-z0-9_][a-z0-9_]*$' && ok=0
+check "T1 every task_name harness/codex.md prescribes or shows uses only a-z, 0-9 and _ ($(printf '%s' "$names" | tr '\n' ' '))" $ok
+
+# A stage's question must reach the orchestrator as its final answer. On Codex 0.177.4 a verify subagent with a wrong start
+# ref sent its question with send_message mid-turn instead: wait_agent returned, the parent paraphrased it without the
+# options, and the subagent's turn was aborted (006 evidence/C7.md). Both asking blocks must rule send_message out.
+block() { awk -v h="### $1" '$0 == h {f = 1; next} f && /^```text$/ {g = 1; next} g && /^```$/ {exit} g' "$HF"; }
+# A reversal ("Send it as a `send_message`") must fail too: the block names send_message once, in the ruling-out phrase.
+ok=1; for b in "Asking" "Verify asking"; do t=$(block "$b" | tr '\n' ' ' | tr -s ' ')
+  printf '%s' "$t" | grep -q 'Put it there, not in a `send_message`: a message ends the orchestrator.s wait' \
+    && [ "$(printf '%s' "$t" | grep -o 'send_message' | wc -l | tr -d ' ')" = 1 ] || { ok=1; break; }; ok=0; done
+check "T2 the Asking and Verify asking blocks say the question is the final answer, not a send_message" $ok
+
+# A stage checks its marker with "your harness CLI's plugin list" (core.md). On Codex 0.177.4 a stage subagent ran
+# `claude plugin list --json` and read the person's real Claude Code list (006 evidence/C4.md). The Headless rule block,
+# which every brief carries, must name `codex plugin list --json` for that check.
+ok=1; block "Headless rule" | tr '\n' ' ' | grep -q 'marker.*`codex plugin list --json`' && ok=0
+check "T3 the Headless rule block, in every brief, names codex plugin list --json for the marker check" $ok
+
+# Codex's workspace-write sandbox keeps every .git read-only: git worktree add and git commit fail with "Operation not
+# permitted", and apply_patch on .git/info/exclude is "rejected: writing outside of the project" (006 evidence/C4.md). Dispatch must name the --add-dir launch flag, guard on that error, and no longer
+# claim the sandbox lets a subagent write there.
+dispatch=$(awk '/^## Dispatch$/ {f = 1; next} f && /^## / {exit} f' "$HF")
+# The launch stops when git fails (outside a repo), instead of starting Codex with an empty --add-dir (006 verify, fix round).
+LAUNCH='gcd=$(git rev-parse --path-format=absolute --git-common-dir) && codex --add-dir "$gcd"'
+ok=1; printf '%s' "$dispatch" | grep -qF -- "$LAUNCH" && ! printf '%s' "$dispatch" | grep -qF -- 'codex --add-dir "$(git rev-parse' \
+  && printf '%s' "$dispatch" | grep -q 'Operation not permitted' && printf '%s' "$dispatch" | grep -q 'writing outside of the project' && printf '%s' "$dispatch" | grep -qi 'dispatch nothing' \
+  && ! printf '%s' "$dispatch" | grep -q 'where the sandbox lets the subagent write' && ok=0
+check "T4 Dispatch names the --add-dir git-common-dir launch, guards on both refusals, and drops the sandbox-write claim" $ok
+
+# A stage's question, relayed after the stage is gone. On Codex 0.177.4 an orchestrator resumed with `codex exec resume`
+# spawned a fresh stage from a shortened brief: without the Headless rule and Asking blocks the stage ran
+# `ai-workflow plugin list --json` and asked through send_message (006 evidence/C5.md). Another resumed orchestrator sent
+# followup_task without calling list_agents. The bullet must say to call list_agents, to resend the brief word for word
+# with its Rules and Asking, and which three things change.
+bullet=$(grep "^- \*\*A stage's question\.\*\*" "$HF")
+ok=1; printf '%s' "$bullet" | grep -qi 'call `list_agents`' && printf '%s' "$bullet" | grep -q 'word for word' \
+  && printf '%s' "$bullet" | grep -q 'Rules and Asking' && printf '%s' "$bullet" | grep -q 'Start ref commit becomes the stage branch.s tip' \
+  && printf '%s' "$bullet" | grep -q "note's path" && printf '%s' "$bullet" | grep -q 'verbatim' && ok=0
+check "T5 the stage's-question bullet says call list_agents, resend the brief word for word with Rules and Asking, and set Start ref to the tip" $ok
+
+# A fresh fix-round stage has the same risk: a resumed orchestrator shortened the fresh brief it sent, and the stage lost
+# its Headless rule and Asking blocks (006 evidence/C5.md, run b2). The Fix rounds bullet must say to call list_agents and
+# to send the whole fix-round brief word for word, Rules and Asking included.
+fixb=$(grep '^- \*\*Fix rounds\.\*\*' "$HF")
+ok=1; printf '%s' "$fixb" | grep -qi 'call `list_agents`' && printf '%s' "$fixb" | grep -q 'word for word' \
+  && printf '%s' "$fixb" | grep -q 'Rules and Asking' && printf '%s' "$fixb" | grep -q 'marker line' && ok=0
+check "T6 the Fix rounds bullet says call list_agents and send the whole fix-round brief word for word with the marker, Rules and Asking" $ok
+
+# The brief a stage gets. On Codex 0.177.4 an orchestrator sent an implement stage its own short brief: no Headless rule
+# block, its own Asking text and no commit step, so the stage skipped its marker check and left its edit uncommitted
+# (006 evidence/C8.md, run 2). The spawn_agent message row must say the brief is built from briefs.md word for word.
+msgrow=$(grep '^| `message` |' "$HF")
+ok=1; printf '%s' "$msgrow" | grep -q 'briefs.md' && printf '%s' "$msgrow" | grep -q 'word for word' \
+  && printf '%s' "$msgrow" | grep -q 'Headless rule' && printf '%s' "$msgrow" | grep -qi 'never .*shorter' && ok=0
+check "T7 the spawn_agent message row says the brief is briefs.md word for word, Headless rule and Asking pasted whole, never shorter" $ok
+
+# On Codex 0.177.4 `codex plugin list --json` gives a local plugin's source.path, the marketplace checkout, and an
+# orchestrator ran model_setting.py and codex_setup.py from there instead of the installed copy (006 evidence/C8.md).
+listing=$(grep '^- Plugin listing:' "$HF")
+ok=1; ! printf '%s' "$listing" | grep -q 'It gives no folder' && printf '%s' "$listing" | grep -q '`source.path`' \
+  && printf '%s' "$listing" | grep -q 'never run the plugin.s scripts or read its skills from there, only from `<plugin folder>`' && ok=0
+check "T8 the plugin listing line names source.path and says never to run the plugin from it" $ok
+
+# On Codex 0.177.4 the orchestrator named each stage's model only just before that stage's spawn_agent, though the guard
+# said "tell the person once" (006 evidence/C8.md, runs 3 and 4). The guard must say: before the first spawn_agent, resolve
+# every stage on the route and send one message naming each stage's model and effort.
+notice=$(grep '^- Before the first' "$HF")
+ok=1; printf '%s' "$notice" | grep -q 'first `spawn_agent`' && printf '%s' "$notice" | grep -q 'every stage on the route' \
+  && printf '%s' "$notice" | grep -q 'one message' && printf '%s' "$notice" | grep -qi 'not .*per stage\|not stage by stage' && ok=0
+check "T9 the model notice is one message before the first spawn_agent, naming every stage on the route" $ok
+
+# README "On Codex" and Dispatch launch Codex with the same command that stops outside a repo, and both say what a writable
+# .git exposes: a stage (or text injected into one) can write .git/hooks or a command-running git config such as
+# core.hooksPath or core.fsmonitor, which then runs outside the sandbox on your next git command. Both give the check.
+RM=$HERE/../../README.md
+oncodex=$(awk '/^## On Codex$/ {f = 1; next} f && /^## / {exit} f' "$RM")
+ok=0; for t in "$dispatch" "$oncodex"; do
+  printf '%s' "$t" | grep -qF -- "$LAUNCH" && ! printf '%s' "$t" | grep -qF -- 'codex --add-dir "$(git rev-parse' \
+    && printf '%s' "$t" | grep -q 'core.hooksPath' && printf '%s' "$t" | grep -q 'core.fsmonitor' && printf '%s' "$t" | grep -q 'outside the sandbox' \
+    && printf '%s' "$t" | grep -qF 'git config --local --list' && printf '%s' "$t" | grep -qF 'ls .git/hooks' || ok=1
+done
+check "T10 README On Codex and Dispatch launch with the stop-on-git-failure command and warn about hooks and command-running config" $ok
+
 rm -rf "$ROOT"
 echo "$passes passed, $fails failed"
 [ $fails = 0 ]

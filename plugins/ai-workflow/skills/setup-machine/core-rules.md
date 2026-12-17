@@ -1,4 +1,4 @@
-<!-- ai-workflow:core-rules-copy v0.12.8: generated from rules/core.md by .github/scripts/sync-core-rules.sh. Edit rules/core.md, then run that script. -->
+<!-- ai-workflow:core-rules-copy v0.12.9: generated from rules/core.md by .github/scripts/sync-core-rules.sh. Edit rules/core.md, then run that script. -->
 # ai-workflow core rules
 
 ## Secrets
@@ -37,8 +37,8 @@ orchestrator one question with both versions, as your brief's Asking section say
 skill (or `orchestrate`) before acting on a feature, bug or chore, unless the user says "do it here" or the
 project's CLAUDE.md sets "orchestrator: off". A session started by another session, with no stage marker,
 never orchestrates: asked to act on a feature, bug or chore, it tells its starter that only a
-top-level session orchestrates, and stops. The orchestrator grills, answers, reads and makes one-line edits itself. Every pipeline stage
-runs in the harness's fresh session or subagent, as the orchestrate skill's harness file says, on the model and effort the
+top-level session orchestrates, and stops. The orchestrator grills, answers, reads and makes one-line edits to its own records. Every task, however small, runs as stages
+in the harness's fresh session or subagent, as the orchestrate skill's harness file says, on the model and effort the
 model setting names for that stage. A dispatched session never asks the user directly: it asks the
 orchestrator, as its brief's Asking section says. Before using a shared stack (database, containers, shared ports), load
 the shared-stack skill; never start a second copy of it.

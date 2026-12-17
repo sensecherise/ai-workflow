@@ -214,7 +214,7 @@ Each harness reads only its own manifest. If one lags, that harness reports the 
 
 ## On Codex
 
-ai-workflow also runs on the Codex CLI (tested on 0.156.1). There the orchestrator dispatches each stage as a Codex subagent, and the stages run one at a time in a worktree the orchestrator makes under `.ai-workflow-worktrees/`. What is not yet confirmed on Codex, and what to check, is in [ADR 0008](docs/adr/0008-subagent-per-stage-reduced-form.md#open-live-checks) (the full record is `docs/work/004-multi-harness/checks-codex.md` in the pre-public history at `b73c6f4`, not in this repo).
+ai-workflow also runs on the Codex CLI (tested on 0.177.4). There the orchestrator dispatches each stage as a Codex subagent, and the stages run one at a time in a worktree the orchestrator makes under `.ai-workflow-worktrees/`. All eight Codex live checks have run, with a one-line chore end to end among them: each passed, one only with `.git` made writable (see below). The results, and what is still open, are in [ADR 0008](docs/adr/0008-subagent-per-stage-reduced-form.md#open-live-checks) (the facts first read from Codex's code are `docs/work/004-multi-harness/checks-codex.md` in the pre-public history at `b73c6f4`, not in this repo).
 
 **Install.** In a terminal:
 
@@ -232,13 +232,24 @@ Codex plugins can't install their own dependencies. Setup installs them in the n
 
 Then start a new Codex session. Set up each project as in step 5, and start tasks as in step 6.
 
+**Start Codex with `.git` writable.** Codex's `workspace-write` sandbox keeps `.git` read-only, so under it no stage can make a worktree or commit (checked on Codex 0.177.4). Start Codex in the project with:
+
+```sh
+gcd=$(git rev-parse --path-format=absolute --git-common-dir) && codex --add-dir "$gcd"
+```
+
+The `&&` stops it when the folder is not a git repo.
+
+This makes all of `.git` writable to the session, hooks and config included, which is what Codex's read-only `.git` is there to stop. A stage, or text injected into one through a file, page or tool output it reads, could then write `.git/hooks/*` or a git config that runs a command, such as `core.hooksPath` or `core.fsmonitor`. That code runs outside the sandbox the next time you or a tool run git in this repo. After the session, check with `git config --local --list` and `ls .git/hooks`, and remove anything you did not put there. If you start Codex without it, the orchestrator dispatches nothing and tells you this command.
+
 **Update.** `codex plugin marketplace upgrade ai-workflow`, then `codex plugin add ai-workflow@ai-workflow`, then run `ai-workflow:setup-machine` again so the rules block in `AGENTS.md` matches the new version. Until you do, the orchestrator refuses to dispatch and says so.
 
 **Differences from Claude Code.**
 
 - A stage can't message the orchestrator and wait. When it needs an answer, it commits its work, writes a note in the feature folder and ends with the question. The orchestrator asks you and continues the stage.
-- Codex has not yet been shown to run a subagent on the model and effort it was given. The orchestrator tells you once per feature what each stage asked for.
+- Each stage runs on the model and effort it was given (checked on Codex 0.177.4). Codex can't report them back, so before the first stage starts the orchestrator sends you one message naming each stage's model and effort (checked on Codex 0.177.4).
 - There is no pstack role file on Codex. Each brief names the model and effort for the subagents a stage starts.
+- A stage's commits need `.git` writable: see "Start Codex with `.git` writable" above.
 
 ## On Cursor
 
@@ -375,7 +386,7 @@ The orchestrator reads `docs/work/INDEX.md`, picks a route from the kind of task
 | Bug | repro + fix → verify → PR → merge (auto) → tidy |
 | Chore | implement → PR → merge → tidy |
 
-Verify grades each finding high, medium or low. High and medium findings always get a fix round and block the PR stage. Lows get at most one fix round per change; any left after it go into the PR's Merge Danger as known follow-ups. Ask for strict verify, or let the orchestrator name it for a security-sensitive change, and every finding blocks (ADR 0009). The orchestrator grills you itself, one question at a time, each with a comparison diagram. It answers questions, reads code and makes one-line edits (an INDEX line, `grill.md`) itself. It never writes feature code.
+Verify grades each finding high, medium or low. High and medium findings always get a fix round and block the PR stage. Lows get at most one fix round per change; any left after it go into the PR's Merge Danger as known follow-ups. Ask for strict verify, or let the orchestrator name it for a security-sensitive change, and every finding blocks (ADR 0009). The orchestrator grills you itself, one question at a time, each with a comparison diagram. It answers questions, reads code and makes one-line edits to its own records (an INDEX line, `grill.md`) itself. It never writes feature code, and it sends every task through its stages, however small, unless you say "do it here".
 
 **Stage sessions.** Every other stage runs in a fresh session on the model and effort your model setting names for that stage, code stages in their own git worktree. In the desktop app these are real sessions you can open from the sidebar to watch or steer. In a plain terminal they are `Agent` subagents with the same pins. A stage session never asks you directly: its question goes to the orchestrator, which asks you and relays your answer. You answer and approve. The orchestrator merges a PR itself once verify passed its merge gate and the PR's CI is green (`merge (auto)`); a chore with no verify, "I'll merge" or `merge: person` leaves the merge to you. After the merge, the orchestrator's or yours, it dispatches tidy, which promotes lasting decisions to `docs/adr/` and `GLOSSARY.md`, deletes the feature folder, and prunes merged worktrees and branches. A stage can't delete its own worktree, so after tidy's PR merges the orchestrator runs the same `tidy.sh` checks on every branch it dispatched for the feature, tidy's, its PR stage's and any later stage's included, and removes the ones left.
 

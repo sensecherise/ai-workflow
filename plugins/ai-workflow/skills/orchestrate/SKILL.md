@@ -22,7 +22,7 @@ Otherwise you are the orchestrator of a top-level session. Follow the rest of th
 
 ## What you do yourself
 
-You grill, answer questions, read, and make one-line config edits (such as an INDEX line or a feature folder's `grill.md`). You also merge a route's PRs once they pass the merge gate and CI (see Merging and branches), and after tidy's PR merges you run the `tidy.sh branch` prune (see Tidy). Feature code is never yours: source, tests, and feature docs a stage owns (`spec.md`, `tickets/`). Anything bigger than one line goes to a stage session.
+You grill, answer questions, read, and make one-line edits to your own records only: the INDEX line, the feature folder's `grill.md`, and the lows-round line. Those exist only where the route has them: the Grill makes the feature folder and its INDEX line, so a chore or bug route has no feature folder and no INDEX line of yours, and its lows-round line goes in the route line (see Fix rounds). Never reset or rewrite the base branch. You also merge a route's PRs once they pass the merge gate and CI (see Merging and branches), and after tidy's PR merges you run the `tidy.sh branch` prune (see Tidy). Feature code is never yours: source, tests, and feature docs a stage owns (`spec.md`, `tickets/`). The person's task always goes through its route's stages, however small, even a one-line change, unless they say "do it here" or the project's `CLAUDE.md` sets `orchestrator: off` (Guard item 3).
 
 ## Before routing
 
@@ -58,6 +58,7 @@ Decide whether verify runs strict (see Fix rounds). It does when the person asks
 | Bug | repro + fix | stage session | the repro and fix steps in its brief | yes |
 | Bug | verify, fix round, PR, merge, tidy | as for a feature | as for a feature | as for a feature |
 | Chore | implement | stage session | the implement steps in its brief, or plain edits | yes |
+| Chore | verify, fix round (only when the route line adds verify) | stage session | as for a feature | as for a feature |
 | Chore | PR, merge, tidy | as for a feature, except that merge is plain `merge` (the person merges) unless the route line adds verify | as for a feature | as for a feature |
 
 Run implement sessions in parallel only when their tickets touch disjoint files. Otherwise run them in ticket order. A fix round runs only when verify reports findings that the severity bar sends to one (see Fix rounds).
@@ -199,6 +200,6 @@ A stage can't delete the worktree it runs in, and tidy never lists its own branc
 
 1. Find the ai-workflow plugin folder as your harness file says. The script is `<that folder>/skills/tidy/scripts/tidy.sh`.
 2. List the targets yourself: every branch you dispatched for this feature, the tidy branch, the PR stage branch that opened tidy's PR and any later stage's branch included. Build it from your own dispatches, never from a report. A branch tidy already removed prints `ABSENT`.
-3. From the top level of your own top-level checkout, for each branch run `bash <tidy.sh> branch --base <base> --dry-run <branch>`, then the same without `--dry-run`. Pass `--pr-head <head sha>` only when the host says MERGED and gave that head sha (a squash merge), from `gh pr view <url> --json state,headRefOid` or `az repos pr show --id <n>` (`lastMergeSourceCommit`).
+3. From the top level of your own top-level checkout, for each branch run `bash <tidy.sh> branch --base <base> --dry-run <branch>`, then the same without `--dry-run`. Pass `--pr-head <head sha>` only when the host says MERGED and gave that head sha (a squash merge), from `gh pr view <url> --json state,headRefOid` or `az repos pr show --id <n>` (`lastMergeSourceCommit`). It proves a tip that is an ancestor of, or equals, that PR head, so the tidy branch below a PR stage commit is proven too. If that sha is not in the local repo, a branch the base does not prove is held with `--pr-head <P> is not in the local repo`: the person fetches it and you run again. A sha that is not a commit (a tag, tree or blob) holds the same way with `--pr-head <P> is not a commit (<type>)`.
 4. Report every line to the person verbatim.
-5. A HELD line stops that target. Tell the person what holds it and leave it in place. Never work around it with `git worktree remove --force`, `rm -rf` or `git branch -D`. Known limit: after a squash merge where the PR stage added a commit on top of tidy, the tidy branch stays HELD even with `--pr-head`. That HELD is expected; the person decides. A stage session that is still open holds its worktree too (`a running process works in it`): tell the person to close or archive that session, then run the prune again.
+5. A HELD line stops that target. Tell the person what holds it and leave it in place. Never work around it with `git worktree remove --force`, `rm -rf` or `git branch -D`. A stage session that is still open holds its worktree too (`a running process works in it`): tell the person to close or archive that session, then run the prune again.
