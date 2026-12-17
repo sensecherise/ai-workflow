@@ -1,6 +1,8 @@
 # 01 The grill commits on `<NNN>-grill`, and spec starts there
 
-**Status:** open
+**Status:** merged ([PR #16](https://github.com/sensecherise/ai-workflow/pull/16), bc14b17). Decisions promoted: none
+yet. Its decisions (2, 4, 5, 7, 9) stay in `../grill.md` and `../spec.md`, because open ticket 03 rewrites
+**Orchestrator** in `GLOSSARY.md` and drafts the ADR on decisions 1–10 (amending ADR 0020). The full tidy promotes them.
 
 **Blocked by:** none.
 
