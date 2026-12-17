@@ -1,6 +1,6 @@
 # 02 The docs PR lands the feature folder on the base before implement
 
-**Status:** open
+**Status:** in review (PR #19)
 
 **Blocked by:** 01, merged in PR #16 (same files: `SKILL.md`, `briefs.md`, the harness files, `tests/skills/check.sh`, the dispatch-table
 golden).
@@ -40,32 +40,32 @@ lives only in the PR section.
 
 ## Boxes
 
-- [ ] The feature route line and route table read `grill → spec + tickets → docs PR → merge (auto) → prune →
+- [x] The feature route line and route table read `grill → spec + tickets → docs PR → merge (auto) → prune →
   implement → …`, with `merge` in place of `merge (auto)` under the same rules as the route's own merge. Auto-advance's
   chain names the same steps.
-- [ ] Merge the PR / Tidy: the docs PR has no verify; the orchestrator's recheck of the spec stage's report at the PR's
+- [x] Merge the PR / Tidy: the docs PR has no verify; the orchestrator's recheck of the spec stage's report at the PR's
   head stands in for the merge gate, as for tidy's PR. The rest of Merge the PR applies. No tidy stage runs for it.
-- [ ] "Prune after the docs PR merges" runs the steps of "Prune after the tidy PR merges" on `<NNN>-grill`, the spec
+- [x] "Prune after the docs PR merges" runs the steps of "Prune after the tidy PR merges" on `<NNN>-grill`, the spec
   branch and the docs-PR stage's branch, then the first implement stage is dispatched.
-- [ ] The PR variant has a docs-PR case: task names the feature folder and the INDEX line instead of a ticket, start
+- [x] The PR variant has a docs-PR case: task names the feature folder and the INDEX line instead of a ticket, start
   ref the spec branch, no known-lows line. No line merges other ticket branches or `refs/heads/<NNN>-grill` into the PR
   branch. The PR stage opens the docs PR; the spec stage does not. `harness/claude-code.md`'s `source_branch` row and
   step 2 of `codex.md`, `cursor.md` and `antigravity.md` give the docs-PR stage the spec branch.
-- [ ] `pr-flow` Size reads one ticket, one chore or one feature's docs per PR.
-- [ ] Implement order: a ticket blocked by another starts only after its blocker's PR has merged; unblocked tickets
+- [x] `pr-flow` Size reads one ticket, one chore or one feature's docs per PR.
+- [x] Implement order: a ticket blocked by another starts only after its blocker's PR has merged; unblocked tickets
   with disjoint files may run in parallel; each merged ticket gets its partial tidy, the last the full tidy.
-- [ ] AC-M2 check in `tests/skills/check.sh`, shown failing on a fixture with `5707656`'s PR start ref and passing on
+- [x] AC-M2 check in `tests/skills/check.sh`, shown failing on a fixture with `5707656`'s PR start ref and passing on
   the new text.
-- [ ] AC-M3 behaviour: a temp-repo test squash-merges `<NNN>-grill` + spec as the docs PR; `tidy.sh branch --base
+- [x] AC-M3 behaviour: a temp-repo test squash-merges `<NNN>-grill` + spec as the docs PR; `tidy.sh branch --base
   <base> --pr-head <docs PR head> <NNN>-grill` prints `DELETED`, and a later ticket's partial tidy, whose list does
   not name `<NNN>-grill`, leaves no branch the orchestrator writes to. `tidy.sh` itself is unchanged.
-- [ ] AC-M4: a temp-repo test squash-merges the docs PR, then tickets 01 and 02, each cut from the base after it and
+- [x] AC-M4: a temp-repo test squash-merges the docs PR, then tickets 01 and 02, each cut from the base after it and
   each editing its own ticket file and code file, with no conflict; the chained contrast (ticket 02 cut from ticket 01,
   folder added on ticket branches) conflicts. The text check (docs PR → merge before implement, in the route line and
   in Auto-advance's chain) fails on a fixture of the 006 route line.
-- [ ] AC-R table in the implement report: each route × stage, its start ref, and the docs it reads.
-- [ ] Merge the PR and the harness Auto-advance lines: after the docs PR merges, the orchestrator runs the prune and
+- [x] AC-R table in the implement report: each route × stage, its start ref, and the docs it reads.
+- [x] Merge the PR and the harness Auto-advance lines: after the docs PR merges, the orchestrator runs the prune and
   dispatches the first implement stage, never tidy. `harness/claude-code.md`'s PR-stage bullet and Refused start
   paragraph say the same.
-- [ ] Goldens regenerated, `ADV_ITEMS` still match (or are updated with their mutations); every suite under `tests/`
+- [x] Goldens regenerated, `ADV_ITEMS` still match (or are updated with their mutations); every suite under `tests/`
   passes, including `tests/release/check.sh` if a new suite was added.

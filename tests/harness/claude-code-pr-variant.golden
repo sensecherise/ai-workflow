@@ -4,6 +4,9 @@
 - Task: open the PR for `<branch>` (ticket `<ticket path>`) against `<base>`. Commits it carries: `<sha> <subject>`, one per line.
   - Only when verify left lows that no fix round will take: "Known lows from verify: `<finding> · <reason for low>`, one per line. List each under Merge Danger as a known follow-up." Otherwise delete this line.
 - Start ref: the last code stage's branch (the fix-round branch when a fresh fix-round session ran).
+- Docs PR, on a feature route only: the PR stage opens the docs PR; the spec + tickets stage never pushes or opens one. For it, replace the Task and Start ref lines above with these two, and delete the known-lows line:
+  - Task: open the docs PR for `<branch>` against `<base>`. It carries the feature folder `docs/work/<NNN-slug>/` (`grill.md`, `spec.md`, `tickets/`, visuals) and its INDEX line, and no code. Commits it carries: `<sha> <subject>`, one per line.
+  - Start ref: the spec branch, `refs/heads/<spec branch>` (the spec + tickets stage's branch), as it is: merge no other branch into it.
 - Rules, added. These lines replace the base line "Do not push or open a PR.":
   - Push this branch and open one PR per repo, as `pr-flow` says.
   - After opening, watch CI: on a failure, read the failing job's log, fix the cause on this branch and push again. Answer each review comment with a fix or a reply. Never weaken, skip or delete a check to make it pass, never force-push, and never merge. Or hand both to the desktop Auto-fix.

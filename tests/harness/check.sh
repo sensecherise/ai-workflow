@@ -43,12 +43,12 @@ check "B1 Claude Code base brief rebuilt from the template and harness file equa
 [ $ok = 0 ] || { cat "$TMP/cc.err" "$TMP/cc.diff"; }
 
 # The PR variant reaches the stage. Its golden is 0.9.0's plus 0.12.3's known-lows lines and 0.12.4's pr-flow-owned commit
-# and title rules and inline CI follow-up. The one wording change since 0.9.0 is dropping " with the Skill tool" from two
+# and title rules and inline CI follow-up, and 007 ticket 02's docs-PR case. The one wording change since 0.9.0 is dropping " with the Skill tool" from two
 # lines: the stage's harness decides how a skill loads (deliberate, in ticket 02's evidence, feature 001, folder in 7746c86).
 fill "$ORCH/harness/claude-code.md" PR > "$TMP/cc.pr" 2> "$TMP/cc.pr.err"; rc=$?
 sed 's/ with the Skill tool//g' "$HERE/claude-code-pr-variant.golden" | diff - "$TMP/cc.pr" > "$TMP/cc.pr.diff"; d=$?
 ok=1; [ $rc = 0 ] && [ $d = 0 ] && ok=0
-check "B4 Claude Code PR variant rebuilt from briefs.md and the harness file equals its golden (0.9.0 plus 0.12.3 known lows and 0.12.4 inline PR rules), minus 'with the Skill tool'" $ok
+check "B4 Claude Code PR variant rebuilt from briefs.md and the harness file equals its golden (0.9.0 plus 0.12.3 known lows, 0.12.4 inline PR rules and 007 docs-PR case), minus 'with the Skill tool'" $ok
 [ $ok = 0 ] || cat "$TMP/cc.pr.err" "$TMP/cc.pr.diff"
 
 # A harness block may use only the 0.9.0 base brief's placeholders and the stage-fill list in briefs.md.

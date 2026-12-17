@@ -77,7 +77,7 @@ Stamp the marker's `v<version>` with the installed version from the Version chec
 Working folder. A Task subagent shares your working folder, so a code stage cannot get its own worktree from Cursor. Make it yourself:
 
 1. Add `/.ai-workflow-worktrees/` to `.git/info/exclude` once, so the folders stay out of `git status`.
-2. `git worktree add -b <NNN>-<stage or t<ticket>> "<repo root>/.ai-workflow-worktrees/<same name>" <start branch>`. For spec + tickets, `<start branch>` is `<NNN>-grill`, the branch the Grill made. For implement (feature and chore), repro + fix and tidy, it is the base branch.
+2. `git worktree add -b <NNN>-<stage or t<ticket>> "<repo root>/.ai-workflow-worktrees/<same name>" <start branch>`. For spec + tickets, `<start branch>` is `<NNN>-grill`, the branch the Grill made. For implement (feature and chore), repro + fix and tidy, it is the base branch. For the docs PR, it is the spec branch.
 3. In the brief's Start ref section, add a line: "Your working folder is `<absolute path>`. Run every command there (`cd <path> && …` or `git -C <path> …`) and edit only files under it."
 
 The Grill's own worktree is made the same way, before the first grill question: `git worktree add -b <NNN>-grill "<repo root>/.ai-workflow-worktrees/<NNN>-grill" "<base>"`. You write and commit the grill records there, never in your own checkout.
@@ -104,7 +104,7 @@ A stage that needs an answer ends with the question as its final answer, after c
 - **Verify's question.** Verify commits nothing and writes no note. Resume it the same way, or start a fresh verify from its brief with the answer.
 - **Fix rounds.** Send the findings with `resume` to the implement stage's agent id. If that fails, start a fresh subagent from the fix-round brief in the implement stage's working folder.
 - **PR stage.** After opening, the PR stage handles CI and review comments itself, as its brief's follow-up line says. Once the merge gate and CI hold, you merge the PR yourself, as the orchestrate skill's Merge the PR says, unless the route shows plain `merge`: wait for CI once with `gh pr checks <n> --watch`, re-read the head, and merge with `--match-head-commit <V>`, the sha verify passed at. The PR stage alone fixes red CI; its push moves the head, so re-verify before merging.
-- **Auto-advance.** When a stage's final answer is a report rather than a question, recheck it and start the next stage on the route straight away, as the orchestrate skill's Auto-advance says: the person's go-ahead on the route covers it. After you merge a PR, start tidy the same way, and after tidy's PR merges, run the prune. Stop and ask the person in every case the orchestrate skill's Auto-advance lists, and before every release that its Merge the PR names.
+- **Auto-advance.** When a stage's final answer is a report rather than a question, recheck it and start the next stage on the route straight away, as the orchestrate skill's Auto-advance says: the person's go-ahead on the route covers it. After you merge a PR, start tidy the same way, and after tidy's PR merges, run the prune. After the docs PR merges, never start tidy: run the orchestrate skill's Prune after the docs PR merges, then start the first implement stage the same way. Stop and ask the person in every case the orchestrate skill's Auto-advance lists, and before every release that its Merge the PR names.
 
 ## Brief text
 
