@@ -331,5 +331,91 @@ fx "F5a the Grill check fails on 7058e02's Grill step 1 (no path, no exclude ste
 EOF
 f_relay "$O"; check "F6 a mid-route decision is relayed to the asking stage, which appends it to grill.md on its own branch" $?
 
+echo "## G. feature docs reach every stage (007): the docs PR lands the feature folder on the base before implement"
+# 006's PR stage merged parallel ticket branches and <NNN>-grill into its branch (M2), and its route had no docs PR, so
+# chained ticket branches each carried the folder's add commits (M4). Same fixture style as F: literal reverted lines.
+ssec() { awk -v h="$2" '$0 == h {f = 1; next} f && /^#{1,3} / {exit} f' "$1"; } # $1 file, $2 its exact "##"/"###" heading
+f_m2() { # AC-M2: one ticket per PR, a docs-PR case, and no PR line that merges other branches in ($2: pr-flow's SKILL.md)
+  local O=$1 r=0 v z
+  v=$(sec "$O/briefs.md" '## PR')
+  ! printf '%s\n' "$v" | grep -i 'merge into\|merges* them\|in ticket order\|other ticket branches' | grep -qv 'merge no other branch' \
+    && ! printf '%s\n' "$v" | grep -qF 'refs/heads/<NNN>-grill' \
+    || { echo "  briefs.md PR: a line merges other ticket branches or <NNN>-grill into the PR branch"; r=1; }
+  printf '%s\n' "$v" | grep -q '^- Docs PR, on a feature route only: the PR stage opens the docs PR; the spec + tickets stage never' \
+    && printf '%s\n' "$v" | grep '^  - Task: open the docs PR' | grep -qF 'feature folder' \
+    && printf '%s\n' "$v" | grep '^  - Task: open the docs PR' | grep -qF 'INDEX line' \
+    && printf '%s\n' "$v" | grep '^  - Start ref: the spec branch' | grep -qF 'merge no other branch' \
+    && printf '%s\n' "$v" | grep -qF 'delete the known-lows line' \
+    || { echo "  briefs.md PR: the docs-PR case (feature folder, INDEX line, spec branch, no known lows)"; r=1; }
+  z=$(grep '^- \*\*Size:\*\*' "${2:-$SRC/skills/pr-flow/SKILL.md}")
+  printf '%s' "$z" | grep -qF 'one ticket or one chore per PR' && printf '%s' "$z" | grep -qF "one feature's docs per docs PR" \
+    || { echo "  pr-flow Size: one ticket, one chore or one feature's docs per PR"; r=1; }
+  return $r
+}
+ROUTE='grill → spec + tickets → docs PR → merge (auto) → prune → implement → '
+f_m4() { # AC-M4 text: the feature route line and Auto-advance put docs PR → merge → prune before implement
+  local O=$1 r=0
+  sec "$O/SKILL.md" '## Routes' | grep -qF -- "$ROUTE" || { echo "  Routes: the feature route line"; r=1; }
+  sec "$O/SKILL.md" '## Routes' | grep -q '^| Feature | docs PR | ' || { echo "  Routes: the route table's docs PR row"; r=1; }
+  ssec "$O/SKILL.md" '### Auto-advance' | grep -qF 'spec + tickets → docs PR → merge → prune (see Prune after the docs PR merges) → implement' \
+    || { echo "  Auto-advance: docs PR → merge → prune before implement"; r=1; }
+  return $r
+}
+f_docs() { # the docs PR: no verify, the spec report recheck is its gate, no tidy, its prune, then implement; on every harness
+  local O=$1 r=0 m t p h
+  m=$(ssec "$O/SKILL.md" '### Merge the docs PR' | tr '\n' ' ')
+  for want in 'The docs PR has no verify' 'recheck of the spec stage'"'"'s report at the PR'"'"'s head stands in for the merge gate, as for tidy'"'"'s PR' \
+              'the rest of Merge the PR applies' 'No tidy stage runs for the docs PR' 'run Prune after the docs PR merges, then dispatch the first implement stage'; do
+    printf '%s' "$m" | grep -qF -- "$want" || { echo "  Merge the docs PR: [$want]"; r=1; }
+  done
+  ssec "$O/SKILL.md" '### Merge the PR' | grep -qF 'dispatch tidy; after the docs PR, run Prune after the docs PR merges instead' \
+    || { echo "  Merge the PR: after the docs PR, the prune instead of tidy"; r=1; }
+  sec "$O/SKILL.md" '## Tidy' | grep -qF 'never after the docs PR' || { echo "  Tidy: never after the docs PR"; r=1; }
+  p=$(ssec "$O/SKILL.md" '### Prune after the docs PR merges' | tr '\n' ' ')
+  for want in '`<NNN>-grill`' 'the spec branch' 'the branch of the PR stage that opened the docs PR' 'run the steps of Prune after the tidy PR merges' \
+              '`--pr-head <docs PR head sha>`' 'dispatch the first implement stage'; do
+    printf '%s' "$p" | grep -qF -- "$want" || { echo "  Prune after the docs PR merges: [$want]"; r=1; }
+  done
+  sec "$O/SKILL.md" '## What you do yourself' | grep -qF "after the docs PR or tidy's PR merges you run the \`tidy.sh branch\` prune" \
+    || { echo "  What you do yourself: the prune after the docs PR"; r=1; }
+  t=$(sec "$O/SKILL.md" '## Routes' | grep '^Implement order:')
+  for want in 'every implement stage starts from the base, once the docs PR has merged' 'starts only after its blocker'"'"'s PR has merged' \
+              'Unblocked tickets that touch disjoint files may run in parallel' 'partial tidy' 'the last one gets the full tidy'; do
+    printf '%s' "$t" | grep -qF -- "$want" || { echo "  Implement order: [$want]"; r=1; }
+  done
+  row "$O" | sentences | grep -qx 'Docs PR: the spec branch\.' || { echo "  claude-code.md source_branch: docs PR"; r=1; }
+  grep -qF 'or, for the docs PR, at the spec branch'"'"'s tip' "$O/harness/claude-code.md" || { echo "  claude-code.md: the docs-PR stage's start"; r=1; }
+  for h in claude-code codex cursor antigravity; do
+    grep -qi 'after the docs PR.*never .*tidy\|never start tidy' "$O/harness/$h.md" || { echo "  $h.md: after the docs PR, the prune, never tidy"; r=1; }
+  done
+  for h in codex cursor antigravity; do
+    step2 "$O" $h | sentences | grep -qx 'For the docs PR, it is the spec branch\.' || { echo "  $h.md worktree step: docs PR"; r=1; }
+  done
+  return $r
+}
+f_m2 "$O"; check "G1 AC-M2: the PR variant merges no other branch in and has a docs-PR case; pr-flow keeps one ticket or chore per PR" $?
+fx "G1a AC-M2 fails on 5707656's PR start ref (merge in ticket branches and <NNN>-grill)" f_m2 briefs.md '## PR' '- Start ref:' <<'EOF'
+- Start ref: the last code stage's branch (the fix-round branch when a fresh fix-round session ran). Before you open the PR, merge into it, in ticket order, any branch it does not yet hold: the other ticket branches that ran in parallel, then `refs/heads/<NNN>-grill` (it may have gained the lows-round line).
+EOF
+fx "G1b AC-M2 fails when the PR variant has no docs-PR case" f_m2 briefs.md '## PR' '- Docs PR, on a feature route only:' <<'EOF'
+EOF
+sed 's/^- \*\*Size:\*\*.*/- **Size:** one ticket or one chore per PR./' "$SRC/skills/pr-flow/SKILL.md" > "$ROOT/prflow.md"
+ok=1; f_m2 "$O" "$ROOT/prflow.md" > /dev/null || ok=0
+check "G1c AC-M2 fails on a pr-flow Size that names no docs PR" $ok
+f_m4 "$O"; check "G2 AC-M4 text: the feature route line, route table and Auto-advance put docs PR → merge → prune before implement" $?
+fx "G2a AC-M4 fails on the 006 Auto-advance chain (no docs PR)" f_m4 SKILL.md '' 'Once the recheck confirms the report,' <<'EOF'
+Once the recheck confirms the report, dispatch the next stage on the route straight away, without asking: implement → verify → fix round (as the severity bar says) → re-verify → PR → merge → tidy → tidy's PR → merge → prune, each merge only when the route line shows `merge (auto)`. The person's go-ahead on the route line already covers each of these. Tell the person in one line what you confirmed and which stage you started.
+EOF
+fx "G2b AC-M4 fails on the 006 feature route line (no docs PR)" f_m4 SKILL.md '## Routes' 'A feature route lands its docs' <<'EOF'
+A feature route: `grill → spec + tickets → implement → verify → fix round if needed → PR → merge (auto) → tidy → tidy PR → merge (auto) → prune`.
+EOF
+f_docs "$O"; check "G3 the docs PR has no verify and no tidy: its gate is the spec report recheck, then its prune, then the first implement, on every harness" $?
+fx "G3a the docs-PR check fails when Merge the PR always dispatches tidy" f_docs SKILL.md '## Merging and branches' 'Merge pinned to the verified head' <<'EOF'
+Merge pinned to the verified head, with the repo's own merge style. Tell the person the PR is merged, with its merge commit, and dispatch tidy.
+EOF
+fx "G3b the docs-PR check fails on a source_branch row that folds the docs PR into implement's sentence" f_docs harness/claude-code.md '' '| `source_branch` |' <<'EOF'
+| `source_branch` | spec + tickets: the `<NNN>-grill` branch the Grill made. Implement (feature and chore), repro + fix, tidy: the base branch. PR: the branch of the last code stage (the fix-round branch when a fresh fix-round session ran). Verify: omit, and name that same branch in its brief. |
+EOF
+
 echo; echo "$passes passed, $fails failed"
 [ $fails = 0 ]
