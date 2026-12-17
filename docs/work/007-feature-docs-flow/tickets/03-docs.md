@@ -1,6 +1,6 @@
 # 03 README, GLOSSARY and the ADR draft describe the docs-PR flow
 
-**Status:** in review
+**Status:** in review (PR #20)
 
 **Blocked by:** 02, merged in PR #19 (its files don't overlap 01 or 02; it waits so its wording matches what landed).
 
