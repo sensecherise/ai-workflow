@@ -1,6 +1,6 @@
 # 02 The docs PR lands the feature folder on the base before implement
 
-**Status:** in review
+**Status:** in review (PR #19)
 
 **Blocked by:** 01, merged in PR #16 (same files: `SKILL.md`, `briefs.md`, the harness files, `tests/skills/check.sh`, the dispatch-table
 golden).
