@@ -1,6 +1,6 @@
 # 02 The docs PR lands the feature folder on the base before implement
 
-**Status:** in review (PR #19)
+**Status:** merged ([PR #19](https://github.com/sensecherise/ai-workflow/pull/19), 6ab5197).
 
 **Blocked by:** 01, merged in PR #16 (same files: `SKILL.md`, `briefs.md`, the harness files, `tests/skills/check.sh`, the dispatch-table
 golden).
