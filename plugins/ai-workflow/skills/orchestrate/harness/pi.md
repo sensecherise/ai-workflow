@@ -1,6 +1,6 @@
 # Harness file: Pi
 
-The orchestrate skill and `briefs.md` name a step "from your harness file". On Pi (the `pi` coding agent) this file gives it. The facts behind it are in `docs/work/008-pi-harness/checks-pi.md` of the ai-workflow repo (Pi 1.10.0, read from Pi's docs, its package and its own `pi install` and `pi list` runs; no model run has confirmed the dispatch yet, and the open live checks are listed there). Each stage runs as its own `pi -p` process.
+The orchestrate skill and `briefs.md` name a step "from your harness file". On Pi (the `pi` coding agent) this file gives it. The facts behind it are in `docs/work/008-pi-harness/checks-pi.md` of the ai-workflow repo (Pi 1.10.0, read from Pi's docs, its package and its own runs; `tests/pi/live/run.sh` proves the dispatch, the question round trip and nested stages against a scripted local model, and what still needs a real model is listed there). Each stage runs as its own `pi -p` process.
 
 Pi has no subagent tool, so a stage is a fresh `pi` process that the orchestrator starts through `bash`, with the stage's model and thinking level on its command line. Every model and effort in the setting applies; nothing runs in reduced form.
 

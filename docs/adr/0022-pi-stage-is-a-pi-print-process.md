@@ -14,6 +14,6 @@ Pi has no subagent tool (Pi 1.10.0; its subagent support is an example extension
 - **The orchestrator waits.** A `bash` call blocks until its `pi -p` ends, so stages run one at a time and the orchestrator sees nothing until a stage reports.
 - **Nested sessions.** Every `pi` the workflow starts carries `AI_WORKFLOW_PARENT=pi`, so a session started by another one never orchestrates.
 - **Model patterns.** `--model` takes a pattern, and one that matches several providers makes `pi -p` stop and ask. The orchestrator checks each stage model with `pi --list-models` before the route's first dispatch.
-- **Open live checks.** No model run has yet dispatched a stage on Pi. The checks and their pass conditions are in `docs/work/008-pi-harness/checks-pi.md`; record each result there and fix the adapter when one fails, as ADR 0008's done bar says.
+- **Live checks.** `tests/pi/live/run.sh` runs a real `pi` against a scripted local model server, so install, setup, dispatch, the question round trip and nested stages are proven without a sign-in (results in `docs/work/008-pi-harness/checks-pi.md`). What a real model does with a brief still needs a signed-in run, as ADR 0008's done bar says.
 
 Source: the person's ask to support the Pi harness (2026-12-18), and `docs/work/008-pi-harness/checks-pi.md`.

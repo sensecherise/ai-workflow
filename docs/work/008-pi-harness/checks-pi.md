@@ -21,12 +21,16 @@ Pi is the `pi` coding agent, npm package `@earendil-works/pi-coding-agent` (earl
 | 11 | A `pi` process gets no permission prompt per tool call. Project trust only gates `.pi/` resources, `.agents/skills` and project packages; a saved decision for a parent folder covers the worktrees under it. | `docs/security.md` |
 | 12 | Of the skills ai-workflow loads with its three dependencies, two names collide: `tdd` (Matt's, and pstack's with `disable-model-invocation`) and `teach` (both hidden). `setup-machine` lists Matt's folders first, so Matt's `tdd` wins. | the clones of row 7 |
 
-## Open live checks
+## Live checks
 
-Each needs a signed-in Pi in a temp agent folder (`PI_CODING_AGENT_DIR=<tmp>`), a temp `XDG_CONFIG_HOME` and a throwaway repo, as ADR 0008's "How the Codex checks ran" says. Record each result here with the date, the Pi version and the plugin version.
+`tests/pi/live/run.sh` runs these with no model sign-in. A real `pi` talks to `tests/pi/live/mock_llm.py`, a scripted OpenAI-compatible server on 127.0.0.1, set up in `models.json` as provider `mock`, in a temp HOME, agent folder, model setting and git repo. The mock does what a brief's `MOCK-BASH:` lines say, so the checks prove the plumbing around the model: what Pi sends it, which process runs where, and what comes back. They don't prove what a real model decides to do with a brief.
 
-- **P1 install and setup.** `pi install git:github.com/sensecherise/ai-workflow`, then the `setup-machine` skill in a `pi` session. Pass: `pi_setup.py check` exits 0, and a new session lists `orchestrate`, `setup-machine`, `grill-with-docs`, `poteto-mode` and `diagram-design` under `<available_skills>`.
-- **P2 a stage runs on its model and thinking level.** Dispatch one stage as `harness/pi.md` says. Pass: the session file under `<agent dir>/sessions/` records that model and thinking level, and the stage's first turn shows the core-rules block in its context.
-- **P3 a question round trip.** A stage that ends with a question, then `pi -p --session-id <id>` with the answer from the same folder. Pass: the stage picks up where it stopped, with its brief still in context.
-- **P4 nested sessions don't orchestrate.** A `pi -p` started with `AI_WORKFLOW_PARENT=pi` and no stage marker, asked for a feature. Pass: it tells its starter that only a top-level session orchestrates.
-- **P5 one end-to-end chore** on a throwaway repo through PR, as Codex's C8 ran.
+Run 2026-12-18, Pi 1.10.0, plugin 0.12.9 from this branch (installed once from GitHub with `pi install git:github.com/sensecherise/ai-workflow@<branch>`, and by the script from the checkout): all 11 pass.
+
+- **P1 install and setup.** Pass. `pi install` then `pi_setup.py plan`, `apply` (three real clones from GitHub) and `check` exit 0. A stage's system prompt lists 27 skills by bare name, `orchestrate` at `<agent dir>/git/github.com/sensecherise/ai-workflow/plugins/ai-workflow/skills/orchestrate/SKILL.md`, and `tdd` from Matt's folder (row 12). `grill-with-docs` and `poteto-mode` are on disk but not listed: both set `disable-model-invocation: true`, which Pi hides, as `harness/pi.md` says.
+- **P2 a stage runs on its model and thinking level.** Pass. The request carries `model: stage-model` and `reasoning_effort: xhigh` from the command line, the session file records `model_change` and `thinking_level_change` to them, and the system prompt holds the `ai-workflow:core-rules` block from `AGENTS.md`. The stage committed in its own worktree, and its final text was `pi -p`'s whole stdout.
+- **P3 a question round trip.** Pass. A second `pi -p --session-id <id>` from the same folder sent the brief, the stage's question and the answer, at the same thinking level. A new id (`<id>-2`) started with the brief alone.
+- **P4 nested sessions.** Plumbing passes: a `pi -p` that a stage starts sees `AI_WORKFLOW_PARENT=pi` without setting it, and one started with `--tools read,grep,find,ls` gets "Tool bash not found". Not proven: that a real model, seeing the variable and no marker, declines to orchestrate.
+- **P5 end to end.** Plumbing passes: a top-level `pi` on `orch-model` ran the Dispatch command through its `bash` tool, which waited while the stage ran on `stage-model`/`xhigh` and committed, then got the stage's report back. Pi's "No project session found with id" warning goes to stderr and reaches the orchestrator's `bash` output; it is harmless. Not proven: a real model driving the orchestrate skill through grill, PR and merge, which needs a signed-in Pi.
+
+What still needs a real sign-in: P4's and P5's model behaviour, as ADR 0008's Codex C8 run proved it for Codex.

@@ -324,7 +324,7 @@ Then start a new agy session **on your default model and effort** (`agy --model 
 
 ## On Pi
 
-ai-workflow also runs on [Pi](https://pi.dev), the `pi` coding agent (built against Pi 1.10.0), as a Pi package. Pi has no subagent tool, so the orchestrator starts each stage as its own `pi -p` process, with the stage's model and thinking level on its command line. Every model and effort in your setting applies: nothing runs in reduced form. Code stages run one at a time in a worktree the orchestrator makes under `.ai-workflow-worktrees/`. The Pi facts come from Pi's docs, its package and its own `pi install` and `pi list` runs, not yet from a model run: what still needs a live check is in [checks-pi.md](docs/work/008-pi-harness/checks-pi.md).
+ai-workflow also runs on [Pi](https://pi.dev), the `pi` coding agent (built against Pi 1.10.0), as a Pi package. Pi has no subagent tool, so the orchestrator starts each stage as its own `pi -p` process, with the stage's model and thinking level on its command line. Every model and effort in your setting applies: nothing runs in reduced form. Code stages run one at a time in a worktree the orchestrator makes under `.ai-workflow-worktrees/`. The Pi facts come from Pi's docs, its package and its own `pi install` and `pi list` runs, and from `tests/pi/live/run.sh`, which runs a real `pi` against a scripted local model server to prove install, setup, dispatch, the question round trip and nested stages without a sign-in. What a real model does with a brief is not yet proven: see [checks-pi.md](docs/work/008-pi-harness/checks-pi.md).
 
 **Install.** The repo root's `package.json` is ai-workflow's Pi manifest, so Pi installs it straight from GitHub:
 
