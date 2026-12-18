@@ -17,3 +17,5 @@ We chose a severity bar over letting any finding block. The auto-update change (
 - The orchestrator decides that a change is security-sensitive. The person sees that decision in the route line and can override it.
 
 Source: the orchestrator's severity-bar decisions 1–5 (chore/verify-severity-bar, plugin 0.12.3), after the five-round verify loop on pre-public PR 30.
+
+Amended by ADR 0021: the lows round is recorded in the route line only, on every route, never in `grill.md` or on `<NNN>-grill`.
