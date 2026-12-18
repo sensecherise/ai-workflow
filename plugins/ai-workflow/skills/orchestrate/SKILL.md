@@ -8,7 +8,7 @@ argument-hint: "<task>"
 
 ## Your harness file
 
-The steps that differ by harness (version check, asking the person, loading skills, model guard, dispatch, relaying) are in one file per harness, next to this one: `harness/claude-code.md` on Claude Code, `harness/codex.md` on Codex, `harness/cursor.md` on Cursor, `harness/antigravity.md` on Antigravity CLI. Read yours before acting. "Your harness file" below means that file.
+The steps that differ by harness (version check, asking the person, loading skills, model guard, dispatch, relaying) are in one file per harness, next to this one: `harness/claude-code.md` on Claude Code, `harness/codex.md` on Codex, `harness/cursor.md` on Cursor, `harness/antigravity.md` on Antigravity CLI, `harness/pi.md` on Pi. Read yours before acting. "Your harness file" below means that file.
 
 ## Guard
 

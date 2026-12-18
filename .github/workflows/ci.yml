@@ -3,7 +3,8 @@
 # proven on Linux, so all of them run where they are developed. One step per suite, so a failure names its suite;
 # each step runs even after an earlier one fails.
 # tests/release/check.sh fails when a suite on disk has no gating step here, so a new suite can't be left out or switched off.
-# tests/autoupdate/mutations.sh is left out on purpose: it is slow, so it runs locally.
+# tests/autoupdate/mutations.sh is left out on purpose: it is slow, so it runs locally. So is tests/pi/live/run.sh:
+# it needs a real `pi` and network for setup's clones.
 name: CI
 
 on:
@@ -56,6 +57,10 @@ jobs:
       - name: model-setting
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         run: bash tests/model-setting/check.sh
+
+      - name: pi
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: bash tests/pi/check.sh
 
       - name: release
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}

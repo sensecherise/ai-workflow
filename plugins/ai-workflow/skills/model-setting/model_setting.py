@@ -4,7 +4,7 @@
 The setting is `model-setting.json` under `${XDG_CONFIG_HOME:-$HOME/.config}/ai-workflow/` (file 0600, folder 0700).
 
 `show` prints the setting. `notes HARNESS` prints one `[note]` line per saved value a stage subagent on that harness
-ignores (Antigravity: every effort, and every model other than flash_lite, flash or pro). `resolve HARNESS STAGE|default` prints `model=`, `effort=` and `agent_model=` lines,
+ignores (Antigravity: every effort, and every model other than flash_lite, flash or pro; none on Pi). `resolve HARNESS STAGE|default` prints `model=`, `effort=` and `agent_model=` lines,
 or exits 1 naming the ai-workflow:model-setting skill when there is no valid setting for that harness.
 `plan HARNESS --model M --effort E [--override STAGE.FIELD=VALUE ...]` shows the change to that harness's whole
 section and a digest; it writes nothing. `apply ... --plan DIGEST` recomputes the plan and writes only if the
@@ -139,6 +139,15 @@ HARNESSES = {
         "flash_lite, flash or pro for a stage subagent, or the model slug you start agy on, such as one `agy models` lists",
         _antigravity_agent_model,
         _antigravity_no_effect,
+    ),
+    # Thinking levels from Pi's `--thinking` (checks-pi.md row 9); Pi clamps a level to what the model offers.
+    # Each stage runs as its own `pi -p --model <model> --thinking <effort>`, so every value applies.
+    "pi": Harness(
+        "pi",
+        ("off", "minimal", "low", "medium", "high", "xhigh", "max"),
+        MODEL_CHARS,
+        "a Pi model pattern, such as provider/id or an id `pi --list-models` lists",
+        lambda model: model,
     ),
 }
 

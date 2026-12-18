@@ -11,7 +11,7 @@ A session the person started themselves, not one started by another session and 
 _Avoid_: root session, parent session.
 
 **Harness**
-The program that runs agent sessions: Claude Code, Codex, Cursor or Antigravity CLI. Not the model, and not the vendor.
+The program that runs agent sessions: Claude Code, Codex, Cursor, Antigravity CLI or Pi. Not the model, and not the vendor.
 _Avoid_: tool, client, platform, vendor.
 
 **Adapter**

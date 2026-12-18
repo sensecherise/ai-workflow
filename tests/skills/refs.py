@@ -44,6 +44,10 @@ ALLOWED = {
         "PLUGIN_ROOT, for the Antigravity manifest: plugin_version() refuses unless it is ai-workflow's",
     ("setup-machine/antigravity_setup.py", 'PLUGIN_ROOT, "rules", "core.md"'):
         "read only after plugin_version() found ai-workflow's Antigravity manifest, so only in a plugin install",
+    ("setup-machine/pi_setup.py", '"..", ".."'):
+        "PLUGIN_ROOT, two folders up: the Pi manifest's version and core rules are read only after plugin_version() found it",
+    ("setup-machine/pi_setup.py", 'PLUGIN_ROOT, "..", ".."'):
+        "PACKAGE_ROOT, for the Pi manifest at the repo root: plugin_version() refuses unless it is ai-workflow's",
     ("orchestrate/harness/antigravity.md", "<installPath>/NAME/SKILL.md"):
         "a dependency's skill in a user skills folder (pstack, Matt, diagram-design), not an ai-workflow file",
     ("user-manual-screenshots/assets/run.template.sh", "$HERE/../../shared"):

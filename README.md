@@ -44,9 +44,9 @@ npx skills@latest add cathrynlavery/diagram-design
 
 Then run the `setup-machine` skill (in Claude Code, `/setup-machine`). Without the plugin, nothing loads the core rules into a session. On Claude Code, setup-machine writes them to `~/.claude/rules/ai-workflow-core.md`, which Claude Code loads into every session. If you later install the plugin, run setup-machine again: it removes that file, so the rules never load twice. Update with `npx skills update`, then run `setup-machine` again so the rules file carries the new version. Remove with `npx skills remove`, then delete `~/.claude/rules/ai-workflow-core.md`.
 
-On Codex, Cursor and Antigravity the npx route gives you the skills only. The core rules, the stage files and the orchestrator's version check come from that harness's plugin install: see [On Codex](#on-codex), [On Cursor](#on-cursor) and [On Antigravity](#on-antigravity).
+On Codex, Cursor, Antigravity and Pi the npx route gives you the skills only. The core rules, the stage files and the orchestrator's version check come from that harness's plugin or package install: see [On Codex](#on-codex), [On Cursor](#on-cursor), [On Antigravity](#on-antigravity) and [On Pi](#on-pi).
 
-**Supported agents.** Claude Code (plugin or npx), Codex, Cursor and Antigravity CLI (plugin install). The npx route also puts the skills into any other agent the skills CLI supports, as plain skills. Why the skills-only install is shaped this way: [ADR 0012](docs/adr/0012-skills-only-install.md).
+**Supported agents.** Claude Code (plugin or npx), Codex, Cursor and Antigravity CLI (plugin install), and Pi (package install). The npx route also puts the skills into any other agent the skills CLI supports, as plain skills. Why the skills-only install is shaped this way: [ADR 0012](docs/adr/0012-skills-only-install.md).
 
 **Licence.** MIT, see [LICENSE](LICENSE).
 
@@ -162,7 +162,7 @@ It must list the ai-workflow skills and `Hooks (1)  SessionStart`. Then start a 
 
 ## Updating
 
-These steps are for Claude Code. Codex, Cursor and Antigravity each have an **Update** paragraph in their own section below.
+These steps are for Claude Code. Codex, Cursor, Antigravity and Pi each have an **Update** paragraph in their own section below.
 
 **Auto-update.** Claude Code updates a marketplace's plugins by itself only when that marketplace has auto-update on, and it is off by default for third-party marketplaces like this one. `/ai-workflow:setup-machine` offers to turn it on for you: it shows the one entry it would change, `extraKnownMarketplaces["ai-workflow"]` in `~/.claude/settings.json` (`$CLAUDE_CONFIG_DIR/settings.json` if you set one), and sets `"autoUpdate": true` there on your yes. It keeps the entry's source, for example `@develop`, keeps every other key, and backs up the file first. To do it by hand instead, open `/plugin` in a session, go to **Marketplaces**, pick `ai-workflow` and turn on auto-update.
 
@@ -177,7 +177,7 @@ claude plugin update ai-workflow@ai-workflow
 
 Then start a new session. There is no single command that updates every plugin.
 
-**An update needs a version bump.** An update lands only when the plugin's `version` in `plugins/ai-workflow/.claude-plugin/plugin.json` has changed. Claude Code keeps installed plugins in a cache keyed by version, so a commit that changes files without bumping the version leaves you on the old copy, and `claude plugin update` says it is already at the latest version. Anyone changing this plugin bumps the version in the same change, in all four manifests, which must match (see [Releases](#releases)), then runs `sh .github/scripts/sync-core-rules.sh`, which writes the version into setup-machine's copy of the core rules.
+**An update needs a version bump.** An update lands only when the plugin's `version` in `plugins/ai-workflow/.claude-plugin/plugin.json` has changed. Claude Code keeps installed plugins in a cache keyed by version, so a commit that changes files without bumping the version leaves you on the old copy, and `claude plugin update` says it is already at the latest version. Anyone changing this plugin bumps the version in the same change, in all five manifests, which must match (see [Releases](#releases)), then runs `sh .github/scripts/sync-core-rules.sh`, which writes the version into setup-machine's copy of the core rules.
 
 **What switches auto-update off.** `DISABLE_AUTOUPDATER`, `DISABLE_UPDATES` or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` turns off the plugin auto-update pass too, unless `FORCE_AUTOUPDATE_PLUGINS=1` is also set.
 
@@ -203,12 +203,13 @@ Claude Code reads a project's marketplaces only after you trust the folder in it
 
 Merging a version bump into `main` publishes a GitHub release named `v<version>`. The `Release` workflow (`.github/workflows/release.yml`) reads the version, creates the tag on the merged commit and writes the release notes from the merged pull requests. A merge into `main` that doesn't change the version finds the tag already there and releases nothing.
 
-The workflow refuses to release unless all four manifests carry the same version:
+The workflow refuses to release unless all five manifests carry the same version:
 
 - `plugins/ai-workflow/.claude-plugin/plugin.json` (Claude Code)
 - `plugins/ai-workflow/.codex-plugin/plugin.json` (Codex)
 - `plugins/ai-workflow/.cursor-plugin/plugin.json` (Cursor)
 - `plugins/ai-workflow/plugin.json` (Antigravity)
+- `package.json` at the repo root (Pi)
 
 Each harness reads only its own manifest. If one lags, that harness reports the old version while the tag names the new one, and Claude Code, which caches installs by version, keeps users on the old copy. To check before you merge, run `sh .github/scripts/release-version.sh`: it prints the tag, or names each manifest and its version when they differ. It also fails while `plugins/ai-workflow/skills/setup-machine/core-rules.md`, the copy of `rules/core.md` that a skills-only install reads, is missing, carries another version or differs from `rules/core.md`; `sh .github/scripts/sync-core-rules.sh` rewrites it after a bump or any edit to `rules/core.md`. Its test is `sh tests/release/check.sh`. The release workflow doesn't run the test suites. The CI workflow (`.github/workflows/ci.yml`) runs every suite in `tests/` on macOS for each pull request to `develop` or `main` and each push to `develop`. `tests/autoupdate/mutations.sh` is too slow for CI, so run it locally.
 
@@ -321,6 +322,34 @@ Then start a new agy session **on your default model and effort** (`agy --model 
 - Whether agy lists skills with or without the `ai-workflow:` prefix is not confirmed yet. If `ai-workflow:setup-machine` isn't found, ask for `setup-machine`.
 - There is no pstack role file on Antigravity. Each brief names the model for the subagents a stage starts.
 
+## On Pi
+
+ai-workflow also runs on [Pi](https://pi.dev), the `pi` coding agent (built against Pi 1.10.0), as a Pi package. Pi has no subagent tool, so the orchestrator starts each stage as its own `pi -p` process, with the stage's model and thinking level on its command line. Every model and effort in your setting applies: nothing runs in reduced form. Code stages run one at a time in a worktree the orchestrator makes under `.ai-workflow-worktrees/`. The Pi facts come from Pi's docs, its package and its own `pi install` and `pi list` runs, and from `tests/pi/live/run.sh`, which runs a real `pi` against a scripted local model server to prove install, setup, dispatch, the question round trip and nested stages without a sign-in. What a real model does with a brief is not yet proven: see [checks-pi.md](docs/work/008-pi-harness/checks-pi.md).
+
+**Install.** The repo root's `package.json` is ai-workflow's Pi manifest, so Pi installs it straight from GitHub:
+
+```sh
+pi install git:github.com/sensecherise/ai-workflow
+```
+
+Pi clones it to `~/.pi/agent/git/github.com/sensecherise/ai-workflow` and loads the skills under `plugins/ai-workflow/skills`. A local checkout works too (`pi install ~/src/ai-workflow`), loaded in place. Install it once: with two copies, Pi loads every skill twice, and setup refuses.
+
+**Set up, once per machine.** In a `pi` session in any folder, ask for the `setup-machine` skill (Pi lists skills without the `ai-workflow:` prefix; `/skill:setup-machine` forces it). It asks for your model setting for Pi (a default model and thinking level, plus any per-stage override), then shows and, on your yes, writes or runs:
+
+- a marked core-rules block in `~/.pi/agent/AGENTS.md`, which Pi loads into every session, every `pi -p` stage included. Text outside the block is kept;
+- `git clone` of mattpocock-skills (`mattpocock/skills`), pstack (`cursor/plugins`) and diagram-design (`cathrynlavery/diagram-design`) into `~/.pi/agent/ai-workflow-deps/`, for each one that is missing. Their skill folders are then added to `skills` in `~/.pi/agent/settings.json`, keeping everything already in it.
+
+With `PI_CODING_AGENT_DIR` set, every `~/.pi/agent` path above is that folder instead. Then start a new `pi` session (or `/reload`). Set up each project as in step 5, and start tasks as in step 6.
+
+**Update.** `pi update git:github.com/sensecherise/ai-workflow` (or `pi update --extensions`), then run `setup-machine` again so the rules block carries the new version. Until it does, the orchestrator refuses to dispatch and says so.
+
+**Differences from Claude Code.**
+
+- A stage can't message the orchestrator and wait. When it needs an answer, it commits its work, writes a note in the feature folder and ends with the question. The orchestrator asks you and continues that stage's own Pi session with your answer (`pi -p --session-id`), so it keeps its context.
+- The orchestrator waits on each stage's `pi -p` until it ends, so stages run one after another and you see a stage's report when it finishes.
+- A model in your setting is a pattern `pi --model` takes. Use the `provider/id` form when a name matches more than one provider; the orchestrator checks each with `pi --list-models` before it dispatches. Pi lowers a thinking level a model can't take, without an error.
+- There is no pstack role file on Pi. Each brief names the model and effort for the subagents a stage starts, which it runs as `pi -p` too.
+
 ## What setup changes
 
 ### Once per Mac: `/ai-workflow:setup-machine`
@@ -338,9 +367,9 @@ It shows every change as a diff and writes nothing until you say yes. Each file 
 
 ### Model setting: `/ai-workflow:model-setting`
 
-The skill is `ai-workflow:model-setting`. On Claude Code, type `/ai-workflow:model-setting`; on Codex, ask the session to run the `ai-workflow:model-setting` skill. On Cursor, skills are listed without the plugin prefix, so ask for the `model-setting` skill (and `setup-machine`, `setup-project` the same way). On Antigravity, ask for `ai-workflow:model-setting`, or `model-setting` if that isn't found: which form agy lists is not confirmed yet.
+The skill is `ai-workflow:model-setting`. On Claude Code, type `/ai-workflow:model-setting`; on Codex, ask the session to run the `ai-workflow:model-setting` skill. On Cursor, skills are listed without the plugin prefix, so ask for the `model-setting` skill (and `setup-machine`, `setup-project` the same way). On Antigravity, ask for `ai-workflow:model-setting`, or `model-setting` if that isn't found: which form agy lists is not confirmed yet. On Pi, ask for `model-setting`: Pi lists skills without the plugin prefix.
 
-One file per machine, `${XDG_CONFIG_HOME:-$HOME/.config}/ai-workflow/model-setting.json`, holds one section per harness (`claude-code`, `codex`, `cursor`, `antigravity`). Each holds your default model and effort for that harness, plus optional overrides for named stages (`spec`, `implement`, `verify`, `fix-round`, `pr`, `tidy`, `repro-fix`). An override that sets only the effort keeps the default model, so "verify at high effort" is one line. It lives outside `~/.claude` and outside every project, so no harness update overwrites it and no project can force models on its team. The file is mode 0600 in a 0700 folder.
+One file per machine, `${XDG_CONFIG_HOME:-$HOME/.config}/ai-workflow/model-setting.json`, holds one section per harness (`claude-code`, `codex`, `cursor`, `antigravity`, `pi`). Each holds your default model and effort for that harness, plus optional overrides for named stages (`spec`, `implement`, `verify`, `fix-round`, `pr`, `tidy`, `repro-fix`). An override that sets only the effort keeps the default model, so "verify at high effort" is one line. It lives outside `~/.claude` and outside every project, so no harness update overwrites it and no project can force models on its team. The file is mode 0600 in a 0700 folder.
 
 The skill shows your current setting, asks for the default (suggesting the model and effort your session runs on, or nothing when it can't read them) and for any overrides, shows the change as a diff and writes it only on your yes, backing up the file it replaces. Then it refreshes `~/.claude/rules/pstack-models.md` the same way, so pstack follows the new default. Run it again any time your plan changes. The workflow was built and tested on opus at medium effort, so pick that to get the behaviour it was tested with. The model is an alias such as `sonnet` or a full id such as `claude-sonnet-4-6`; effort is one of `low`, `medium`, `high`, `xhigh`, `max`. There is no built-in model list, so a typo shows up when the orchestrator reads back the started session. On Cursor, the model is a Cursor model id, optionally as a full variant such as `gpt-5.5[reasoning=high]`, effort may also be `extra-high`, and the refresh rewrites the stage files in `~/.cursor/agents/` (through `setup-machine`) instead of the pstack role file. On Antigravity, the model is `flash_lite`, `flash` or `pro` for a stage, or the slug you start agy on (`agy models` lists them), and effort is one of `low`, `medium`, `high`, `xhigh`, `max`. Values a subagent can't take are saved and listed as having no effect (see [On Antigravity](#on-antigravity)). The refresh rewrites the stage files in `~/.gemini/config/agents/` (through `setup-machine`).
 
