@@ -119,14 +119,16 @@ mkdir -p "$H/.agents/.cursor-plugin" "$H/.agents/.codex-plugin"
 for m in plugin.json .cursor-plugin/plugin.json .codex-plugin/plugin.json; do
   printf '{"name": "someone-else", "version": "9.9.9"}\n' > "$H/.agents/$m"
 done
-for s in codex cursor antigravity; do
+# Pi's manifest is the repo root's package.json, two folders above the plugin root: here $ROOT.
+printf '{"name": "someone-else", "version": "9.9.9", "pi": {"skills": ["./skills"]}}\n' > "$ROOT/package.json"
+for s in codex cursor antigravity pi; do
   run python3 -I "$I/setup-machine/${s}_setup.py" plan > "$ROOT/out" 2>&1; rc=$?
-  ok=1; [ $rc = 1 ] && grep -q "^${s}_setup: .*plugin.json is not ai-workflow's .* manifest" "$ROOT/out" && ! grep -q Traceback "$ROOT/out" && ok=0
+  ok=1; [ $rc = 1 ] && grep -q "^${s}_setup: .*p[a-z]*\.json is not ai-workflow's .* manifest" "$ROOT/out" && ! grep -q Traceback "$ROOT/out" && ok=0
   check "L6 $s setup refuses a skills-only copy with someone else's manifest above it" $ok
   [ $ok = 0 ] || cat "$ROOT/out"
 done
-rm -rf "$H/.agents/.cursor-plugin" "$H/.agents/.codex-plugin" "$H/.agents/plugin.json"
-for s in codex cursor antigravity; do
+rm -rf "$H/.agents/.cursor-plugin" "$H/.agents/.codex-plugin" "$H/.agents/plugin.json" "$ROOT/package.json"
+for s in codex cursor antigravity pi; do
   run python3 -I "$I/setup-machine/${s}_setup.py" plan > "$ROOT/out" 2>&1; rc=$?
   ok=1; [ $rc = 1 ] && grep -qi "manifest .*missing\|cannot read the codex manifest" "$ROOT/out" && grep -q 'README' "$ROOT/out" && ! grep -q Traceback "$ROOT/out" && ok=0
   check "L7 $s setup with no manifest names the plugin install it needs" $ok
@@ -189,7 +191,7 @@ f_m1() { # AC-M1: implement, which a chore uses too, starts from the base on eve
   local O=$1 r=0 h
   base_only "$O/briefs.md" '## Implement' || { echo "  briefs.md Implement start ref"; r=1; }
   stage_base "$(row "$O")" implement chore || { echo "  claude-code.md source_branch: implement (feature and chore)"; r=1; }
-  for h in codex cursor antigravity; do
+  for h in codex cursor antigravity pi; do
     stage_base "$(step2 "$O" $h)" implement chore || { echo "  $h.md worktree step: implement (feature and chore)"; r=1; }
   done
   return $r
@@ -201,7 +203,7 @@ f_d5() { # AC-D5: bug repro + fix and tidy start from the base on every harness
   done
   for v in 'repro + fix' tidy; do
     stage_base "$(row "$O")" "$v" || { echo "  claude-code.md source_branch: $v"; r=1; }
-    for h in codex cursor antigravity; do
+    for h in codex cursor antigravity pi; do
       stage_base "$(step2 "$O" $h)" "$v" || { echo "  $h.md worktree step: $v"; r=1; }
     done
   done
@@ -211,7 +213,7 @@ f_s() { # AC-S: spec + tickets starts from the grill branch on every harness
   local O=$1 r=0 h
   sec "$O/briefs.md" '## Spec + tickets' | grep '^- Start ref: ' | grep -qF '`refs/heads/<NNN>-grill`' || { echo "  briefs.md Spec + tickets start ref"; r=1; }
   stage_grill "$(row "$O")" 'spec + tickets' || { echo "  claude-code.md source_branch: spec + tickets"; r=1; }
-  for h in codex cursor antigravity; do
+  for h in codex cursor antigravity pi; do
     stage_grill "$(step2 "$O" $h)" 'spec + tickets' || { echo "  $h.md worktree step: spec + tickets"; r=1; }
   done
   return $r
@@ -301,7 +303,7 @@ f_grill() { # Grill step 1: the orchestrator's own worktree on <NNN>-grill, the 
   for want in "$GRILL_ADD" '/.ai-workflow-worktrees/` to `.git/info/exclude` once' 'never switched or dirtied' 'commit'; do
     printf '%s' "$g" | grep -qF -- "$want" || { echo "  Grill: [$want]"; r=1; }
   done
-  for h in claude-code codex cursor antigravity; do
+  for h in claude-code codex cursor antigravity pi; do
     grep -qF -- "$GRILL_ADD" "$O/harness/$h.md" || { echo "  $h.md names no grill worktree path"; r=1; }
   done
   return $r
@@ -385,10 +387,10 @@ f_docs() { # the docs PR: no verify, the spec report recheck is its gate, no tid
   done
   row "$O" | sentences | grep -qx 'Docs PR: the spec branch\.' || { echo "  claude-code.md source_branch: docs PR"; r=1; }
   grep -qF 'or, for the docs PR, at the spec branch'"'"'s tip' "$O/harness/claude-code.md" || { echo "  claude-code.md: the docs-PR stage's start"; r=1; }
-  for h in claude-code codex cursor antigravity; do
+  for h in claude-code codex cursor antigravity pi; do
     grep -qi 'after the docs PR.*never .*tidy\|never start tidy' "$O/harness/$h.md" || { echo "  $h.md: after the docs PR, the prune, never tidy"; r=1; }
   done
-  for h in codex cursor antigravity; do
+  for h in codex cursor antigravity pi; do
     step2 "$O" $h | sentences | grep -qx 'For the docs PR, it is the spec branch\.' || { echo "  $h.md worktree step: docs PR"; r=1; }
   done
   return $r

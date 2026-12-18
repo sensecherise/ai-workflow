@@ -12,14 +12,15 @@ fails=0
 ok()  { echo "PASS $1"; }
 bad() { echo "FAIL $1"; fails=$((fails + 1)); }
 expect() { if [ "$1" = "$2" ]; then ok "$3"; else bad "$3 (got '$1', want '$2')"; fi; }
-MANIFESTS=".claude-plugin/plugin.json .codex-plugin/plugin.json .cursor-plugin/plugin.json plugin.json"
+# Paths from the repo root: the four plugin manifests plus the root package.json that Pi reads.
+MANIFESTS="plugins/ai-workflow/.claude-plugin/plugin.json plugins/ai-workflow/.codex-plugin/plugin.json plugins/ai-workflow/.cursor-plugin/plugin.json plugins/ai-workflow/plugin.json package.json"
 
-# tree <name> <version>: a repo root whose four manifests all carry <version>.
+# tree <name> <version>: a repo root whose five manifests all carry <version>.
 tree() {
   r="$T/$1 root"
   for m in $MANIFESTS; do
-    mkdir -p "$(dirname "$r/plugins/ai-workflow/$m")"
-    printf '{\n  "name": "ai-workflow",\n  "version": "%s"\n}\n' "$2" > "$r/plugins/ai-workflow/$m"
+    mkdir -p "$(dirname "$r/$m")"
+    printf '{\n  "name": "ai-workflow",\n  "version": "%s"\n}\n' "$2" > "$r/$m"
   done
   mkdir -p "$r/plugins/ai-workflow/rules" "$r/plugins/ai-workflow/skills/setup-machine"
   printf '# rules\nline two\n' > "$r/plugins/ai-workflow/rules/core.md"
@@ -28,7 +29,7 @@ tree() {
 }
 run() { out=$(sh "$S" "$1" 2>"$T/err"); rc=$?; err=$(cat "$T/err"); }
 
-echo "## 1. all four manifests match"
+echo "## 1. all five manifests match"
 r=$(tree match 1.2.3); run "$r"
 expect "$rc" 0 "matching manifests exit 0"
 expect "$out" "v1.2.3" "stdout is exactly the vX.Y.Z tag"
@@ -39,19 +40,19 @@ expect "$out" "v2.0.0-rc.1" "a pre-release version keeps its suffix"
 echo "## 2. one manifest differs"
 for m in $MANIFESTS; do
   r=$(tree "differ $(echo "$m" | tr './' '__')" 1.2.3)
-  sed 's/1\.2\.3/1.2.4/' "$r/plugins/ai-workflow/$m" > "$T/x" && mv "$T/x" "$r/plugins/ai-workflow/$m"
+  sed 's/1\.2\.3/1.2.4/' "$r/$m" > "$T/x" && mv "$T/x" "$r/$m"
   run "$r"
   expect "$rc" 1 "$m at 1.2.4 fails"
   expect "$out" "" "$m mismatch prints no tag"
-  echo "$err" | grep -q "plugins/ai-workflow/$m: 1.2.4" && ok "$m mismatch names the file and version" || bad "stderr for $m: $err"
+  echo "$err" | grep -qF "  $m: 1.2.4" && ok "$m mismatch names the file and version" || bad "stderr for $m: $err"
 done
 
 echo "## 3. a missing manifest"
 for m in $MANIFESTS; do
-  r=$(tree "missing $(echo "$m" | tr './' '__')" 1.2.3); rm "$r/plugins/ai-workflow/$m"; run "$r"
+  r=$(tree "missing $(echo "$m" | tr './' '__')" 1.2.3); rm "$r/$m"; run "$r"
   expect "$rc" 1 "missing $m fails"
   expect "$out" "" "missing $m prints no tag"
-  echo "$err" | grep -q "missing manifest plugins/ai-workflow/$m" && ok "missing $m is named" || bad "stderr: $err"
+  echo "$err" | grep -qF "missing manifest $m" && ok "missing $m is named" || bad "stderr: $err"
 done
 
 echo "## 4. bad manifest content"
@@ -61,7 +62,7 @@ echo "$err" | grep -q "plugin.json has no version field" && ok "missing version 
 r=$(tree broken 1.2.3); printf '{ broken\n' > "$r/plugins/ai-workflow/.codex-plugin/plugin.json"; run "$r"
 expect "$rc" 1 "invalid JSON fails"
 r=$(tree notsemver '1.2; rm -rf x'); run "$r"
-expect "$rc" 1 "a non-X.Y.Z version fails even when all four match"
+expect "$rc" 1 "a non-X.Y.Z version fails even when all five match"
 expect "$out" "" "a non-X.Y.Z version prints no tag"
 
 echo "## 4b. setup-machine's copy of the core rules (read by a skills-only install)"
@@ -69,7 +70,7 @@ r=$(tree copyok 1.2.3); C="$r/plugins/ai-workflow/skills/setup-machine/core-rule
 expect "$(head -1 "$C" | grep -c 'ai-workflow:core-rules-copy v1.2.3: ')" 1 "the copy's first line names the version"
 expect "$(tail -n +2 "$C" | cmp -s - "$r/plugins/ai-workflow/rules/core.md" && echo same)" same "the rest of the copy is rules/core.md byte for byte"
 r=$(tree copystale 1.2.3)
-for m in $MANIFESTS; do sed 's/1\.2\.3/1.2.4/' "$r/plugins/ai-workflow/$m" > "$T/x" && mv "$T/x" "$r/plugins/ai-workflow/$m"; done
+for m in $MANIFESTS; do sed 's/1\.2\.3/1.2.4/' "$r/$m" > "$T/x" && mv "$T/x" "$r/$m"; done
 run "$r"
 expect "$rc" 1 "a copy left at the old version fails after a bump"
 echo "$err" | grep -q 'core-rules.md is not rules/core.md at v1.2.4; run: sh .github/scripts/sync-core-rules.sh' && ok "a stale copy names the fix" || bad "stderr: $err"

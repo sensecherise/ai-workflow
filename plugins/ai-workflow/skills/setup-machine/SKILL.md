@@ -1,6 +1,6 @@
 ---
 name: setup-machine
-description: Machine setup for ai-workflow. Asks for the model setting. On Claude Code it pins every pstack role to its default, writes the personal CLAUDE.md, disables superpowers and offers to turn on plugin auto-update; after a skills-only install (npx skills) it also writes the core rules. On Codex it writes the core rules into AGENTS.md and installs mattpocock-skills, pstack and diagram-design. On Cursor it writes a subagent file per stage and installs the same three. On Antigravity CLI it writes the core rules as an always-on rule and a subagent file per stage, and installs the same three. Use once per machine and harness, or to re-check one.
+description: Machine setup for ai-workflow. Asks for the model setting. On Claude Code it pins every pstack role to its default, writes the personal CLAUDE.md, disables superpowers and offers to turn on plugin auto-update; after a skills-only install (npx skills) it also writes the core rules. On Codex it writes the core rules into AGENTS.md and installs mattpocock-skills, pstack and diagram-design. On Cursor it writes a subagent file per stage and installs the same three. On Antigravity CLI it writes the core rules as an always-on rule and a subagent file per stage, and installs the same three. On Pi it writes the core rules into Pi's AGENTS.md and installs the same three. Use once per machine and harness, or to re-check one.
 ---
 
 # setup-machine
@@ -9,7 +9,7 @@ The script does every read and write. You build the personal CLAUDE.md proposal 
 
 `<skill dir>` is the folder of this `SKILL.md`. On Claude Code it is `${CLAUDE_PLUGIN_ROOT}/skills/setup-machine`, or the base directory Claude Code shows when this skill loads (the only form after a skills-only install). On Codex it is the folder of the file Codex's skills list gives for this skill.
 
-On Codex, skip to "On Codex" at the end, on Cursor to "On Cursor", and on Antigravity CLI to "On Antigravity". Everything before them is for Claude Code.
+On Codex, skip to "On Codex" at the end, on Cursor to "On Cursor", on Antigravity CLI to "On Antigravity", and on Pi to "On Pi". Everything before them is for Claude Code.
 
 ```
 S="<skill dir>/setup_machine.py"
@@ -129,3 +129,36 @@ A `refuse` line names its reason and blocks the whole apply. It refuses while `p
 
 When `skills.json` is rewritten, it keeps its indent and line ends, but a `\uXXXX` escape is written as the character it stands for.
 
+
+## On Pi
+
+`<skill dir>` is the folder of the `location` Pi's skills list gives for this skill: `<package folder>/plugins/ai-workflow/skills/setup-machine`, where `<package folder>` is the folder `pi list` prints for ai-workflow. `pi_setup.py` does every read, write and install, all under Pi's agent folder, `$PI_CODING_AGENT_DIR` or else `~/.pi/agent`. It manages:
+
+- The core rules, as a marked block in `AGENTS.md` there, which Pi loads into every session, a `pi -p` stage included. The block's begin line carries the plugin version. Text outside the block is never changed.
+- mattpocock-skills, pstack and diagram-design. Pi packages can't declare other Pi packages as dependencies, and none of the three ships a Pi manifest. So each missing one is cloned from its fixed upstream repo (`mattpocock/skills`, `cursor/plugins`, `cathrynlavery/diagram-design`) into `ai-workflow-deps/<name>`. Its skill folders are then added to `skills` in `settings.json`, which Pi reads to load skills from another folder. Every other setting is kept; our paths are only ever added. A dependency whose skills are already in `<agent folder>/skills` or `~/.agents/skills` is left alone.
+
+There are no stage files: the orchestrator starts each stage as its own `pi -p` with the stage's model and thinking level.
+
+```
+P="<skill dir>/pi_setup.py"
+python3 -I "$P" plan
+python3 -I "$P" apply --plan DIGEST
+python3 -I "$P" check
+```
+
+1. Check the model setting: run `python3 -I "<skill dir>/../model-setting/model_setting.py" resolve pi default`. If it exits non-zero, load the `model-setting` skill and follow it, then come back here. Never write a model or effort yourself, and never use the suggested one unless the person chose it.
+2. Run `plan`. A non-zero exit with a `pi_setup:` message is a blocker: show it and stop.
+3. Show the full output verbatim: the `AGENTS.md` diff, the `settings.json` diff and each install command with its source. Ask for a yes. There is no partial apply.
+4. On yes, run `apply --plan <digest>`. If it says the state changed, go back to step 2. An install that fails stops the run and leaves `settings.json` unchanged. Clones already done stay, since a clone can't be rolled back. Show the message, and re-run `plan` once the cause is fixed.
+5. Run `check`. Show that it exits 0.
+6. Tell the person to start a new `pi` session (or run `/reload`), so the rules and skills load. Re-running this skill after a package update refreshes the rules block.
+
+A `refuse` line names its reason and blocks the whole apply. It refuses while `pi list` shows no user package whose folder holds ai-workflow's `package.json`, or shows two (Pi would load every skill twice), or shows one at another version than the `pi_setup.py` you run; the line names the `pi install`, `pi remove` or `pi update` command. Run from the installed copy, it compares the copy with itself and can't see an old copy; after an update, run `plan` from the fresh checkout to catch one (README "Update"). It also refuses in these cases:
+- Pi's agent folder is absent, because Pi has never run;
+- the model setting has no `pi` section (`needs-setting`);
+- `AGENTS.md` is a symlink, or its block markers are broken;
+- `ai-workflow-deps` itself, or a dependency's folder in it, is a symlink pointing outside it;
+- `settings.json` is a symlink, is larger than 1 MiB, is not valid JSON, starts with a byte-order mark, is nested more than 64 deep, or has `skills` that is not a list of strings, when a dependency needs a path in it;
+- a dependency folder exists but holds no skill of that plugin.
+
+When `settings.json` is rewritten, it keeps its indent and line ends, but a `\uXXXX` escape is written as the character it stands for.

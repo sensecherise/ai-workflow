@@ -57,6 +57,10 @@ jobs:
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         run: bash tests/model-setting/check.sh
 
+      - name: pi
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: bash tests/pi/check.sh
+
       - name: release
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         run: sh tests/release/check.sh

@@ -28,7 +28,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Read the version from the four manifests
+      - name: Read the version from the five manifests
         id: version
         run: |
           tag=$(sh .github/scripts/release-version.sh)

@@ -132,7 +132,7 @@ ms_refused() { # $1 label, $2 reason pattern, rest: plan args
 ms_refused "codex effort turbo" 'effort "turbo" is not one of low, medium, high, xhigh, max, ultra for codex' codex --model gpt-5.5 --effort turbo
 ms_refused "codex model with a space" 'no spaces, newlines or #' codex --model 'gpt 5.5' --effort high
 ms_refused "codex effort minimal" 'effort "minimal" is not one of' codex --model gpt-5.5 --effort minimal
-ms_refused "harness gemini" 'unknown harness "gemini"; known harnesses: claude-code, codex, cursor, antigravity' gemini --model x --effort high
+ms_refused "harness gemini" 'unknown harness "gemini"; known harnesses: claude-code, codex, cursor, antigravity, pi' gemini --model x --effort high
 
 # P. plan writes nothing; apply writes the block and runs the six commands in order
 new_case p1
